@@ -1,26 +1,91 @@
 @import "tailwindcss";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+
+/*
+ * Design tokens
+ * - accent(#FF5A36)는 면·그래픽·큰 글씨 전용. 본문 크기 텍스트에는 accent-ink 사용 (대비 4.5:1 이상).
+ */
+@theme {
+  --color-bg: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-ink: #171717;
+  --color-muted: #6b6b6b;
+  --color-line: #e6e5e0;
+  --color-subtle: #efeeea;
+  --color-accent: #ff5a36;
+  --color-accent-ink: #c2361a;
+  --color-accent-soft: #ffe9e3;
+
+  /* 데이터 상태 배지 */
+  --color-status-sample: #8a6d1f;
+  --color-status-sample-bg: #fbf3dc;
+  --color-status-verified: #1f6b45;
+  --color-status-verified-bg: #e3f3ea;
+
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic",
+    sans-serif;
+
+  /* Radius 계층: 이미지 > 큰 패널 > 일반 카드 > 작은 UI. 버튼만 pill(rounded-full). */
+  --radius-hero: 24px;
+  --radius-panel: 20px;
+  --radius-card: 12px;
+  --radius-ui: 8px;
+
+  /* Shadow는 떠 있는 요소에만 사용 */
+  --shadow-float: 0 8px 30px rgb(0 0 0 / 0.06);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 :root {
-  --background: #e5e7eb;
-  --foreground: #111111;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #4b5563;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* 스크롤 등장 애니메이션 (components/ui/Reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.7s var(--ease-out-soft),
+    transform 0.7s var(--ease-out-soft);
+}
+.reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
