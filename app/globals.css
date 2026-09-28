@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #facc15;
+  --background: #9ca3af;
   --foreground: #111111;
 }
 
@@ -14,8 +14,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #eab308;
-    --foreground: #111111;
+    --background: #4b5563;
+    --foreground: #ededed;
   }
 }
 
