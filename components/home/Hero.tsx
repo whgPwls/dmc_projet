@@ -10,11 +10,11 @@ const capabilities = [
 
 export function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-hidden">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-48 left-1/3 h-[480px] w-[760px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,var(--color-accent),transparent)] opacity-[0.07]"
-      />
+    <section aria-labelledby="hero-title" className="relative">
+      {/* 배경 광원만 잘라낸다 — section에 overflow-hidden을 주면 검색 바 드롭다운이 잘린다 */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -top-48 left-1/3 h-[480px] w-[760px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,var(--color-accent),transparent)] opacity-[0.07]" />
+      </div>
       <Container className="relative pt-12 pb-16 md:pt-16 lg:pt-20 lg:pb-24">
         <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr] lg:items-end lg:gap-14">
           <div className="min-w-0">

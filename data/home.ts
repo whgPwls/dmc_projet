@@ -56,7 +56,7 @@ export const heroQuery = {
   },
   focus: {
     name: "focus",
-    label: "여행 스타일",
+    label: "여행 목적",
     defaultValue: "food",
     options: [
       { value: "food", label: "맛집" },

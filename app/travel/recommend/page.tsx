@@ -6,7 +6,15 @@ import { scoreLabel } from "@/data/score-criteria";
 import { destinationDetails, isIndexable } from "@/data/travel/details";
 import { getDestinationImage } from "@/data/travel/destinations";
 import { manwon, nightsLabel } from "@/lib/format";
-import { WEIGHTS, budgetFit, isGoodMonth, optionLabel, parseRecommendQuery, recommend, type BudgetFit } from "@/lib/recommend";
+import {
+  WEIGHTS,
+  isGoodMonth,
+  optionLabel,
+  parseRecommendQuery,
+  recommend,
+  type BudgetFit,
+  type RecommendResult,
+} from "@/lib/recommend";
 import { Container } from "@/components/ui/Container";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
@@ -40,14 +48,88 @@ function seoulMonth(): number {
   return Number(new Intl.DateTimeFormat("en", { month: "numeric", timeZone: "Asia/Seoul" }).format(new Date()));
 }
 
+function ResultCard({ r, rank, month, focusLabel, budget }: { r: RecommendResult; rank: number; month: number; focusLabel: string; budget: number }) {
+  const img = getDestinationImage(r.d.slug);
+  const fit = fitStyle[r.budget.fit];
+  return (
+    <li className="grid gap-5 py-8 md:grid-cols-[220px_1fr_auto] md:gap-8">
+      <Link href={`/travel/${r.d.slug}`} className="relative block aspect-[4/3] overflow-hidden rounded-card bg-subtle" tabIndex={-1} aria-hidden>
+        <Image src={img.src} alt="" fill sizes="(min-width: 768px) 220px, 100vw" className="object-cover" />
+      </Link>
+
+      <div className="min-w-0">
+        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+          <span className="text-ink tabular-nums">{String(rank).padStart(2, "0")}</span> · {r.d.nameEn} · {r.d.country}
+        </p>
+        <h3 className="mt-1.5 text-[26px] font-bold tracking-[-0.04em]">
+          <Link href={`/travel/${r.d.slug}`} className="underline-offset-4 hover:underline">
+            {r.d.name}
+          </Link>
+        </h3>
+        <p className="mt-1 text-[14px] text-muted">{r.d.tagline}</p>
+
+        <p className="mt-4 flex flex-wrap gap-2">
+          <span className={`inline-flex rounded-full px-2.5 py-1 text-[12px] font-semibold ${fit.className}`}>{fit.label}</span>
+          {isGoodMonth(r.d.slug, month) && (
+            <span className="inline-flex rounded-full bg-subtle px-2.5 py-1 text-[12px] font-semibold text-ink">
+              지금({month}월) 여행하기 좋은 달
+            </span>
+          )}
+        </p>
+
+        <dl className="mt-4 grid max-w-md grid-cols-3 gap-3 text-[12px]">
+          {[
+            { label: `${focusLabel} 지표`, value: r.parts.purpose, max: WEIGHTS.purpose },
+            { label: "예산 적합도", value: r.parts.budget, max: WEIGHTS.budget },
+            { label: scoreLabel[r.axis], value: r.parts.companion, max: WEIGHTS.companion },
+          ].map((p) => (
+            <div key={p.label}>
+              <dt className="text-muted">{p.label}</dt>
+              <dd className="mt-1">
+                <span aria-hidden className="block h-1 bg-subtle">
+                  <span className="block h-1 bg-ink" style={{ width: `${(p.value / p.max) * 100}%` }} />
+                </span>
+                <span className="mt-1 block font-semibold tabular-nums">
+                  {Math.round(p.value)} / {p.max}
+                </span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div className="flex flex-col gap-4 md:w-60 md:items-end md:text-right">
+        <p>
+          <span className="block text-[12px] text-muted">조건 일치도</span>
+          <span className={`text-[40px] leading-none font-bold tracking-[-0.04em] tabular-nums ${rank === 1 ? "text-accent-ink" : ""}`}>
+            {r.score}%
+          </span>
+        </p>
+        <dl className="space-y-2 text-[14px]">
+          <div>
+            <dt className="text-[12px] text-muted">일행 전체 예상 경비</dt>
+            <dd className="font-bold tabular-nums">{range(r.cost.total)}</dd>
+          </div>
+          <div>
+            <dt className="text-[12px] text-muted">1인 예상 경비</dt>
+            <dd className="font-semibold tabular-nums">{range(r.cost.perPerson)}</dd>
+          </div>
+        </dl>
+        <p className="text-[12px] leading-5 text-muted">{budgetMessage(r.budget.fit, r.cost.total, budget)}</p>
+      </div>
+    </li>
+  );
+}
+
 export default async function RecommendPage({ searchParams }: PageProps<"/travel/recommend">) {
   const q = parseRecommendQuery(await searchParams);
-  const results = recommend(q);
+  const { matches, others } = recommend(q);
   const month = seoulMonth();
-  const anySample = results.some((r) => r.cost.isSample);
+  const anySample = [...matches, ...others].some((r) => r.cost.isSample);
   const initial = { people: String(q.people), budget: String(q.budget), nights: String(q.nights), with: q.with, focus: q.focus };
   const focusLabel = optionLabel(heroQuery.focus, q.focus);
-  const withinCount = results.filter((r) => budgetFit(r.cost.total, q.budget).fit !== "over").length;
+  const total = matches.length + others.length;
+  const compareIds = (matches.length > 0 ? matches : others).slice(0, 3).map((r) => r.d.slug);
 
   return (
     <Container className="pt-12 pb-24 lg:pt-16">
@@ -62,18 +144,18 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
             {won(q.budget)}
           </strong>
           (1인 약 {won(q.budget / q.people)}) · <strong className="font-semibold text-ink">{focusLabel}</strong> 여행 기준으로{" "}
-          {results.length}곳 중 {withinCount}곳이 예산 안에 들어올 수 있어요.
+          {total}곳 중 <strong className="font-semibold text-ink">{matches.length}곳</strong>이 조건에 맞아요.
         </p>
       </header>
 
       <div className="mt-10">
-        <QueryBuilder key={JSON.stringify(initial)} initial={initial} submitLabel="조건 바꿔서 다시 찾기" />
+        <QueryBuilder key={JSON.stringify(initial)} initial={initial} submitLabel="다시 찾기" />
       </div>
 
       <section aria-labelledby="results-title" className="mt-16">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink pb-4">
           <h2 id="results-title" className="text-[24px] font-bold tracking-[-0.035em]">
-            일치도 순 결과
+            조건에 맞는 여행지 <span className="text-muted tabular-nums">{matches.length}</span>
           </h2>
           {anySample && (
             <p className="flex items-center gap-2 text-[12px] text-muted">
@@ -82,94 +164,71 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
           )}
         </div>
 
-        <ol className="divide-y divide-line">
-          {results.map((r, idx) => {
-            const img = getDestinationImage(r.d.slug);
-            const fit = fitStyle[r.budget.fit];
-            const good = isGoodMonth(r.d.slug, month);
-            return (
-              <li key={r.d.slug} className="grid gap-5 py-8 md:grid-cols-[220px_1fr_auto] md:gap-8">
-                <Link href={`/travel/${r.d.slug}`} className="relative block aspect-[4/3] overflow-hidden rounded-card bg-subtle" tabIndex={-1} aria-hidden>
-                  <Image src={img.src} alt="" fill sizes="(min-width: 768px) 220px, 100vw" className="object-cover" />
-                </Link>
-
-                <div className="min-w-0">
-                  <p className="text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
-                    <span className="text-ink tabular-nums">{String(idx + 1).padStart(2, "0")}</span> · {r.d.nameEn} · {r.d.country}
-                  </p>
-                  <h3 className="mt-1.5 text-[26px] font-bold tracking-[-0.04em]">
-                    <Link href={`/travel/${r.d.slug}`} className="underline-offset-4 hover:underline">
-                      {r.d.name}
-                    </Link>
-                  </h3>
-                  <p className="mt-1 text-[14px] text-muted">{r.d.tagline}</p>
-
-                  <p className="mt-4 flex flex-wrap gap-2">
-                    <span className={`inline-flex rounded-full px-2.5 py-1 text-[12px] font-semibold ${fit.className}`}>{fit.label}</span>
-                    {good && (
-                      <span className="inline-flex rounded-full bg-subtle px-2.5 py-1 text-[12px] font-semibold text-ink">
-                        지금({month}월) 여행하기 좋은 달
-                      </span>
-                    )}
-                  </p>
-
-                  <dl className="mt-4 grid max-w-md grid-cols-3 gap-3 text-[12px]">
-                    {[
-                      { label: `${focusLabel} 지표`, value: r.parts.purpose, max: WEIGHTS.purpose },
-                      { label: "예산 적합도", value: r.parts.budget, max: WEIGHTS.budget },
-                      { label: scoreLabel[r.axis], value: r.parts.companion, max: WEIGHTS.companion },
-                    ].map((p) => (
-                      <div key={p.label}>
-                        <dt className="text-muted">{p.label}</dt>
-                        <dd className="mt-1">
-                          <span aria-hidden className="block h-1 bg-subtle">
-                            <span className="block h-1 bg-ink" style={{ width: `${(p.value / p.max) * 100}%` }} />
-                          </span>
-                          <span className="mt-1 block font-semibold tabular-nums">
-                            {Math.round(p.value)} / {p.max}
-                          </span>
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-
-                <div className="flex flex-col gap-4 md:w-60 md:items-end md:text-right">
-                  <p>
-                    <span className="block text-[12px] text-muted">조건 일치도</span>
-                    <span className={`text-[40px] leading-none font-bold tracking-[-0.04em] tabular-nums ${idx === 0 ? "text-accent-ink" : ""}`}>
-                      {r.score}%
-                    </span>
-                  </p>
-                  <dl className="space-y-2 text-[14px]">
-                    <div>
-                      <dt className="text-[12px] text-muted">일행 전체 예상 경비</dt>
-                      <dd className="font-bold tabular-nums">{range(r.cost.total)}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-[12px] text-muted">1인 예상 경비</dt>
-                      <dd className="font-semibold tabular-nums">{range(r.cost.perPerson)}</dd>
-                    </div>
-                  </dl>
-                  <p className="text-[12px] leading-5 text-muted">{budgetMessage(r.budget.fit, r.cost.total, q.budget)}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+        {matches.length > 0 ? (
+          <ol className="divide-y divide-line">
+            {matches.map((r, idx) => (
+              <ResultCard key={r.d.slug} r={r} rank={idx + 1} month={month} focusLabel={focusLabel} budget={q.budget} />
+            ))}
+          </ol>
+        ) : (
+          <div className="py-14 text-center">
+            <p className="text-[18px] font-bold tracking-[-0.02em]">지금 조건에 딱 맞는 여행지가 없어요.</p>
+            <p className="mt-2 text-[15px] text-muted">예산을 늘리거나 일정을 바꿔보세요. 아래에서 조건을 조금 넘는 곳을 확인할 수 있어요.</p>
+          </div>
+        )}
       </section>
 
-      <div className="mt-6 flex flex-wrap gap-3">
-        <ButtonLink href={`/travel/compare?ids=${results.slice(0, 3).map((r) => r.d.slug).join(",")}`}>상위 3곳 비교하기</ButtonLink>
+      {others.length > 0 && (
+        <section aria-labelledby="others-title" className="mt-14">
+          <h2 id="others-title" className="border-b border-ink pb-4 text-[20px] font-bold tracking-[-0.03em]">
+            조건을 조금 넘는 여행지 <span className="text-muted tabular-nums">{others.length}</span>
+          </h2>
+          <ul className="grid gap-x-8 sm:grid-cols-2">
+            {others.map((r) => {
+              const img = getDestinationImage(r.d.slug);
+              return (
+                <li key={r.d.slug} className="border-b border-line">
+                  <Link href={`/travel/${r.d.slug}`} className="group flex items-center gap-4 py-4">
+                    <span className="relative block size-14 shrink-0 overflow-hidden rounded-ui bg-subtle">
+                      <Image src={img.src} alt="" fill sizes="56px" className="object-cover" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[16px] font-bold tracking-[-0.02em] underline-offset-4 group-hover:underline">
+                        {r.d.name}
+                        <span className="ml-2 text-[12px] font-medium text-muted">{r.d.country}</span>
+                      </span>
+                      <span className="mt-1 flex flex-wrap gap-1.5">
+                        {r.reasons.map((reason) => (
+                          <span key={reason} className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-semibold text-muted">
+                            {reason}
+                          </span>
+                        ))}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-right text-[13px] text-muted tabular-nums">
+                      <span className="block font-bold text-ink">{r.score}%</span>
+                      {range(r.cost.total)}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      <div className="mt-10 flex flex-wrap gap-3">
+        <ButtonLink href={`/travel/compare?ids=${compareIds.join(",")}`}>상위 3곳 비교하기</ButtonLink>
         <ButtonLink href="/about/data#match" variant="ghost">
           일치도 계산 방식
         </ButtonLink>
       </div>
 
       <p className="mt-8 max-w-3xl text-[12px] leading-5 text-muted">
-        조건 일치도 = 여행 목적 지표 {WEIGHTS.purpose}점 + 예산 적합도 {WEIGHTS.budget}점 + 동행별 보조 지표 {WEIGHTS.companion}점. 경비는
-        항공·숙박·식비·현지 교통을 합친 값이며, 숙박은 2인 1실 기준이며, 혼자이거나 인원이 홀수면 남는 1명도 방 하나를 쓰는 것으로 계산합니다. 쇼핑·입장권
-        등 개인 지출은 포함하지 않습니다. 여행지 지표는 편집자 기준 참고 지표입니다.
+        조건 일치도 = 여행 목적 지표 {WEIGHTS.purpose}점 + 예산 적합도 {WEIGHTS.budget}점 + 동행별 보조 지표 {WEIGHTS.companion}점. 가장
+        알뜰하게 써도 예산을 넘거나 여행지별 권장 최소 일정보다 짧으면 &lsquo;조건을 조금 넘는 여행지&rsquo;로 분류합니다. 경비는
+        항공·숙박·식비·현지 교통을 합친 값이며, 숙박은 2인 1실 기준이고 혼자이거나 인원이 홀수면 남는 1명도 방 하나를 쓰는 것으로
+        계산합니다. 쇼핑·입장권 등 개인 지출은 포함하지 않습니다. 여행지 지표는 편집자 기준 참고 지표입니다.
       </p>
     </Container>
   );

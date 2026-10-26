@@ -79,9 +79,24 @@ body {
   transform: none;
 }
 
+/* 드롭다운 등장 (components/home/QueryField.tsx) */
+.pop-in {
+  animation: pop-in 0.14s var(--ease-out-soft);
+  transform-origin: top left;
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .pop-in {
+    animation: none;
   }
   .reveal {
     opacity: 1;

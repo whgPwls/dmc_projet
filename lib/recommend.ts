@@ -85,9 +85,13 @@ export function budgetFit(total: Range, budget: number): { fit: BudgetFit; ratio
   return { fit: "tight", ratio: (budget - total.min) / (total.max - total.min) };
 }
 
+/**
+ * 모든 여행지의 일치도를 계산해 조건에 맞는 곳(matches)과 조건을 넘는 곳(others)으로 나눈다.
+ * 조건을 넘는 기준: 가장 알뜰하게 써도 예산 초과 / 여행지의 최소 일정(minNights)보다 짧음.
+ */
 export function recommend(q: RecommendQuery) {
   const axis = companionAxis[q.with];
-  return destinationSummaries
+  const scored = destinationSummaries
     .map((s) => {
       const d = getDestination(s.slug)!;
       const cost = groupCost(d, q.nights, q.people);
@@ -98,10 +102,21 @@ export function recommend(q: RecommendQuery) {
         companion: (d.scores[axis] / 5) * WEIGHTS.companion,
       };
       const score = Math.round(parts.purpose + parts.budget + parts.companion);
-      return { d, cost, budget, parts, score, axis };
+      const reasons = [
+        ...(budget.fit === "over" ? [`예산 약 ${Math.round((cost.total.min - q.budget) / 10_000)}만원 부족`] : []),
+        ...(q.nights < d.minNights ? [`${d.minNights}박 이상 권장`] : []),
+      ];
+      return { d, cost, budget, parts, score, axis, reasons };
     })
     .sort((a, b) => b.score - a.score || a.cost.total.min - b.cost.total.min);
+
+  return {
+    matches: scored.filter((r) => r.reasons.length === 0),
+    others: scored.filter((r) => r.reasons.length > 0),
+  };
 }
+
+export type RecommendResult = ReturnType<typeof recommend>["matches"][number];
 
 export function isGoodMonth(slug: keyof typeof destinationDetails, month: number): boolean {
   return destinationDetails[slug].bestMonths.includes(month);

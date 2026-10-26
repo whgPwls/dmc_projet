@@ -92,7 +92,11 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
   const img = getDestinationImage(d.slug);
   const { total, isSample } = estimateTripCost(d.costs, d.recommendedNights);
   const faqs = buildFaqs(d);
-  const others = destinationSummaries.filter((o) => o.slug !== d.slug);
+  // 같은 나라를 먼저, 그다음 나머지에서 3곳
+  const others = destinationSummaries
+    .filter((o) => o.slug !== d.slug)
+    .sort((a, b) => Number(b.country === d.country) - Number(a.country === d.country))
+    .slice(0, 3);
   const path = `/travel/${d.slug}`;
 
   return (
@@ -232,7 +236,13 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
             <span className="text-muted">{d.seasonNote}</span>
           </p>
           <div className="mt-6">
-            <MonthlyWeather name={d.name} weather={d.weather} bestMonths={d.bestMonths} />
+            {d.weather ? (
+              <MonthlyWeather name={d.name} weather={d.weather} bestMonths={d.bestMonths} />
+            ) : (
+              <p className="rounded-card border border-dashed border-line px-5 py-6 text-[14px] text-muted">
+                월별 기온·강수량은 공식 기상청 평년값을 확인하는 중입니다. 확인되면 출처와 함께 표시됩니다.
+              </p>
+            )}
           </div>
         </Section>
 
