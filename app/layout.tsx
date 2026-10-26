@@ -18,14 +18,13 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     title: siteConfig.name,
     description: siteConfig.description,
-    url: "/",
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.name,
     description: siteConfig.description,
   },
-  alternates: { canonical: "/" },
+  // canonical은 하위 페이지로 상속되므로 레이아웃에 두지 않고 각 페이지에서 자기 경로로 지정한다.
 };
 
 export const viewport: Viewport = {

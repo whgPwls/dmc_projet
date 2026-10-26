@@ -26,7 +26,7 @@ export function SearchBar({
         id={id}
         name="q"
         type="search"
-        placeholder={lg ? "오사카, 일본 여행, 100만원 여행…" : "검색"}
+        placeholder={lg ? "100만원 여행, 2박 3일, 가족 여행…" : "검색"}
         autoComplete="off"
         className={`w-full border border-line text-ink placeholder:text-muted/80 transition-colors focus:border-ink focus:bg-surface focus:outline-none ${
           lg ? "h-13 rounded-card bg-surface pl-13 pr-5 text-[16px]" : "h-9 rounded-ui bg-transparent pl-9 pr-3 text-[13px] hover:border-ink/30"

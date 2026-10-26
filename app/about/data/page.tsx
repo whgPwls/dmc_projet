@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { scoreCriteria } from "@/data/score-criteria";
+import { scoreCriteria, scoreLabel } from "@/data/score-criteria";
+import { WEIGHTS, companionAxis } from "@/lib/recommend";
 import { Container } from "@/components/ui/Container";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
+import { Section } from "@/components/ui/Section";
 import type { DataStatus } from "@/lib/types/common";
 
 export const metadata: Metadata = {
@@ -25,30 +27,6 @@ const statusRows: { status: DataStatus; body: string }[] = [
     body: "출처에서 직접 확인한 값입니다. 출처 이름·링크·조사일을 함께 표시합니다.",
   },
 ];
-
-function Section({
-  id,
-  no,
-  title,
-  children,
-}: {
-  id: string;
-  no: string;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section aria-labelledby={id} className="grid gap-6 border-t border-line py-14 lg:grid-cols-[260px_1fr] lg:gap-12">
-      <div>
-        <p className="text-[13px] font-bold text-accent-ink tabular-nums">{no}</p>
-        <h2 id={id} className="mt-2 text-[26px] font-bold tracking-[-0.035em]">
-          {title}
-        </h2>
-      </div>
-      <div className="min-w-0">{children}</div>
-    </section>
-  );
-}
 
 export default function AboutDataPage() {
   return (
@@ -74,8 +52,8 @@ export default function AboutDataPage() {
           ))}
         </ul>
         <p className="mt-5 rounded-ui bg-status-sample-bg px-5 py-4 text-[14px] leading-6 text-status-sample">
-          <strong className="font-semibold">현재 상태:</strong> 사이트의 모든 가격·날씨 수치는 <strong>샘플</strong>입니다. 실제 데이터로
-          교체되는 항목은 출처와 조사일이 함께 표시됩니다.
+          <strong className="font-semibold">현재 상태:</strong> 월별 날씨는 각국 기상청의 1991~2020년 평년값(출처 확인)이고, 가격·비행시간·교통
+          소요시간은 아직 <strong>샘플</strong>입니다. 실제 데이터로 교체되는 항목은 출처와 조사일이 함께 표시됩니다.
         </p>
       </Section>
 
@@ -119,7 +97,30 @@ export default function AboutDataPage() {
           <strong className="text-ink">사이트의 여행지 데이터</strong>가 얼마나 맞는지를 계산한 값입니다. 여행지에 대한 객관적 평가나
           추천 순위가 아니며, 입력 조건이 바뀌면 결과도 바뀝니다.
         </p>
-        <p className="mt-4 text-[14px] text-muted">세부 계산 방식은 조건 찾기 기능과 함께 공개됩니다.</p>
+        <ul className="mt-6 divide-y divide-line rounded-card border border-line bg-surface text-[15px] leading-7">
+          <li className="p-5">
+            <strong className="font-semibold">여행 목적 지표 · {WEIGHTS.purpose}점</strong>
+            <span className="block text-muted">선택한 목적(맛집·쇼핑·관광·자연·휴양)의 편집자 지표(1~5)를 5로 나눈 비율입니다.</span>
+          </li>
+          <li className="p-5">
+            <strong className="font-semibold">예산 적합도 · {WEIGHTS.budget}점</strong>
+            <span className="block text-muted">
+              일행 전체 예상 경비의 최대값까지 예산 안이면 만점, 최소값도 예산을 넘으면 0점, 그 사이면 예산이 경비 범위의 어디쯤인지에
+              비례해 줍니다.
+            </span>
+          </li>
+          <li className="p-5">
+            <strong className="font-semibold">동행별 보조 지표 · {WEIGHTS.companion}점</strong>
+            <span className="block text-muted">
+              혼자·가족은 {scoreLabel[companionAxis.solo]}, 친구는 {scoreLabel[companionAxis.friends]}, 연인은{" "}
+              {scoreLabel[companionAxis.partner]} 지표를 반영합니다.
+            </span>
+          </li>
+        </ul>
+        <p className="mt-4 text-[14px] leading-6 text-muted">
+          경비는 항공·숙박·식비·현지 교통의 합이며 인원에 맞춰 계산합니다. 숙박은 2인 1실 기준이고, 혼자이거나 인원이 홀수면 남는 1명도
+          방 하나를 쓰는 것으로 계산합니다.
+        </p>
       </Section>
 
       <Section id="images" no="04" title="이미지">

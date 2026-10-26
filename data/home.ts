@@ -1,41 +1,34 @@
 import type { IconKey } from "./categories";
-import type { Sourced } from "@/lib/types/common";
-import type { ScoreAxis } from "./score-criteria";
 
 /**
- * Hero 오른쪽 에디토리얼 데이터 카드.
- * estimatedCost는 샘플 값(실제 여행 경비 아님), scores는 편집자 참고 지표(샘플)다.
- * STEP 2에서 여행지 데이터가 생기면 해당 데이터를 참조하도록 교체한다.
+ * 홈 Hero 문장형 조건 입력의 선택지. /travel/recommend 쿼리로 전달된다.
+ * budget은 일행 전체의 총예산이다 (1인 예산 = budget / people).
  */
-export const heroFeature: {
-  slug: "osaka";
-  nights: number;
-  estimatedCost: Sourced<number>;
-  scores: { axis: ScoreAxis; label: string; value: 1 | 2 | 3 | 4 | 5 }[];
-  compareWith: string[];
-} = {
-  slug: "osaka",
-  nights: 3,
-  estimatedCost: { value: 820_000, status: "sample", note: "1인 기준 화면 예시 값" },
-  scores: [
-    { axis: "food", label: "Food", value: 5 },
-    { axis: "shopping", label: "Shopping", value: 4 },
-  ],
-  compareWith: ["fukuoka", "taipei"],
-};
-
-/** 홈 Hero 문장형 조건 입력의 선택지. /travel/recommend 쿼리로 전달된다. */
 export const heroQuery = {
+  people: {
+    name: "people",
+    label: "인원",
+    defaultValue: "2",
+    options: [
+      { value: "1", label: "1명" },
+      { value: "2", label: "2명" },
+      { value: "3", label: "3명" },
+      { value: "4", label: "4명" },
+      { value: "5", label: "5명 이상" },
+    ],
+  },
   budget: {
     name: "budget",
-    label: "예산",
-    defaultValue: "1000000",
+    label: "총예산",
+    defaultValue: "2000000",
     options: [
       { value: "500000", label: "50만원" },
       { value: "1000000", label: "100만원" },
       { value: "1500000", label: "150만원" },
       { value: "2000000", label: "200만원" },
       { value: "3000000", label: "300만원" },
+      { value: "4000000", label: "400만원" },
+      { value: "5000000", label: "500만원" },
     ],
   },
   nights: {

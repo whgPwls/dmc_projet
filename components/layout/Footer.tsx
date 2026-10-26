@@ -32,8 +32,8 @@ export function Footer() {
 
       <Container className="flex flex-col gap-3 border-t border-line py-6 text-[13px] text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>
-          현재 표시되는 가격·날씨는 개발용 <strong className="font-semibold text-ink">샘플 데이터</strong>
-          이며 실제 정보가 아닙니다.
+          현재 표시되는 가격은 개발용 <strong className="font-semibold text-ink">샘플 데이터</strong>
+          이며 실제 정보가 아닙니다. 날씨는 각국 기상청 평년값입니다.
         </p>
         <Link href="/about/data" className="font-medium text-ink underline underline-offset-4 hover:text-accent-ink">
           데이터 출처와 기준

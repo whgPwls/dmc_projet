@@ -1,0 +1,343 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { siteConfig, absoluteUrl } from "@/lib/site";
+import { manwon, nightsLabel, wonRange } from "@/lib/format";
+import { destinationSummaries, getDestinationImage } from "@/data/travel/destinations";
+import { estimateTripCost, getDestination, isIndexable, type Destination } from "@/data/travel/details";
+import { scoreCriteria, SCORE_DISCLAIMER } from "@/data/score-criteria";
+import { Container } from "@/components/ui/Container";
+import { Section } from "@/components/ui/Section";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
+import { PhotoCredit } from "@/components/ui/PhotoCredit";
+import { ScoreDots } from "@/components/ui/ScoreDots";
+import { SourceNote } from "@/components/ui/SourceNote";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { CostBreakdown } from "@/components/travel/CostBreakdown";
+import { MonthlyWeather } from "@/components/travel/MonthlyWeather";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return destinationSummaries.map((d) => ({ slug: d.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/travel/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const d = getDestination(slug);
+  if (!d) return {};
+  const img = getDestinationImage(d.slug);
+  const title = `${d.name} ${nightsLabel(d.recommendedNights)} 여행 경비·날씨·교통`;
+  const description = `${d.name} ${nightsLabel(d.recommendedNights)} 1인 예상 경비, 월별 날씨와 여행하기 좋은 달, 공항에서 시내 가는 법, 대표 음식과 볼거리를 한 페이지에서 확인하세요.`;
+  const path = `/travel/${d.slug}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "article",
+      locale: siteConfig.locale,
+      siteName: siteConfig.name,
+      title,
+      description,
+      url: path,
+      images: [{ url: img.src, width: img.width, height: img.height, alt: img.alt }],
+    },
+    // 비용·날씨가 샘플인 동안은 색인하지 않는다 (data/travel/details.ts isIndexable)
+    ...(isIndexable(d) ? {} : { robots: { index: false, follow: true } }),
+  };
+}
+
+const monthList = (months: number[]) => `${[...months].sort((a, b) => a - b).join("·")}월`;
+
+function buildFaqs(d: Destination) {
+  const sampleNote = " (현재 표시된 값은 샘플입니다.)";
+  const { total, isSample } = estimateTripCost(d.costs, d.recommendedNights);
+  return [
+    {
+      q: `${d.name} ${nightsLabel(d.recommendedNights)} 여행 경비는 얼마인가요?`,
+      a: `1인 기준 항공·숙박·식비·현지 교통을 합쳐 약 ${wonRange(total)}입니다. 숙박 등급과 항공권 예매 시기에 따라 달라집니다.${isSample ? sampleNote : ""}`,
+    },
+    {
+      q: `${d.name} 여행하기 좋은 달은 언제인가요?`,
+      a: `${monthList(d.bestMonths)}이 비교적 여행하기 좋습니다. ${d.seasonNote}`,
+    },
+    {
+      q: `${d.name} 공항에서 시내까지 어떻게 가나요?`,
+      a: `대표적인 방법은 ${d.transport.value.map((t) => `${t.route}(${t.mode}, ${t.time})`).join(", ")}입니다.${d.transport.status === "sample" ? sampleNote : ""}`,
+    },
+    {
+      q: `인천에서 ${d.name}까지 비행시간은 얼마나 걸리나요?`,
+      a: `직항 기준 ${d.flightTime.value} 걸립니다.${d.flightTime.status === "sample" ? sampleNote : ""}`,
+    },
+  ];
+}
+
+const toc = [
+  { id: "cost", label: "예상 경비" },
+  { id: "weather", label: "월별 날씨" },
+  { id: "transport", label: "공항 → 시내" },
+  { id: "food", label: "음식·볼거리" },
+  { id: "scores", label: "참고 지표" },
+  { id: "faq", label: "자주 묻는 질문" },
+];
+
+export default async function DestinationPage({ params }: PageProps<"/travel/[slug]">) {
+  const { slug } = await params;
+  const d = getDestination(slug);
+  if (!d) notFound();
+
+  const img = getDestinationImage(d.slug);
+  const { total, isSample } = estimateTripCost(d.costs, d.recommendedNights);
+  const faqs = buildFaqs(d);
+  const others = destinationSummaries.filter((o) => o.slug !== d.slug);
+  const path = `/travel/${d.slug}`;
+
+  return (
+    <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "홈", item: absoluteUrl("/") },
+            { "@type": "ListItem", position: 2, name: "여행지", item: absoluteUrl("/travel") },
+            { "@type": "ListItem", position: 3, name: d.name, item: absoluteUrl(path) },
+          ],
+        }}
+      />
+      {isIndexable(d) && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqs.map((f) => ({
+              "@type": "Question",
+              name: f.q,
+              acceptedAnswer: { "@type": "Answer", text: f.a },
+            })),
+          }}
+        />
+      )}
+
+      <Container className="pt-8 lg:pt-12">
+        <nav aria-label="현재 위치" className="text-[13px] text-muted">
+          <ol className="flex flex-wrap items-center gap-1.5">
+            <li>
+              <Link href="/" className="hover:text-ink">
+                홈
+              </Link>
+            </li>
+            <li aria-hidden>/</li>
+            <li>
+              <Link href="/travel" className="hover:text-ink">
+                여행지
+              </Link>
+            </li>
+            <li aria-hidden>/</li>
+            <li aria-current="page" className="font-semibold text-ink">
+              {d.name}
+            </li>
+          </ol>
+        </nav>
+
+        <header className="grid gap-10 pt-8 pb-14 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-14 lg:pb-20">
+          <div className="min-w-0">
+            <p className="text-[12px] font-semibold tracking-[0.16em] text-muted uppercase">
+              {d.nameEn} · {d.region} · {d.country}
+            </p>
+            <h1 className="mt-4 font-bold tracking-[-0.05em]">
+              <span className="block text-[clamp(3rem,9vw,6rem)] leading-[0.95]">{d.name}</span>
+              <span className="mt-4 block text-[clamp(1.25rem,2.6vw,1.75rem)] leading-snug tracking-[-0.035em]">
+                {nightsLabel(d.recommendedNights)} 여행 경비·날씨·교통 정리
+              </span>
+            </h1>
+            <p className="mt-6 max-w-xl text-[16px] leading-7 text-muted sm:text-[17px] sm:leading-8">{d.intro}</p>
+            <p className="mt-5 text-[13px] text-ink/70">{d.tags.join(" · ")}</p>
+
+            <dl className="mt-8 grid grid-cols-2 gap-y-5 border-t border-ink pt-5 sm:grid-cols-4">
+              <div>
+                <dt className="text-[12px] text-muted">추천 일정</dt>
+                <dd className="mt-1 text-[18px] font-bold tracking-[-0.03em]">{nightsLabel(d.recommendedNights)}</dd>
+              </div>
+              <div>
+                <dt className="flex items-center gap-1.5 text-[12px] text-muted">
+                  1인 예상 경비 {isSample && <DataStatusBadge status="sample" />}
+                </dt>
+                <dd className="mt-1 text-[18px] font-bold tracking-[-0.03em] tabular-nums">
+                  {manwon(total.min)}~{manwon(total.max)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[12px] text-muted">비행시간</dt>
+                <dd className="mt-1 text-[18px] font-bold tracking-[-0.03em]">{d.flightTime.value.replace("약 ", "")}</dd>
+              </div>
+              <div>
+                <dt className="text-[12px] text-muted">좋은 시기</dt>
+                <dd className="mt-1 text-[18px] font-bold tracking-[-0.03em]">{monthList(d.bestMonths)}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <figure>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-hero bg-subtle">
+              <Image
+                src={img.src}
+                alt={img.alt}
+                fill
+                priority
+                sizes="(min-width: 1024px) 460px, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <figcaption className="mt-3 text-[11px] text-muted">
+              <PhotoCredit credit={img.credit} className="block truncate" />
+            </figcaption>
+          </figure>
+        </header>
+      </Container>
+
+      <div className="sticky top-16 z-40 border-y border-line bg-bg/90 backdrop-blur-md">
+        <Container>
+          <nav aria-label="페이지 목차" className="-mx-5 overflow-x-auto px-5 sm:-mx-8 sm:px-8">
+            <ul className="flex gap-6 py-3 text-[14px] font-medium whitespace-nowrap text-muted">
+              {toc.map((t) => (
+                <li key={t.id}>
+                  <a href={`#${t.id}`} className="hover:text-ink">
+                    {t.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </Container>
+      </div>
+
+      <Container className="pb-24">
+        <Section id="cost" no="01" title={`${d.name} 여행 예상 경비`}>
+          <CostBreakdown costs={d.costs} nights={d.recommendedNights} />
+          <div className="mt-6 flex flex-wrap gap-3">
+            <ButtonLink href={`/travel/simulate?dest=${d.slug}`}>내 예산으로 시뮬레이션</ButtonLink>
+            <ButtonLink href={`/travel/compare?ids=${[d.slug, ...others.slice(0, 2).map((o) => o.slug)].join(",")}`} variant="ghost">
+              다른 여행지와 비교
+            </ButtonLink>
+          </div>
+        </Section>
+
+        <Section id="weather" no="02" title="월별 날씨와 여행 시기">
+          <p className="text-[15px] leading-7">
+            <strong className="font-semibold">{monthList(d.bestMonths)}</strong>이 비교적 여행하기 좋습니다.{" "}
+            <span className="text-muted">{d.seasonNote}</span>
+          </p>
+          <div className="mt-6">
+            <MonthlyWeather name={d.name} weather={d.weather} bestMonths={d.bestMonths} />
+          </div>
+        </Section>
+
+        <Section id="transport" no="03" title="공항에서 시내까지">
+          <p className="text-[15px] leading-7 text-muted">
+            인천 출발 직항 기준 비행시간은 <strong className="font-semibold text-ink">{d.flightTime.value}</strong>입니다.
+          </p>
+          <ul className="mt-6 divide-y divide-line rounded-card border border-line bg-surface">
+            {d.transport.value.map((t) => (
+              <li key={t.route} className="grid gap-1 p-5 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6">
+                <div>
+                  <p className="text-[15px] font-semibold">{t.route}</p>
+                  <p className="mt-0.5 text-[14px] text-muted">{t.mode}</p>
+                </div>
+                <p className="text-[15px] font-bold tabular-nums">{t.time}</p>
+              </li>
+            ))}
+          </ul>
+          <SourceNote data={d.transport} className="mt-3" />
+        </Section>
+
+        <Section id="food" no="04" title="대표 음식과 볼거리">
+          <div className="grid gap-10 sm:grid-cols-2">
+            {[
+              { heading: "먹어볼 것", items: d.foods },
+              { heading: "가볼 곳", items: d.highlights },
+            ].map((group) => (
+              <div key={group.heading}>
+                <h3 className="border-b border-ink pb-3 text-[13px] font-semibold tracking-[0.08em] text-muted">{group.heading}</h3>
+                <ul className="divide-y divide-line">
+                  {group.items.map((i) => (
+                    <li key={i.name} className="py-4">
+                      <p className="text-[17px] font-bold tracking-[-0.02em]">{i.name}</p>
+                      <p className="mt-1 text-[14px] text-muted">{i.note}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        <Section id="scores" no="05" title="편집자 참고 지표">
+          <dl className="grid gap-x-10 sm:grid-cols-2">
+            {scoreCriteria.map((c) => (
+              <div key={c.axis} className="flex items-center justify-between border-b border-line py-3.5">
+                <dt className="text-[15px] font-semibold">{c.label}</dt>
+                <dd>
+                  <ScoreDots value={d.scores[c.axis]} size="md" />
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-4 text-[13px] text-muted">
+            {SCORE_DISCLAIMER} ·{" "}
+            <Link href="/about/data#scores" className="underline underline-offset-2 hover:text-ink">
+              평가 기준 보기
+            </Link>
+          </p>
+        </Section>
+
+        <Section id="faq" no="06" title="자주 묻는 질문">
+          <dl className="divide-y divide-line border-y border-line">
+            {faqs.map((f) => (
+              <div key={f.q} className="py-5">
+                <dt className="text-[16px] font-bold tracking-[-0.02em]">{f.q}</dt>
+                <dd className="mt-2 text-[15px] leading-7 text-muted">{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
+
+        <section aria-labelledby="others-title" className="border-t border-line pt-14">
+          <h2 id="others-title" className="text-[26px] font-bold tracking-[-0.035em]">
+            다른 여행지도 둘러보세요
+          </h2>
+          <ul className="mt-8 grid gap-6 sm:grid-cols-3">
+            {others.map((o) => {
+              const oImg = getDestinationImage(o.slug);
+              return (
+                <li key={o.slug}>
+                  <Link href={`/travel/${o.slug}`} className="group block">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-subtle">
+                      <Image
+                        src={oImg.src}
+                        alt={oImg.alt}
+                        fill
+                        sizes="(min-width: 640px) 33vw, 100vw"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      />
+                    </div>
+                    <p className="mt-3 text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+                      {o.nameEn} · {o.region}
+                    </p>
+                    <p className="mt-1 text-[20px] font-bold tracking-[-0.04em] underline-offset-4 group-hover:underline">
+                      {o.name}
+                    </p>
+                    <p className="mt-1 text-[14px] text-muted">{o.tagline}</p>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </Container>
+    </>
+  );
+}

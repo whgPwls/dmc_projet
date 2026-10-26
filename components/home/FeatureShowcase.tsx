@@ -8,7 +8,7 @@ import { SimMock } from "./SimMock";
 const mockFrame = "rounded-card border border-line bg-surface p-5";
 
 function CompareMock() {
-  const cities = ["오사카", "후쿠오카", "타이베이"];
+  const cities = ["여행지 A", "여행지 B", "여행지 C"];
   const rows = [
     { label: "항공", widths: [78, 58, 68] },
     { label: "숙박", widths: [66, 54, 60] },
