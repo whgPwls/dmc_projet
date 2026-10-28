@@ -31,3 +31,11 @@ export const siteConfig = {
 export function absoluteUrl(path = "/"): string {
   return new URL(path, siteConfig.url).toString();
 }
+
+/**
+ * RSS 피드 자동 발견용 <link rel="alternate">.
+ * 페이지에서 alternates를 지정하면 레이아웃 값을 통째로 덮어쓰므로, 그런 페이지는 이 값도 같이 넣는다.
+ */
+export const feedAlternates = {
+  "application/rss+xml": [{ url: "/rss.xml", title: siteConfig.name }],
+};

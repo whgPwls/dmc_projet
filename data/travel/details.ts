@@ -614,3 +614,18 @@ export function isIndexable(d: DestinationDetail): boolean {
   const costsReady = Object.values(d.costs).every((c) => c.status !== "sample");
   return costsReady && d.weather !== undefined && d.weather.status !== "sample";
 }
+
+/** sitemap·RSS에 내보내는 여행지. 색인 대상(isIndexable)만 포함한다. */
+export function getIndexableDestinations(): Destination[] {
+  return destinationSummaries
+    .map((s) => ({ ...s, ...destinationDetails[s.slug] }))
+    .filter(isIndexable);
+}
+
+/** 출처 조사일(retrievedAt) 중 가장 최근 날짜. 출처가 하나도 없으면 undefined. */
+export function getLastUpdated(d: DestinationDetail): string | undefined {
+  const sourced: Sourced<unknown>[] = [d.flightTime, d.transport, ...Object.values(d.costs)];
+  if (d.weather) sourced.push(d.weather);
+  const dates = sourced.flatMap((s) => (s.source ? [s.source.retrievedAt] : []));
+  return dates.length ? dates.sort().at(-1) : undefined;
+}

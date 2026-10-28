@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { siteConfig, absoluteUrl } from "@/lib/site";
+import { feedAlternates, siteConfig, absoluteUrl } from "@/lib/site";
 import { manwon, nightsLabel, wonRange } from "@/lib/format";
 import { destinationSummaries, getDestinationImage } from "@/data/travel/destinations";
 import { estimateTripCost, getDestination, isIndexable, type Destination } from "@/data/travel/details";
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/travel/[slug]">):
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, types: feedAlternates },
     openGraph: {
       type: "article",
       locale: siteConfig.locale,

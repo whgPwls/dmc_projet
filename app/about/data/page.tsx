@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { scoreCriteria, scoreLabel } from "@/data/score-criteria";
 import { WEIGHTS, companionAxis } from "@/lib/recommend";
+import { feedAlternates } from "@/lib/site";
 import { Container } from "@/components/ui/Container";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
 import { Section } from "@/components/ui/Section";
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   title: "데이터 출처와 기준",
   description:
     "WHERE TO?에 표시되는 가격·날씨 데이터의 상태 구분, 편집자 참고 지표(1~5)의 평가 기준, 조건 일치도 계산 방식을 안내합니다.",
-  alternates: { canonical: "/about/data" },
+  alternates: { canonical: "/about/data", types: feedAlternates },
 };
 
 const statusRows: { status: DataStatus; body: string }[] = [
