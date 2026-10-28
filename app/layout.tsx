@@ -24,6 +24,11 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
   },
+  verification: {
+    other: {
+      "naver-site-verification": "bba08d61ae2e1a4bc7c862003e0278aae24cdf24",
+    },
+  },
   // canonical은 하위 페이지로 상속되므로 레이아웃에 두지 않고 각 페이지에서 자기 경로로 지정한다.
 };
 
