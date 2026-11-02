@@ -126,10 +126,10 @@ const commonLiving: LivingItem[] = [
   },
   {
     label: "식비",
-    monthly: estimate(
-      r(230_000, 540_000),
-      ref("통계청 「2025 통계로 보는 1인가구」", "https://mods.go.kr/board.es?act=view&bid=10820&list_no=442130&mid=a10301010000"),
-      "2024년 1인가구 월 소비지출 168.9만원 × 식료품 비중 13.6%(집밥 위주) ~ 식료품+음식·숙박 비중 31.8%(외식 포함)",
+    monthly: verified(
+      r(230_000, 535_000),
+      ref("국가데이터처 「2025 통계로 보는 1인가구」 (가계동향조사 1인가구 월평균 지출)", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156734077"),
+      "2024년 1인가구 식료품·비주류음료 23만원(집밥 위주) ~ 여기에 음식·숙박 30.7만원을 더한 금액(외식 포함)",
     ),
   },
   {
@@ -166,10 +166,10 @@ export const livingOptions: LivingOption[] = [
       },
       {
         label: "관리비",
-        monthly: estimate(
-          r(60_000, 100_000),
-          ref("다방 서울 주요 10개 대학가 원룸 분석 (아시아경제, 2026-08-11)", "https://view.asiae.co.kr/article/2026081108373998499"),
-          "대학가 원룸 관리비 최저 6.2만원~최고 10.3만원 (서울 전체가 아닌 대학가 기준)",
+        monthly: verified(
+          r(60_000, 105_000),
+          ref("다방 서울 주요 10개 대학가 원룸 관리비 (경향신문, 2026-08-11)", "https://www.khan.co.kr/article/202608111728001"),
+          "2026년 7월 대학가 원룸 관리비 최저 6.2만원(서강대)~최고 10.3만원(이화여대), 10곳 평균 8.4만원. 서울 전체가 아닌 대학가 기준",
         ),
       },
       ...commonLiving,
@@ -281,9 +281,9 @@ export const hobbyOptions: HobbyOption[] = [
       "운동복·운동화 (러닝화+트레이닝 티셔츠+쇼츠, 할인가~정가)",
     ),
     monthly: estimate(
-      r(40_000, 80_000),
-      ref("공공 국민체육센터 요금표 · 소비자교육중앙회 조사", "https://www.cuc.or.kr/gukminCenter.do"),
-      "공공 체육센터 월 4만원 ~ 서울·6대 광역시 헬스장 1개월 평균 8만원(2018년 조사)",
+      r(45_000, 80_000),
+      ref("서울 구 시설관리공단 헬스 요금 · 소비자교육중앙회 조사 · 2025 국민생활체육조사", "https://www.newspim.com/news/view/20260119000042"),
+      "서울 공공 체육센터 월 4.7만~4.95만원 ~ 민간 헬스장 1개월 평균 8만원(2018년 조사). 2025년 체육활동 월평균 경비 6.2만원과도 비슷",
     ),
   },
   {
@@ -307,9 +307,9 @@ export const hobbyOptions: HobbyOption[] = [
       "레깅스·상의·논슬립 양말 (할인가~소비자가)",
     ),
     monthly: estimate(
-      r(130_000, 180_000),
-      ref("서울 강남구 필라테스 스튜디오 공식 가격표", "https://beautifulbodyacademy.kr/lession/lession-pricing/"),
-      "월 8회 기준 6개월권 환산 12.8만원 ~ 1개월권 17.6만원 (업체 1곳 기준)",
+      r(120_000, 180_000),
+      ref("강남구·동작구 공공 체육센터 기구필라테스 요금 · 민간 스튜디오 가격표", "https://life.gangnam.go.kr/fmcs/52"),
+      "공공 센터 기구필라테스 주 2회 월 12만원(강남·동작) ~ 민간 스튜디오 1개월권 17.6만원",
     ),
   },
   {

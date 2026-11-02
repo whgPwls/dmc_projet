@@ -84,6 +84,31 @@ const TPE = kayak("인천→타이베이", "https://www.kayak.co.kr/flight-route
 const HKG = kayak("인천→홍콩", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Hong-Kong-Intl-HKG");
 const TAO = kayak("인천→칭다오", "https://www.kayak.co.kr/flight-routes/Incheon-Intl-ICN/Qingdao-Jiaodong-Intl-TAO");
 
+const NGO = kayak("인천→나고야(주부)", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Nagoya-Chubu-Centrair-Intl-NGO");
+
+const LHR = kayak("인천→런던(히드로)", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/London-Heathrow-LHR");
+const FCO = kayak("인천→로마(피우미치노)", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Rome-Fiumicino-FCO");
+const BCN = kayak("인천→바르셀로나", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Barcelona-El-Prat-BCN");
+/** 영국 파운드 환율 (유럽중앙은행 기준환율 교차 계산, 2026-10-30) */
+const FX_GBP = "1GBP≈1,789.11원 (유럽중앙은행 기준환율 교차 계산, 2026-10-30)";
+const wmoNormals = (agency: string, station: string, path: string) =>
+  ref(`${agency} WMO 기후평년값 1991~2020 · ${station} (NOAA NCEI 보관)`, `https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/${path}`);
+
+const HNL = kayak("인천→호놀룰루", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Honolulu-HNL");
+const SYD = kayak("인천→시드니", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Sydney-Kingsford-Smith-SYD");
+const JFK = kayak("인천→뉴욕(JFK)", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/New-York-John-F-Kennedy-Intl-JFK");
+/** 호주 달러 환율 (유럽중앙은행 기준환율, 2026-10-30) */
+const FX_AUD = "1AUD=937.98원 (유럽중앙은행 기준환율, 2026-10-30)";
+const noaaNormals = (station: string, id: string) =>
+  ref(`미국 해양대기청(NOAA NCEI) 기후평년값 1991~2020 · ${station} (°F·inch를 °C·mm로 환산)`, `https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/${id}.csv`);
+
+const HAN = kayak("인천→하노이", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Hanoi-Noi-Bai-Intl-HAN");
+const SGN = kayak("인천→호치민", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Ho-Chi-Minh-City-Tan-Son-Nhat-SGN");
+const PVG = kayak("인천→상하이(푸둥)", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Shanghai-Pu-Dong-PVG");
+const KUL = kayak("인천→쿠알라룸푸르", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Kuala-Lumpur-Intl-KUL");
+/** 말레이시아 링깃 환율 */
+const FX_MYR = "1USD=1,341.65원·1MYR=329.48원 (x-rates.com, 2026-11-02)";
+
 /** 환율 기준 (x-rates.com, 2026-11-02 10:44 UTC) */
 const FX = "1USD=1,341.68원·1HKD=171.00원·1TWD=41.20원·1CNY=201.75원 (x-rates.com, 2026-11-02)";
 /** 동남아 환율 기준 */
@@ -545,10 +570,9 @@ export const destinationDetails = {
     ),
     bestMonths: [11, 12, 1, 2],
     seasonNote: "3~5월은 가장 덥고, 5~10월 우기에는 오후 소나기가 잦습니다. 11~2월이 비교적 선선한 건기입니다.",
-    transport: estimate(
-      [{ route: "수완나품공항 → 파야타이", mode: "공항철도 ARL(시티라인)", time: "약 27분" }],
-      ref("위키백과 · 방콕 공항철도(Airport Rail Link)", "https://en.wikipedia.org/wiki/Airport_Rail_Link_(Bangkok)"),
-      "운영사 공식 페이지에서 확인하지 못해 백과사전 기준",
+    transport: verified(
+      [{ route: "수완나품공항 → 파야타이", mode: "공항철도 ARL(시티라인)", time: "30분 이내" }],
+      ref("태국 정부 공식 포털(THAILAND.GO.TH) · 공항철도 안내", "https://thailand.go.th/issue-focus-detail/001_01_107-2"),
     ),
     foods: [
       { name: "팟타이", note: "새우·숙주를 넣은 태국식 볶음 쌀국수" },
@@ -710,12 +734,11 @@ export const destinationDetails = {
     seasonNote: "6~11월은 우기이며 태풍 영향이 있을 수 있습니다. 12~5월이 건기입니다.",
     transport: estimate(
       [
-        { route: "막탄세부공항 → 세부 시티", mode: "공항 택시", time: "약 30~45분" },
-        { route: "막탄세부공항 → 세부 시티", mode: "그랩", time: "약 25~45분" },
-        { route: "막탄세부공항 → SM시티 세부", mode: "MyBus", time: "약 1시간" },
+        { route: "막탄세부공항 → 막탄 리조트 지역", mode: "택시·그랩", time: "약 15~20분" },
+        { route: "막탄세부공항 → 세부 시티", mode: "택시·그랩", time: "약 40분" },
       ],
-      ref("Wego 여행 블로그 · 세부공항 이동 가이드(2026-07 갱신)", "https://blog.wego.com/cebu-airport-transfer/"),
-      "공항 공식 사이트 점검 중이라 여행 가이드 기준",
+      ref("막탄-세부 국제공항(MCIA) 공식 안내", "https://beta.mactancebuairport.com/passengers/airport-facilities/"),
+      "공항 공식 사이트가 점검 중이라 검색에 남은 공식 안내 문구 기준. 교통 상황에 따라 달라짐",
     ),
     foods: [
       { name: "레촌", note: "통째로 구운 돼지고기" },
@@ -807,12 +830,9 @@ export const destinationDetails = {
     bestMonths: [12, 1, 2, 3, 4],
     seasonNote: "7~11월은 우기로 소나기가 잦고 태풍 영향이 있을 수 있습니다. 12~6월이 건기입니다.",
     transport: estimate(
-      [
-        { route: "괌 국제공항 → 투몬", mode: "택시", time: "약 5~20분" },
-        { route: "괌 국제공항 → 투몬", mode: "셔틀버스", time: "약 15분" },
-      ],
-      ref("Rome2Rio 괌공항→투몬 경로", "https://www.rome2rio.com/s/Guam-Airport-GUM/Tumon"),
-      "공항 공식 안내를 찾지 못해 경로 검색 서비스 기준. 택시는 교통 상황에 따라 다름",
+      [{ route: "괌 국제공항 → 투몬 호텔 지역(약 3km)", mode: "택시·렌터카", time: "약 10분" }],
+      ref("괌정부관광청(GVB) 공식 공항 안내", "https://www.visitguam.com/planning/airport/"),
+      "관광청은 '투몬 호텔까지 2마일'로 거리만 안내해 소요시간은 거리 기준 추정",
     ),
     foods: [
       { name: "차모로 바비큐", note: "괌 원주민식 양념 바비큐" },
@@ -858,12 +878,12 @@ export const destinationDetails = {
     seasonNote: "11~3월은 우기로 소나기가 잦고, 4~10월 건기가 여행하기 좋습니다. 7~8월은 성수기입니다.",
     transport: estimate(
       [
-        { route: "응우라라이공항 → 꾸따·르기안", mode: "택시·차량", time: "약 15~20분" },
+        { route: "응우라라이공항 → 꾸따·르기안", mode: "택시·차량", time: "약 20분" },
         { route: "응우라라이공항 → 스미냑", mode: "택시·차량", time: "약 30분" },
         { route: "응우라라이공항 → 우붓", mode: "택시·차량", time: "약 60~90분" },
       ],
-      ref("Airport Transfer Portal · 발리 공항 이동 가이드", "https://www.airporttransferportal.com/airport-guides/dps"),
-      "공항 공식 안내를 찾지 못해 이동 가이드 기준",
+      ref("인도네시아 관광부 공식 사이트(Indonesia.travel) · Airport Transfer Portal", "https://www.indonesia.travel/gb/en/destination/bali-nusa-tenggara/bali/legian"),
+      "꾸따·르기안 약 20분은 관광부 공식 안내, 스미냑·우붓은 공식 안내가 없어 공항 이동 가이드 기준",
     ),
     foods: [
       { name: "나시고렝", note: "인도네시아식 볶음밥" },
@@ -929,6 +949,706 @@ export const destinationDetails = {
       { name: "베르사유 궁전", note: "기차로 다녀오는 근교 궁전" },
     ],
     scores: { food: 5, shopping: 5, sightseeing: 5, nature: 2, relaxation: 3, mobility: 4 },
+  },
+  kyoto: {
+    intro:
+      "교토는 천 년 넘게 일본의 수도였던 도시로, 기요미즈데라·후시미 이나리·금각사 같은 사찰과 신사가 도시 곳곳에 있습니다. 기온의 옛 거리와 아라시야마 대나무숲처럼 걸으며 보는 곳이 많습니다. 공항이 없어 간사이공항에서 기차로 들어가며, 오사카·나라와 함께 묶는 일정도 많습니다.",
+    recommendedNights: 3,
+    minNights: 2,
+    flightTime: estimate("약 1시간 50분", KIX, "공항이 없어 인천→간사이공항 기준. KAYAK 직항 평균 1시간 51분"),
+    costs: {
+      flight: estimate(
+        { min: 200_000, max: 310_000 },
+        KIX,
+        "간사이공항 왕복. KAYAK '일반적인 금액' 199,318~307,626원 반올림",
+      ),
+      stay: estimate(
+        { min: 160_000, max: 180_000 },
+        tripCom("교토", "kyoto"),
+        `3성급 평일 $239·주말 $267의 절반. 벚꽃·단풍철은 더 비쌈. ${FX_JP}`,
+      ),
+      food: estimate(
+        { min: 35_000, max: 50_000 },
+        numbeo("Numbeo 교토 생활비", "Kyoto"),
+        `${JP_FOOD}. ${FX_JP}`,
+      ),
+      local: estimate(
+        { min: 10_000, max: 15_000 },
+        ref("교토시 교통국 시버스 운임 · 금각사 참배료", "https://www.city.kyoto.lg.jp/kotsu/page/0000240682.html"),
+        `시버스 ¥230 4회 ~ 6회+금각사 ¥500. ${FX_JP}`,
+      ),
+    },
+    weather: normals(
+      [
+        [9.1, 1.5, 53.3], [10.0, 1.6, 65.1], [14.1, 4.3, 106.2], [20.1, 9.2, 117.0],
+        [25.1, 14.5, 151.4], [28.1, 19.2, 199.7], [32.0, 23.6, 223.6], [33.7, 24.7, 153.8],
+        [29.2, 20.7, 178.5], [23.4, 14.4, 143.2], [17.3, 8.4, 73.9], [11.6, 3.5, 57.3],
+      ],
+      jma("교토", 61, 47759),
+    ),
+    bestMonths: [3, 4, 5, 10, 11],
+    seasonNote: "4월 벚꽃과 11월 단풍 시기에는 숙박비가 오르고 붐빕니다. 분지라 여름은 무덥고 겨울은 쌀쌀합니다.",
+    transport: verified(
+      [
+        { route: "간사이공항 → 교토역", mode: "JR 특급 하루카", time: "약 1시간 20분" },
+      ],
+      ref("JR서일본 하루카 시간표(2026-03 개정)", "https://www.westjr.co.jp/travel-information/en/train-usage-guide/howto/pdf/haruka_timetable.pdf"),
+    ),
+    foods: [
+      { name: "유도후", note: "두부를 데워 먹는 교토 요리" },
+      { name: "말차 디저트", note: "우지 말차로 만든 디저트" },
+      { name: "오반자이", note: "교토식 가정 반찬" },
+    ],
+    highlights: [
+      { name: "후시미 이나리 신사", note: "붉은 도리이가 이어진 산길" },
+      { name: "기요미즈데라", note: "목조 무대에서 도시를 내려다보는 절" },
+      { name: "금각사", note: "금박을 입힌 누각" },
+      { name: "아라시야마", note: "대나무숲과 강변 풍경" },
+    ],
+    scores: { food: 4, shopping: 3, sightseeing: 5, nature: 4, relaxation: 3, mobility: 4 },
+  },
+  nagoya: {
+    intro:
+      "나고야는 일본 중부의 중심 도시로, 나고야성과 오스 상점가, 토요타 산업기술기념관 같은 볼거리가 있습니다. 장어덮밥 히쓰마부시, 된장 돈가스 같은 독특한 향토 음식이 유명하고, 지브리 파크와 다카야마·시라카와고 같은 근교 여행의 출발점이 됩니다.",
+    recommendedNights: 3,
+    minNights: 2,
+    flightTime: estimate("약 1시간 55분", NGO, "KAYAK 직항 평균 1시간 53분"),
+    costs: {
+      flight: estimate(
+        { min: 250_000, max: 380_000 },
+        NGO,
+        "KAYAK '일반적인 금액' 252,309~380,937원 반올림",
+      ),
+      stay: estimate(
+        { min: 130_000, max: 170_000 },
+        tripCom("나고야", "nagoya"),
+        `3성급 평일 $190·주말 $247의 절반. ${FX_JP}`,
+      ),
+      food: estimate(
+        { min: 30_000, max: 50_000 },
+        numbeo("Numbeo 나고야 생활비", "Nagoya"),
+        `${JP_FOOD}. ${FX_JP}`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 20_000 },
+        ref("나고야시 교통국 지하철 운임 · 나고야성 관람료", "https://www.nagoyajo.city.nagoya.jp/info/fee/"),
+        `지하철 ¥210 4회 ~ 6회+나고야성 ¥1,000(2026-10 개정). ${FX_JP}`,
+      ),
+    },
+    weather: normals(
+      [
+        [9.3, 1.1, 50.8], [10.5, 1.4, 64.7], [14.5, 4.6, 116.2], [20.1, 9.7, 127.5],
+        [24.6, 14.9, 150.3], [27.6, 19.4, 186.5], [31.4, 23.5, 211.4], [33.2, 24.7, 139.5],
+        [29.1, 21.0, 231.6], [23.3, 14.8, 164.7], [17.3, 8.6, 79.1], [11.7, 3.4, 56.6],
+      ],
+      jma("나고야", 51, 47636),
+    ),
+    bestMonths: [3, 4, 5, 10, 11],
+    seasonNote: "6~7월은 장마, 8월은 무덥고 습합니다. 겨울은 맑은 날이 많지만 바람이 찹니다.",
+    transport: verified(
+      [
+        { route: "주부국제공항 → 나고야역", mode: "메이테츠 뮤스카이", time: "최단 28분" },
+      ],
+      ref("메이테츠 중부국제공항역 안내", "https://www.meitetsu.co.jp/exp-nagoya/eng/1270186_8916.html"),
+    ),
+    foods: [
+      { name: "히쓰마부시", note: "장어를 세 가지 방법으로 먹는 덮밥" },
+      { name: "미소카츠", note: "된장 소스를 끼얹은 돈가스" },
+      { name: "데바사키", note: "달짝지근한 닭날개 튀김" },
+    ],
+    highlights: [
+      { name: "나고야성", note: "금색 범고래 장식이 있는 성" },
+      { name: "오스 상점가", note: "먹거리와 잡화 상점이 모인 골목" },
+      { name: "지브리 파크", note: "지브리 작품 세계를 재현한 공원 (예약제)" },
+      { name: "토요타 산업기술기념관", note: "자동차·직기 산업 박물관" },
+    ],
+    scores: { food: 4, shopping: 3, sightseeing: 3, nature: 3, relaxation: 2, mobility: 4 },
+  },
+  london: {
+    intro:
+      "런던은 대영박물관·내셔널 갤러리 같은 대형 박물관 상당수를 무료로 볼 수 있는 도시입니다. 웨스트엔드 뮤지컬, 넓은 공원, 시장 구경이 대표적이고 지하철과 버스가 촘촘합니다. 옥스퍼드·바스 같은 근교 도시는 기차로 당일 다녀올 수 있습니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightTime: estimate("약 14시간 45분", LHR, "KAYAK 직항 평균 14시간 46분"),
+    costs: {
+      flight: estimate(
+        { min: 950_000, max: 1_350_000 },
+        LHR,
+        "KAYAK '일반적인 금액' 954,996~1,353,547원 반올림",
+      ),
+      stay: estimate(
+        { min: 190_000, max: 190_000 },
+        ref("HotelsCombined 런던 연평균 호텔 요금", "https://www.hotelscombined.co.uk/Place/London.htm"),
+        `3성급 £209·4성급 £214의 절반 (두 등급 평균이 거의 같음). ${FX_GBP}`,
+      ),
+      food: estimate(
+        { min: 115_000, max: 150_000 },
+        ref("Numbeo 런던 생활비", "https://www.numbeo.com/cost-of-living/in/London?displayCurrency=GBP"),
+        `${WEST_FOOD}. ${FX_GBP}`,
+      ),
+      local: estimate(
+        { min: 20_000, max: 90_000 },
+        ref("Numbeo 런던 교통비 · 런던탑 공식 요금(Historic Royal Palaces)", "https://www.hrp.org.uk/tower-of-london/visit/tickets-and-prices/"),
+        `대중교통 4회(£3) ~ 여기에 런던탑 성인 £38. 대영박물관 등 무료 박물관만 다니면 최소값에 가까움. ${FX_GBP}`,
+      ),
+    },
+    weather: normals(
+      [
+        [8.4, 2.7, 58.8], [9.0, 2.6, 45.0], [11.7, 4.1, 38.8], [15.0, 6.0, 42.3],
+        [18.4, 9.1, 45.9], [21.6, 12.0, 47.2], [23.9, 14.2, 45.8], [23.4, 14.1, 52.8],
+        [20.2, 11.6, 49.6], [15.8, 8.8, 65.1], [11.5, 5.3, 66.6], [8.8, 3.1, 57.0],
+      ],
+      wmoNormals("영국 기상청(Met Office)", "히드로 관측소", "Region-6-WMO-Normals-9120/UnitedKingdom/CSV/Heathrow_03772.csv"),
+    ),
+    bestMonths: [5, 6, 7, 8, 9],
+    seasonNote: "비가 자주 오지만 양은 많지 않습니다. 11~2월은 해가 짧고 흐린 날이 많으며, 여름은 선선합니다.",
+    transport: verified(
+      [
+        { route: "히드로 공항 → 패딩턴역", mode: "히드로 익스프레스", time: "약 15분" },
+        { route: "히드로 공항 → 패딩턴역", mode: "엘리자베스 라인", time: "약 28분" },
+      ],
+      ref("런던교통공사(TfL) · 히드로 익스프레스 공식 안내", "https://tfl.gov.uk/modes/elizabeth-line/getting-to-and-from-heathrow-on-the-elizabeth-line"),
+    ),
+    foods: [
+      { name: "피시 앤 칩스", note: "흰살생선 튀김과 감자튀김" },
+      { name: "잉글리시 브렉퍼스트", note: "달걀·소시지·베이크드 빈스로 차린 아침" },
+      { name: "애프터눈 티", note: "스콘과 디저트를 곁들인 홍차" },
+    ],
+    highlights: [
+      { name: "대영박물관", note: "무료로 관람하는 세계적 박물관" },
+      { name: "타워 브리지·런던탑", note: "템스강의 상징 다리와 옛 요새" },
+      { name: "웨스트민스터", note: "국회의사당과 빅벤" },
+      { name: "웨스트엔드", note: "뮤지컬 극장가" },
+    ],
+    scores: { food: 3, shopping: 5, sightseeing: 5, nature: 3, relaxation: 2, mobility: 5 },
+  },
+  rome: {
+    intro:
+      "로마는 콜로세움과 포로 로마노, 판테온 같은 고대 유적이 도심 곳곳에 남아 있는 도시입니다. 도시 안의 나라 바티칸에서는 성 베드로 대성당과 바티칸 박물관을 볼 수 있습니다. 주요 명소가 가까워 걸어 다니기 좋고, 파스타·젤라토 같은 먹거리도 큰 즐거움입니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 13시간 40분", FCO, "KAYAK 직항 평균"),
+    costs: {
+      flight: estimate(
+        { min: 880_000, max: 1_380_000 },
+        FCO,
+        "KAYAK '일반적인 금액' 884,272~1,377,181원 반올림",
+      ),
+      stay: estimate(
+        { min: 80_000, max: 90_000 },
+        ref("HotelsCombined 로마 연평균 호텔 요금", "https://www.hotelscombined.co.uk/Place/Rome.htm"),
+        `3성급 £85·4성급 £100의 절반. 성수기·도심 호텔은 더 비쌀 수 있음. ${FX_GBP}`,
+      ),
+      food: estimate(
+        { min: 75_000, max: 95_000 },
+        ref("Numbeo 로마 생활비", "https://www.numbeo.com/cost-of-living/in/Rome?displayCurrency=EUR"),
+        `${WEST_FOOD}. ${FX_ECB}`,
+      ),
+      local: estimate(
+        { min: 10_000, max: 35_000 },
+        ref("Numbeo 로마 교통비 · 콜로세움 고고학 공원 공식 요금", "https://colosseo.it/en/tickets/colosseum-roman-forum-palatine/"),
+        `대중교통 4회(€1.50) ~ 여기에 콜로세움·포로 로마노 통합권 €18 (온라인 예약 수수료 별도). ${FX_ECB}`,
+      ),
+    },
+    weather: normals(
+      [
+        [13.2, 3.4, 53.8], [13.9, 3.7, 57.9], [16.1, 5.7, 51.5], [18.9, 8.2, 46.7],
+        [23.0, 11.8, 37.1], [27.1, 15.9, 18.7], [29.6, 18.4, 12.3], [30.0, 18.9, 23.3],
+        [26.4, 16.0, 59.8], [22.4, 12.3, 90.0], [17.8, 8.5, 98.9], [14.1, 4.9, 72.6],
+      ],
+      wmoNormals("이탈리아 공군 기상청", "피우미치노 관측소", "Region-6-WMO-Normals-9120/Italy/CSV/Roma_Fiumicino_16242.csv"),
+    ),
+    bestMonths: [4, 5, 6, 9, 10],
+    seasonNote: "7~8월은 매우 덥고 관광객이 많습니다. 10~12월은 비가 많은 편이고, 겨울은 온화합니다.",
+    transport: verified(
+      [
+        { route: "피우미치노 공항 → 로마 테르미니역", mode: "레오나르도 익스프레스", time: "약 32분" },
+      ],
+      ref("트렌이탈리아 레오나르도 익스프레스 공식 안내", "https://www.trenitalia.com/it/regionale/collegamenti-regionale/leonardo-express.html"),
+    ),
+    foods: [
+      { name: "카르보나라", note: "달걀노른자·치즈·관찰레로 만든 로마식 파스타" },
+      { name: "카초 에 페페", note: "치즈와 후추만으로 맛을 낸 파스타" },
+      { name: "젤라토", note: "쫀득한 이탈리아식 아이스크림" },
+    ],
+    highlights: [
+      { name: "콜로세움", note: "고대 로마의 원형 경기장" },
+      { name: "바티칸 박물관", note: "시스티나 성당 천장화를 볼 수 있는 박물관" },
+      { name: "트레비 분수", note: "동전을 던지는 바로크 분수" },
+      { name: "판테온", note: "2천 년 가까이 된 원형 신전" },
+    ],
+    scores: { food: 5, shopping: 4, sightseeing: 5, nature: 2, relaxation: 2, mobility: 3 },
+  },
+  barcelona: {
+    intro:
+      "바르셀로나는 사그라다 파밀리아·구엘 공원·카사 바트요 같은 가우디 건축물로 유명한 도시입니다. 고딕 지구의 골목과 보케리아 시장, 바르셀로네타 해변이 가까이 있어 관광과 휴식을 함께 즐기기 좋습니다. 늦은 저녁 식사와 타파스 문화도 특징입니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 14시간 55분", BCN, "KAYAK 직항 평균"),
+    costs: {
+      flight: estimate(
+        { min: 780_000, max: 1_350_000 },
+        BCN,
+        "KAYAK '일반적인 금액' 775,804~1,349,602원 반올림",
+      ),
+      stay: estimate(
+        { min: 140_000, max: 180_000 },
+        ref("HotelsCombined 바르셀로나 연평균 호텔 요금", "https://www.hotelscombined.co.uk/Place/Barcelona.htm"),
+        `3성급 £153·4성급 £201의 절반. ${FX_GBP}`,
+      ),
+      food: estimate(
+        { min: 75_000, max: 95_000 },
+        ref("Numbeo 바르셀로나 생활비", "https://www.numbeo.com/cost-of-living/in/Barcelona?displayCurrency=EUR"),
+        `${WEST_FOOD}. ${FX_ECB}`,
+      ),
+      local: estimate(
+        { min: 15_000, max: 55_000 },
+        ref("Numbeo 바르셀로나 교통비 · 사그라다 파밀리아 공식 요금", "https://sagradafamilia.org/en/prices"),
+        `대중교통 4회(€2.90) ~ 여기에 사그라다 파밀리아 기본 입장 €26. ${FX_ECB}`,
+      ),
+    },
+    weather: normals(
+      [
+        [14.2, 6.2, 42.6], [14.7, 6.6, 32.8], [16.8, 8.8, 41.7], [18.9, 11.1, 47.3],
+        [22.2, 14.7, 41.9], [26.2, 18.8, 27.0], [29.0, 21.7, 27.2], [29.7, 22.1, 51.2],
+        [26.7, 18.8, 86.1], [22.7, 15.0, 83.5], [17.9, 9.9, 47.5], [14.7, 6.9, 37.7],
+      ],
+      wmoNormals("스페인 기상청(AEMET)", "바르셀로나 공항 관측소", "Region-6-WMO-Normals-9120/Spain/CSV/BARCELONAAEROPUERTO_08181.csv"),
+    ),
+    bestMonths: [5, 6, 9, 10],
+    seasonNote: "7~8월은 덥고 붐빕니다. 9~11월에 비가 비교적 많고, 겨울은 온화하지만 바다 수영은 어렵습니다.",
+    transport: verified(
+      [
+        { route: "엘프라트 공항(T1·T2) → 카탈루냐 광장", mode: "에어로버스(공항버스)", time: "약 35분" },
+      ],
+      ref("에어로버스 바르셀로나 공식 안내", "https://aerobusbarcelona.es/en/guia-de-viaje/aerobus-journey/"),
+    ),
+    foods: [
+      { name: "파에야", note: "해산물이나 고기를 넣은 스페인식 쌀 요리" },
+      { name: "타파스", note: "여러 접시를 나눠 먹는 작은 요리" },
+      { name: "하몽", note: "숙성시킨 스페인식 생햄" },
+    ],
+    highlights: [
+      { name: "사그라다 파밀리아", note: "백 년 넘게 짓고 있는 가우디의 성당" },
+      { name: "구엘 공원", note: "타일 모자이크로 꾸민 언덕 공원" },
+      { name: "고딕 지구", note: "중세 골목과 대성당" },
+      { name: "바르셀로네타 해변", note: "도심에서 걸어가는 해변" },
+    ],
+    scores: { food: 5, shopping: 4, sightseeing: 5, nature: 3, relaxation: 4, mobility: 4 },
+  },
+  honolulu: {
+    intro:
+      "호놀룰루는 하와이 오아후섬의 중심 도시로, 와이키키 해변을 따라 호텔과 쇼핑가가 이어집니다. 다이아몬드 헤드 하이킹, 하나우마 베이 스노클링, 노스쇼어 드라이브처럼 자연을 즐기는 일정이 많고, 1년 내내 따뜻해 계절을 덜 탑니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 7시간 55분", HNL, "KAYAK 직항 평균 7시간 53분"),
+    costs: {
+      flight: estimate(
+        { min: 630_000, max: 980_000 },
+        HNL,
+        "KAYAK '일반적인 금액' 633,795~983,972원 반올림",
+      ),
+      stay: estimate(
+        { min: 220_000, max: 390_000 },
+        ref("Trip.com 호놀룰루 호텔 평균 요금 (최근 12개월)", "https://kr.trip.com/hotels/honolulu-hotels-list-757/"),
+        "3성급 평일 442,237원 ~ 4성급 평일 783,359원의 절반. 와이키키 해변 앞 호텔은 3성급도 1박 60만원대(HotelsCombined)",
+      ),
+      food: estimate(
+        { min: 125_000, max: 180_000 },
+        ref("Numbeo 호놀룰루 생활비", "https://www.numbeo.com/cost-of-living/in/Honolulu"),
+        `${WEST_FOOD}. ${FX_ECB}`,
+      ),
+      local: estimate(
+        { min: 15_000, max: 25_000 },
+        ref("TheBus 공식 요금표 · 하와이 주립공원 다이아몬드 헤드", "https://www.thebus.org/Fare202607/FareTran_TheBusFares.asp"),
+        `버스 2시간권 $3 4회 ~ 여기에 다이아몬드 헤드 비거주자 입장 $5 (사전 예약). 렌터카 이용 시 더 듦. ${FX_ECB}`,
+      ),
+    },
+    weather: normals(
+      [
+        [26.9, 19.3, 46.7], [26.9, 19.5, 49.3], [27.3, 20.1, 59.9], [28.4, 21.2, 19.6],
+        [29.3, 21.9, 20.8], [30.5, 23.2, 12.7], [31.2, 23.9, 13.2], [31.6, 24.2, 21.3],
+        [31.3, 23.8, 22.4], [30.5, 23.3, 38.4], [28.9, 22.1, 57.1], [27.7, 20.7, 55.4],
+      ],
+      noaaNormals("호놀룰루 국제공항", "USW00022521"),
+    ),
+    bestMonths: [4, 5, 6, 9, 10],
+    seasonNote: "1년 내내 따뜻합니다. 11~3월은 비가 조금 더 오고 북쪽 해안 파도가 높으며, 여름 휴가철과 연말연시가 성수기입니다.",
+    transport: verified(
+      [
+        { route: "다니엘 K. 이노우에 공항 → 와이키키", mode: "TheBus W라인(공항-와이키키 급행)", time: "약 35분" },
+      ],
+      ref("하와이주 공항 공식 안내 · TheBus W라인 시간표", "https://airports.hawaii.gov/hnl/the-bus-and-skyline/"),
+      "큰 짐은 중형 캐리어 1개+기내용 1개까지",
+    ),
+    foods: [
+      { name: "포케", note: "깍둑 썬 생선회를 양념한 하와이식 덮밥" },
+      { name: "로코모코", note: "밥 위에 햄버그스테이크와 달걀프라이" },
+      { name: "말라사다", note: "설탕을 묻힌 포르투갈식 도넛" },
+    ],
+    highlights: [
+      { name: "와이키키 해변", note: "호텔과 쇼핑가가 이어진 대표 해변" },
+      { name: "다이아몬드 헤드", note: "분화구 정상 전망 하이킹 (사전 예약)" },
+      { name: "하나우마 베이", note: "스노클링 명소인 해양 보호구역" },
+      { name: "노스쇼어", note: "서핑 해변과 작은 마을" },
+    ],
+    scores: { food: 3, shopping: 5, sightseeing: 3, nature: 5, relaxation: 5, mobility: 2 },
+  },
+  sydney: {
+    intro:
+      "시드니는 오페라하우스와 하버 브리지가 있는 항구를 중심으로 해변과 공원이 가까운 도시입니다. 페리를 타고 맨리로 건너가거나 본다이 비치 해안 산책로를 걷는 일정이 대표적이고, 블루마운틴은 기차로 당일 다녀올 수 있습니다. 남반구라 계절이 한국과 반대입니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightTime: estimate("약 10시간 20분", SYD, "KAYAK 직항 평균 10시간 19분"),
+    costs: {
+      flight: estimate(
+        { min: 770_000, max: 1_250_000 },
+        SYD,
+        "KAYAK '일반적인 금액' 767,556~1,248,620원 반올림",
+      ),
+      stay: estimate(
+        { min: 180_000, max: 260_000 },
+        ref("Trip.com 시드니 호텔 평균 요금 (최근 12개월)", "https://kr.trip.com/hotels/sydney-hotels-list-501/"),
+        "3성급 평일 359,556원 ~ 4성급 평일 528,755원의 절반",
+      ),
+      food: estimate(
+        { min: 75_000, max: 115_000 },
+        ref("Numbeo 시드니 생활비", "https://www.numbeo.com/cost-of-living/in/Sydney"),
+        `${WEST_FOOD}. ${FX_AUD}`,
+      ),
+      local: estimate(
+        { min: 15_000, max: 65_000 },
+        ref("Opal 교통카드 요금(IPART 고시) · 시드니 오페라하우스 공식 투어", "https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour"),
+        `기차 10km 이내 A$4.33 4회 ~ 여기에 오페라하우스 투어 A$50. ${FX_AUD}`,
+      ),
+    },
+    weather: normals(
+      [
+        [27.0, 20.0, 91.1], [26.8, 19.9, 131.5], [25.7, 18.4, 117.5], [23.6, 15.3, 114.1],
+        [20.9, 12.3, 100.8], [18.3, 10.0, 142.0], [17.9, 8.9, 80.3], [19.3, 9.7, 75.1],
+        [21.6, 12.3, 63.4], [23.2, 14.6, 67.7], [24.2, 16.6, 90.6], [25.7, 18.4, 73.0],
+      ],
+      ref("호주 기상청(BoM) 평년값 1991~2020 · 옵저버토리 힐 관측소 (위키백과 기후표 인용)", "http://www.bom.gov.au/climate/averages/tables/cw_066062.shtml"),
+      "estimate",
+      "1991~2020",
+    ),
+    bestMonths: [3, 4, 10, 11],
+    seasonNote: "남반구라 12~2월이 여름, 6~8월이 겨울입니다. 여름은 덥고 자외선이 강하며, 2~6월에 비가 비교적 많습니다.",
+    transport: verified(
+      [
+        { route: "시드니공항 → 센트럴·시내", mode: "공항철도(T8 에어포트 링크)", time: "약 13분" },
+        { route: "시드니공항 → 시내(CBD)", mode: "택시", time: "약 20분" },
+      ],
+      ref("시드니공항 공식 교통 안내", "https://www.sydneyairport.com.au/info-sheet/transport-options"),
+      "공항역은 기차 요금에 역 이용료(약 A$18.6)가 따로 붙음",
+    ),
+    foods: [
+      { name: "미트파이", note: "다진 고기를 넣은 호주식 파이" },
+      { name: "플랫 화이트", note: "호주에서 시작된 우유 커피" },
+      { name: "해산물", note: "항구 수산시장에서 먹는 굴·새우" },
+    ],
+    highlights: [
+      { name: "시드니 오페라하우스", note: "항구의 상징 공연장" },
+      { name: "하버 브리지", note: "다리 위 산책과 항구 전망" },
+      { name: "본다이 비치", note: "해안 산책로가 이어지는 해변" },
+      { name: "블루마운틴", note: "기차로 가는 국립공원" },
+    ],
+    scores: { food: 3, shopping: 4, sightseeing: 4, nature: 5, relaxation: 4, mobility: 4 },
+  },
+  newyork: {
+    intro:
+      "뉴욕은 맨해튼에 메트로폴리탄 미술관·MoMA 같은 미술관, 브로드웨이 공연, 센트럴파크가 모여 있는 도시입니다. 지하철이 24시간 다니고 길이 바둑판처럼 반듯해 걸어서 둘러보기 좋습니다. 물가와 숙박비가 높은 편이라 경비 계획이 중요합니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightTime: estimate("약 14시간", JFK, "KAYAK 직항 평균 14시간 4분"),
+    costs: {
+      flight: estimate(
+        { min: 1_010_000, max: 1_580_000 },
+        JFK,
+        "KAYAK '일반적인 금액' 1,008,168~1,584,707원 반올림",
+      ),
+      stay: estimate(
+        { min: 180_000, max: 330_000 },
+        ref("HotelsCombined 뉴욕시 연평균 호텔 요금", "https://www.hotelscombined.co.kr/Place/New_York_City.htm"),
+        "3성급 365,283원 ~ 4성급 660,482원의 절반. 연말 시즌은 더 비쌈",
+      ),
+      food: estimate(
+        { min: 115_000, max: 160_000 },
+        ref("Numbeo 뉴욕 생활비", "https://www.numbeo.com/cost-of-living/in/New-York"),
+        `${WEST_FOOD}. ${FX_ECB}`,
+      ),
+      local: estimate(
+        { min: 15_000, max: 75_000 },
+        ref("MTA 공식 요금 · 엠파이어 스테이트 빌딩 공식 전망대 요금", "https://www.mta.info/fares"),
+        `지하철·버스 $3 4회 ~ 여기에 엠파이어 스테이트 빌딩 86층 전망대 $46부터. ${FX_ECB}`,
+      ),
+    },
+    weather: normals(
+      [
+        [4.2, -2.3, 92.5], [5.7, -1.4, 81.0], [9.9, 2.1, 109.0], [16.6, 7.5, 103.9],
+        [21.9, 12.8, 100.6], [26.5, 18.0, 115.3], [29.4, 21.2, 116.8], [28.5, 20.5, 115.8],
+        [24.6, 16.8, 109.5], [18.1, 10.8, 111.3], [12.2, 5.6, 90.9], [6.8, 1.0, 111.3],
+      ],
+      noaaNormals("뉴욕 센트럴파크", "USW00094728"),
+    ),
+    bestMonths: [5, 6, 9, 10],
+    seasonNote: "7~8월은 덥고 습하며, 12~2월은 춥고 눈이 올 수 있습니다. 연말 시즌은 숙박비가 크게 오릅니다.",
+    transport: estimate(
+      [
+        { route: "JFK 공항 → 펜역·그랜드 센트럴 매디슨", mode: "에어트레인 + 롱아일랜드철도(LIRR)", time: "약 30~40분" },
+        { route: "JFK 공항 → 맨해튼", mode: "에어트레인 + 지하철", time: "약 50분 이상" },
+      ],
+      ref("JFK 공항 공식 대중교통 안내 · MTA 공항 가이드", "https://www.jfkairport.com/transportation/public-transport"),
+      "공식 안내는 LIRR 구간 약 20분만 명시. 에어트레인을 포함한 전체 시간은 추정",
+    ),
+    foods: [
+      { name: "뉴욕 피자", note: "크게 잘라 접어 먹는 얇은 피자" },
+      { name: "베이글", note: "크림치즈를 바른 쫄깃한 빵" },
+      { name: "스테이크", note: "스테이크하우스의 숙성 스테이크" },
+    ],
+    highlights: [
+      { name: "타임스스퀘어", note: "전광판이 둘러싼 맨해튼 한복판" },
+      { name: "센트럴파크", note: "도심 한가운데의 거대한 공원" },
+      { name: "메트로폴리탄 미술관", note: "세계 최대 규모의 미술관 중 하나" },
+      { name: "자유의 여신상", note: "페리를 타고 가는 상징 조각상" },
+    ],
+    scores: { food: 4, shopping: 5, sightseeing: 5, nature: 2, relaxation: 2, mobility: 5 },
+  },
+  hanoi: {
+    intro:
+      "하노이는 천 년 넘게 베트남의 수도였던 도시로, 호안끼엠 호수 주변 구시가지 골목에 쌀국수·분짜 같은 먹거리와 카페가 빼곡합니다. 차로 2~3시간 거리의 하롱베이를 당일이나 1박으로 다녀오는 일정이 많습니다.",
+    recommendedNights: 3,
+    minNights: 2,
+    flightTime: estimate("약 5시간", HAN, "KAYAK 직항 평균 5시간 4분"),
+    costs: {
+      flight: estimate(
+        { min: 310_000, max: 520_000 },
+        HAN,
+        "KAYAK '일반적인 금액' 314,778~519,537원 반올림",
+      ),
+      stay: estimate(
+        { min: 30_000, max: 30_000 },
+        hotelsCombined("하노이", "Hanoi"),
+        `3성급 $40·4성급 $47의 절반 (두 값 모두 약 3만원). ${FX_SEA}`,
+      ),
+      food: estimate(
+        { min: 10_000, max: 25_000 },
+        ref("Numbeo 하노이 생활비", "https://www.numbeo.com/cost-of-living/in/Hanoi"),
+        `${WEST_FOOD}. ${FX_SEA}`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 10_000 },
+        ref("Numbeo 하노이 교통비 · 문묘 공식 입장료", "https://vanmieu.gov.vn/"),
+        `대중교통 4회 ~ 6회+택시 1회+문묘 성인 ₫70,000. ${FX_SEA}`,
+      ),
+    },
+    weather: normals(
+      [
+        [20.0, 14.6, 28], [21.3, 16.2, 19], [23.5, 18.7, 55], [27.7, 21.9, 79],
+        [31.7, 24.5, 188], [33.8, 26.3, 231], [33.3, 26.5, 300], [32.5, 25.8, 335],
+        [31.6, 24.7, 195], [29.6, 22.4, 126], [26.3, 19.2, 48], [22.1, 15.4, 24],
+      ],
+      ref("세계기상기구(WMO) 세계날씨정보 · 베트남 기상수문청(VNMHA) 하노이 평년값 1991~2020", "https://worldweather.wmo.int/en/city.html?cityId=308"),
+    ),
+    bestMonths: [3, 4, 10, 11],
+    seasonNote: "5~9월은 덥고 비가 많으며, 12~2월은 흐리고 쌀쌀해 겉옷이 필요합니다.",
+    transport: estimate(
+      [
+        { route: "노이바이공항 → 하노이역(구시가지 인근)", mode: "86번 공항버스", time: "약 50~60분" },
+        { route: "노이바이공항 → 시내", mode: "그랩·택시", time: "약 40~60분" },
+      ],
+      ref("Wego 하노이 공항 가이드", "https://blog.wego.com/hanoi-airport-guide/"),
+      "공항 공식 안내를 찾지 못해 여행 가이드 기준. 출퇴근 시간에는 1시간 이상",
+    ),
+    foods: [
+      { name: "쌀국수(퍼)", note: "맑은 소고기 육수의 하노이식 쌀국수" },
+      { name: "분짜", note: "숯불 돼지고기를 곁들여 먹는 쌀국수" },
+      { name: "에그커피", note: "달걀 크림을 올린 하노이 명물 커피" },
+    ],
+    highlights: [
+      { name: "호안끼엠 호수", note: "구시가지 한가운데의 호수 산책로" },
+      { name: "하노이 구시가지", note: "36거리로 불리는 상점 골목" },
+      { name: "문묘", note: "베트남 최초의 대학이 있던 사원" },
+      { name: "하롱베이", note: "석회암 섬이 늘어선 바다 (투어로 다녀옴)" },
+    ],
+    scores: { food: 5, shopping: 3, sightseeing: 4, nature: 4, relaxation: 2, mobility: 2 },
+  },
+  hochiminh: {
+    intro:
+      "호치민은 베트남 최대의 경제 도시로, 노트르담 대성당·중앙우체국 같은 프랑스 식민지 시절 건물과 오토바이 물결이 함께 있습니다. 벤탄 시장과 1군 일대에 먹거리·쇼핑이 모여 있고, 메콩 델타와 구찌 터널을 하루 투어로 다녀올 수 있습니다.",
+    recommendedNights: 3,
+    minNights: 2,
+    flightTime: estimate("약 5시간 30분", SGN, "KAYAK 직항 평균 5시간 34분"),
+    costs: {
+      flight: estimate(
+        { min: 330_000, max: 540_000 },
+        SGN,
+        "KAYAK '일반적인 금액' 334,777~540,271원 반올림",
+      ),
+      stay: estimate(
+        { min: 30_000, max: 60_000 },
+        hotelsCombined("호치민", "Ho_Chi_Minh_City"),
+        `3성급 $47 ~ 4성급 $90의 절반. ${FX_SEA}`,
+      ),
+      food: estimate(
+        { min: 10_000, max: 25_000 },
+        ref("Numbeo 호치민 생활비", "https://www.numbeo.com/cost-of-living/in/Ho-Chi-Minh-City"),
+        `${WEST_FOOD}. ${FX_SEA}`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 10_000 },
+        ref("Numbeo 호치민 교통비 · 통일궁(독립궁) 공식 입장료", "https://dinhdoclap.gov.vn/en/"),
+        `대중교통 4회 ~ 6회+택시 1회+통일궁 성인 ₫80,000. ${FX_SEA}`,
+      ),
+    },
+    weather: normals(
+      [
+        [32.0, 23.4, 12], [32.7, 23.1, 8], [33.6, 24.9, 18], [34.5, 26.4, 57],
+        [34.9, 26.4, 202], [33.5, 25.5, 224], [33.0, 25.2, 231], [32.9, 25.1, 219],
+        [32.6, 25.0, 273], [32.3, 25.0, 240], [32.4, 24.9, 128], [31.6, 23.9, 41],
+      ],
+      ref("세계기상기구(WMO) 세계날씨정보 · 베트남 기상수문청(VNMHA) 호치민 평년값 1991~2020", "https://worldweather.wmo.int/en/city.html?cityId=309"),
+    ),
+    bestMonths: [12, 1, 2, 3],
+    seasonNote: "5~11월은 우기로 오후 소나기가 잦고, 12~4월은 건기로 맑지만 3~4월은 매우 덥습니다.",
+    transport: estimate(
+      [
+        { route: "떤선녓공항 → 1군 시내", mode: "그랩·택시", time: "약 25~45분" },
+        { route: "떤선녓공항 → 벤탄 시장", mode: "109번 버스", time: "약 45~60분" },
+      ],
+      ref("떤선녓공항→1군 이동 가이드", "https://www.vietnamtourism.com/en/tan-son-nhat-airport-to-district-1-taxi-grab-bus-109-and-real-prices"),
+      "공항 공식 안내를 찾지 못해 여행 가이드 기준",
+    ),
+    foods: [
+      { name: "반미", note: "바게트에 고기·채소를 넣은 샌드위치" },
+      { name: "껌땀", note: "구운 돼지갈비를 올린 깨진 쌀밥" },
+      { name: "반쎄오", note: "쌀가루 반죽에 새우·숙주를 넣은 부침" },
+    ],
+    highlights: [
+      { name: "벤탄 시장", note: "먹거리와 기념품이 모인 중앙 시장" },
+      { name: "사이공 중앙우체국", note: "프랑스 시절의 우체국 건물" },
+      { name: "통일궁", note: "남베트남 대통령궁이었던 건물" },
+      { name: "메콩 델타", note: "배를 타고 수로 마을을 도는 투어" },
+    ],
+    scores: { food: 5, shopping: 4, sightseeing: 3, nature: 3, relaxation: 2, mobility: 2 },
+  },
+  shanghai: {
+    intro:
+      "상하이는 황푸강을 사이에 두고 와이탄의 근대 건축물과 푸둥의 초고층 빌딩이 마주 보는 도시입니다. 예원과 신톈디·톈쯔팡 같은 옛 골목, 넓은 쇼핑가가 있고 지하철이 촘촘해 이동이 편합니다. 근교 수향마을 주자자오도 당일로 다녀올 수 있습니다.",
+    recommendedNights: 3,
+    minNights: 2,
+    flightTime: estimate("약 2시간 15분", PVG, "KAYAK 직항 평균 2시간 17분"),
+    costs: {
+      flight: estimate(
+        { min: 270_000, max: 420_000 },
+        PVG,
+        "KAYAK '일반적인 금액' 274,180~415,039원 반올림",
+      ),
+      stay: estimate(
+        { min: 50_000, max: 70_000 },
+        hotelsCombined("상하이", "Shanghai"),
+        `3성급 $74 ~ 4성급 $107의 절반. ${FX_ECB}`,
+      ),
+      food: estimate(
+        { min: 25_000, max: 35_000 },
+        ref("Numbeo 상하이 생활비", "https://www.numbeo.com/cost-of-living/in/Shanghai"),
+        `${WEST_FOOD}. ${FX}`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 10_000 },
+        ref("Numbeo 상하이 교통비 · 예원 입장료", "https://www.numbeo.com/cost-of-living/in/Shanghai"),
+        `지하철 4회 ~ 6회+예원 성수기 ¥40 (예원 요금은 여행 가이드 기준). ${FX}`,
+      ),
+    },
+    weather: normals(
+      [
+        [8.2, 2.2, 69.8], [10.1, 3.6, 64.0], [14.3, 6.9, 86.5], [20.1, 12.0, 77.1],
+        [25.1, 17.5, 90.2], [27.8, 21.7, 196.7], [32.4, 25.9, 146.9], [31.9, 25.9, 210.1],
+        [27.9, 22.2, 116.5], [22.9, 16.7, 71.4], [17.5, 10.7, 57.5], [11.0, 4.4, 49.3],
+      ],
+      wmoNormals("중국기상국(CMA)", "상하이 바오산 관측소", "Region-2-WMO-Normals-9120/China/CSV/SHANGHAI__BAOSHAN_58362.csv"),
+    ),
+    bestMonths: [4, 5, 10, 11],
+    seasonNote: "6~7월은 장마, 7~8월은 무덥고 태풍 영향이 있을 수 있으며, 겨울은 습하고 쌀쌀합니다.",
+    transport: estimate(
+      [
+        { route: "푸둥공항 → 룽양루역", mode: "자기부상열차", time: "약 8분" },
+        { route: "푸둥공항 → 인민광장", mode: "지하철 2호선", time: "약 1시간 5분" },
+        { route: "푸둥공항 → 시내", mode: "택시", time: "약 50분" },
+      ],
+      ref("Trip.com 푸둥공항→상하이 시내 교통 안내", "https://www.trip.com/transport/airport-city/shanghai-pudong-international-airport-to-shanghai.html"),
+      "자기부상열차 공식 사이트에 접속할 수 없어 여행 가이드 기준",
+    ),
+    foods: [
+      { name: "샤오롱바오", note: "얇은 피에 육즙을 담은 만두" },
+      { name: "성젠바오", note: "바닥을 바삭하게 구운 군만두" },
+      { name: "홍샤오러우", note: "간장에 졸인 상하이식 돼지고기" },
+    ],
+    highlights: [
+      { name: "와이탄", note: "강변을 따라 근대 건축물이 늘어선 산책로" },
+      { name: "동방명주", note: "푸둥의 상징 전망 탑" },
+      { name: "예원", note: "명나라 시대 정원과 상점가" },
+      { name: "상하이 디즈니랜드", note: "하루를 쓰는 테마파크" },
+    ],
+    scores: { food: 4, shopping: 5, sightseeing: 4, nature: 2, relaxation: 2, mobility: 5 },
+  },
+  kualalumpur: {
+    intro:
+      "쿠알라룸푸르는 말레이·중국·인도 문화가 섞인 말레이시아의 수도입니다. 페트로나스 트윈타워와 부킷 빈탕의 대형 쇼핑몰, 노점 음식이 대표적이며 물가가 비교적 낮아 경비 부담이 적습니다. 바투 동굴과 말라카를 근교로 다녀올 수 있습니다.",
+    recommendedNights: 3,
+    minNights: 2,
+    flightTime: estimate("약 6시간 45분", KUL, "KAYAK 직항 평균 6시간 46분"),
+    costs: {
+      flight: estimate(
+        { min: 360_000, max: 600_000 },
+        KUL,
+        "KAYAK '일반적인 금액' 362,783~601,163원 반올림",
+      ),
+      stay: estimate(
+        { min: 30_000, max: 40_000 },
+        hotelsCombined("쿠알라룸푸르", "Kuala_Lumpur"),
+        `3성급 $43 ~ 4성급 $65의 절반. ${FX_MYR}`,
+      ),
+      food: estimate(
+        { min: 25_000, max: 35_000 },
+        ref("Numbeo 쿠알라룸푸르 생활비", "https://www.numbeo.com/cost-of-living/in/Kuala-Lumpur"),
+        `${WEST_FOOD}. ${FX_MYR}`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 50_000 },
+        ref("Numbeo 쿠알라룸푸르 교통비 · 페트로나스 트윈타워 공식 입장료", "https://www.petronastwintowers.com.my/plan-your-visit/admission-ticketing/"),
+        `대중교통 4회(RM3) ~ 6회+트윈타워 외국인 성인 평일 RM127. ${FX_MYR}`,
+      ),
+    },
+    weather: normals(
+      [
+        [32.6, 23.8, 226.7], [33.3, 24.0, 192.8], [33.7, 24.5, 270.4], [33.7, 24.7, 301.5],
+        [33.6, 25.0, 229.9], [33.3, 24.8, 145.8], [32.8, 24.4, 165.2], [32.8, 24.5, 174.3],
+        [32.7, 24.2, 220.3], [32.6, 24.2, 283.8], [32.3, 24.1, 355.8], [32.0, 24.0, 280.6],
+      ],
+      wmoNormals("말레이시아 기상청", "수방 관측소", "Region-5-WMO-Normals-9120/Malaysia/CSV/Subang_48647.csv"),
+    ),
+    bestMonths: [1, 2, 6, 7],
+    seasonNote: "1년 내내 덥고 습하며 오후 소나기가 잦습니다. 4월과 10~11월에 비가 특히 많습니다.",
+    transport: verified(
+      [
+        { route: "KLIA 1터미널 → KL 센트럴", mode: "KLIA 익스프레스", time: "약 28분" },
+        { route: "KLIA 2터미널 → KL 센트럴", mode: "KLIA 트랜싯", time: "약 39분" },
+      ],
+      ref("KLIA 익스프레스 공식 운행 안내", "https://www.kliaekspres.com/products-fares/klia-ekspres/"),
+    ),
+    foods: [
+      { name: "나시르막", note: "코코넛 밥에 매콤한 삼발 소스를 곁들인 국민 음식" },
+      { name: "사테", note: "땅콩 소스에 찍어 먹는 꼬치구이" },
+      { name: "락사", note: "매콤한 코코넛 국물 국수" },
+    ],
+    highlights: [
+      { name: "페트로나스 트윈타워", note: "스카이브리지 전망대가 있는 쌍둥이 빌딩" },
+      { name: "바투 동굴", note: "계단 위 석회암 동굴 사원" },
+      { name: "부킷 빈탕", note: "쇼핑몰과 먹자골목이 모인 번화가" },
+      { name: "메르데카 광장", note: "식민지 시절 건물이 둘러싼 광장" },
+    ],
+    scores: { food: 4, shopping: 5, sightseeing: 3, nature: 3, relaxation: 2, mobility: 4 },
   },
 } satisfies Record<DestinationImageKey, DestinationDetail>;
 
