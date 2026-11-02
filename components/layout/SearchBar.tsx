@@ -6,10 +6,12 @@ export function SearchBar({
   id,
   className = "",
   size = "sm",
+  defaultValue,
 }: {
   id: string;
   className?: string;
   size?: "sm" | "lg";
+  defaultValue?: string;
 }) {
   const lg = size === "lg";
   return (
@@ -26,6 +28,7 @@ export function SearchBar({
         id={id}
         name="q"
         type="search"
+        defaultValue={defaultValue}
         placeholder={lg ? "100만원 여행, 2박 3일, 가족 여행…" : "검색"}
         autoComplete="off"
         className={`w-full border border-line text-ink placeholder:text-muted/80 transition-colors focus:border-ink focus:bg-surface focus:outline-none ${

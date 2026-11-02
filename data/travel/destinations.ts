@@ -164,3 +164,23 @@ export const destinationSummaries: DestinationSummary[] = [
 export function getDestinationImage(slug: DestinationImageKey) {
   return destinationImages[slug];
 }
+
+/** 목록 필터용 지역 묶음 */
+export const areas = ["일본", "중화권", "동남아", "괌·유럽"] as const;
+export type Area = (typeof areas)[number];
+
+const areaByCountry: Record<string, Area> = {
+  일본: "일본",
+  대만: "중화권",
+  홍콩: "중화권",
+  중국: "중화권",
+  태국: "동남아",
+  베트남: "동남아",
+  필리핀: "동남아",
+  싱가포르: "동남아",
+  인도네시아: "동남아",
+};
+
+export function getArea(d: DestinationSummary): Area {
+  return areaByCountry[d.country] ?? "괌·유럽";
+}

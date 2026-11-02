@@ -1,4 +1,5 @@
 import type { Range } from "./types/common";
+import { groupMultiplier } from "./trip-cost";
 import { heroQuery } from "@/data/home";
 import type { ScoreAxis } from "@/data/score-criteria";
 import { destinationSummaries } from "@/data/travel/destinations";
@@ -54,18 +55,10 @@ export function optionLabel(field: { options: readonly { value: string; label: s
   return field.options.find((o) => o.value === String(value))?.label ?? String(value);
 }
 
-/**
- * 일행 전체 비용. 숙박 데이터는 "2인 1실 기준 1인 몫"이므로 방 1개 = 2배,
- * 방 수는 ceil(인원 / 2) — 혼자면 방 하나를 모두 부담하고, 홀수 인원은 방을 하나 더 잡는다.
- */
+/** 일행 전체 비용 (배수 규칙은 lib/trip-cost.ts) */
 export function groupCost(d: Destination, nights: number, people: number) {
   const rooms = Math.ceil(people / 2);
-  const multiplier: Record<CostKey, number> = {
-    flight: people,
-    stay: rooms * 2 * nights,
-    food: people * (nights + 1),
-    local: people * (nights + 1),
-  };
+  const multiplier = groupMultiplier(nights, people);
   const keys = Object.keys(d.costs) as CostKey[];
   const items = keys.map((key) => {
     const { value, status } = d.costs[key];

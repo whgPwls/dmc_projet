@@ -8,7 +8,11 @@ import { getIndexableDestinations, getLastUpdated } from "@/data/travel/details"
  */
 const staticPaths: { path: string; priority: number; lastModified?: string }[] = [
   { path: "/", priority: 1 },
+  { path: "/about", priority: 0.4 },
   { path: "/about/data", priority: 0.3 },
+  { path: "/contact", priority: 0.3 },
+  { path: "/privacy", priority: 0.2 },
+  { path: "/terms", priority: 0.2 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

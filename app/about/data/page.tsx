@@ -4,6 +4,7 @@ import { WEIGHTS, companionAxis } from "@/lib/recommend";
 import { feedAlternates } from "@/lib/site";
 import { Container } from "@/components/ui/Container";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import type { DataStatus } from "@/lib/types/common";
 
@@ -32,16 +33,12 @@ const statusRows: { status: DataStatus; body: string }[] = [
 export default function AboutDataPage() {
   return (
     <Container className="pt-16 pb-24 lg:pt-24">
-      <header className="max-w-3xl pb-14">
-        <p className="text-[13px] font-semibold tracking-[0.18em] text-muted uppercase">About the data</p>
-        <h1 className="mt-4 text-[clamp(2.25rem,6vw,4rem)] leading-[1.05] font-bold tracking-[-0.045em]">
-          데이터 출처와 기준
-        </h1>
-        <p className="mt-6 text-[17px] leading-8 text-muted">
+      <PageHeader eyebrow="About the data" title="데이터 출처와 기준">
+        <p>
           이 사이트의 숫자가 어디서 왔는지, 어떤 기준으로 만들어졌는지 공개합니다. 실제 정보와 샘플 값을 구분해 표시하는 것을 원칙으로
           합니다.
         </p>
-      </header>
+      </PageHeader>
 
       <Section id="status" no="01" title="데이터 상태 구분">
         <ul className="divide-y divide-line rounded-card border border-line bg-surface">
@@ -54,7 +51,7 @@ export default function AboutDataPage() {
         </ul>
         <p className="mt-5 rounded-ui bg-status-sample-bg px-5 py-4 text-[14px] leading-6 text-status-sample">
           <strong className="font-semibold">현재 상태:</strong> 월별 날씨는 각국 기상청의 1991~2020년 평년값(출처 확인)이고, 가격·비행시간·교통
-          소요시간은 아직 <strong>샘플</strong>입니다. 실제 데이터로 교체되는 항목은 출처와 조사일이 함께 표시됩니다.
+          소요시간과 소비 비교(자취·전자제품·취미) 가격은 아직 <strong>샘플</strong>입니다. 실제 데이터로 교체되는 항목은 출처와 조사일이 함께 표시됩니다.
         </p>
       </Section>
 

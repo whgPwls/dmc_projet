@@ -1,15 +1,280 @@
 import type { Metadata } from "next";
-import { ComingSoon, comingSoonMetadata } from "@/components/ui/ComingSoon";
+import Link from "next/link";
+import { feedAlternates } from "@/lib/site";
+import { manwon, nightsLabel, topic, wonRange } from "@/lib/format";
+import { destinationSummaries } from "@/data/travel/destinations";
+import { destinationDetails, estimateTripCost, isIndexable } from "@/data/travel/details";
+import {
+  hobbyOptions,
+  isSpendIndexable,
+  livingMonthly,
+  livingOptions,
+  productGroups,
+  spendGuides,
+  type SpendGuide,
+  type SpendKey,
+} from "@/data/spend";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { Container } from "@/components/ui/Container";
+import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
+import { CategoryIcon } from "@/components/ui/icons";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Section } from "@/components/ui/Section";
 
-export const metadata: Metadata = { title: "소비", ...comingSoonMetadata };
+export const metadata: Metadata = {
+  title: "예산별 소비 비교 — 여행·자취·전자제품·취미",
+  description:
+    "같은 예산으로 여행, 자취, 전자제품, 취미 중 무엇을 할 수 있을까요? 항목별 비용 범위와 비용을 좌우하는 요인, 아끼는 방법을 정리했습니다.",
+  alternates: { canonical: "/spend", types: feedAlternates },
+  // 가격이 아직 샘플이므로 데이터가 모두 준비되기 전까지 색인하지 않는다 (여행 페이지와 같은 기준).
+  ...(isSpendIndexable() && Object.values(destinationDetails).every(isIndexable) ? {} : { robots: { index: false, follow: true } }),
+};
+
+const BUDGETS = [500_000, 1_000_000, 2_000_000, 3_000_000, 5_000_000];
+
+const tableWrap = "overflow-x-auto rounded-card border border-line bg-surface";
+const th = "px-4 py-3 font-semibold";
+const td = "px-4 py-3";
+
+function TravelTable() {
+  const rows = destinationSummaries
+    .map((s) => {
+      const d = destinationDetails[s.slug];
+      return { s, nights: d.recommendedNights, total: estimateTripCost(d.costs, d.recommendedNights).total };
+    })
+    .sort((a, b) => a.total.min - b.total.min)
+    .slice(0, 6);
+  return (
+    <div className={tableWrap}>
+      <table className="w-full min-w-[480px] text-left text-[14px]">
+        <caption className="sr-only">1인 경비가 낮은 여행지</caption>
+        <thead className="border-b border-line bg-subtle/60 text-[13px] text-muted">
+          <tr>
+            <th scope="col" className={th}>여행지</th>
+            <th scope="col" className={th}>추천 일정</th>
+            <th scope="col" className={`${th} text-right`}>1인 예상 경비</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {rows.map(({ s, nights, total }) => (
+            <tr key={s.slug}>
+              <th scope="row" className={td}>
+                <Link href={`/travel/${s.slug}`} className="font-semibold underline-offset-2 hover:underline">
+                  {s.name}
+                </Link>
+                <span className="ml-2 text-[12px] text-muted">{s.country}</span>
+              </th>
+              <td className={`${td} text-muted`}>{nightsLabel(nights)}</td>
+              <td className={`${td} text-right font-semibold tabular-nums`}>{wonRange(total)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function LivingTable() {
+  const labels = livingOptions[0].items.map((i) => i.label);
+  return (
+    <div className={tableWrap}>
+      <table className="w-full min-w-[560px] text-left text-[14px]">
+        <caption className="sr-only">지역별 1인 자취 월 생활비</caption>
+        <thead className="border-b border-line bg-subtle/60 text-[13px] text-muted">
+          <tr>
+            <th scope="col" className={th}>항목 (월)</th>
+            {livingOptions.map((o) => (
+              <th key={o.id} scope="col" className={`${th} text-right`}>{o.name}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {labels.map((label, idx) => (
+            <tr key={label}>
+              <th scope="row" className={`${td} font-normal text-muted`}>{label}</th>
+              {livingOptions.map((o) => (
+                <td key={o.id} className={`${td} text-right tabular-nums`}>{wonRange(o.items[idx].monthly)}</td>
+              ))}
+            </tr>
+          ))}
+          <tr className="bg-subtle/40">
+            <th scope="row" className={`${td} font-bold`}>월 합계</th>
+            {livingOptions.map((o) => (
+              <td key={o.id} className={`${td} text-right font-bold tabular-nums`}>{wonRange(livingMonthly(o))}</td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function ElectronicsTable() {
+  return (
+    <div className={tableWrap}>
+      <table className="w-full min-w-[520px] text-left text-[14px]">
+        <caption className="sr-only">전자제품 종류별 등급 가격</caption>
+        <thead className="border-b border-line bg-subtle/60 text-[13px] text-muted">
+          <tr>
+            <th scope="col" className={th}>제품</th>
+            <th scope="col" className={th}>등급 · 용도</th>
+            <th scope="col" className={`${th} text-right`}>가격대</th>
+          </tr>
+        </thead>
+        {productGroups.map((g) => (
+          <tbody key={g.id} className="divide-y divide-line border-b border-line last:border-b-0">
+            {g.tiers.map((t, idx) => (
+              <tr key={t.name}>
+                {idx === 0 && (
+                  <th scope="rowgroup" rowSpan={g.tiers.length} className={`${td} align-top font-semibold`}>
+                    {g.name}
+                  </th>
+                )}
+                <td className={td}>
+                  {t.name}
+                  <span className="block text-[12px] text-muted">{t.use}</span>
+                </td>
+                <td className={`${td} text-right font-semibold tabular-nums`}>{wonRange(t.price.value)}</td>
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
+  );
+}
+
+function HobbyTable() {
+  return (
+    <div className={tableWrap}>
+      <table className="w-full min-w-[560px] text-left text-[14px]">
+        <caption className="sr-only">취미별 시작 비용과 월 비용</caption>
+        <thead className="border-b border-line bg-subtle/60 text-[13px] text-muted">
+          <tr>
+            <th scope="col" className={th}>취미</th>
+            <th scope="col" className={`${th} text-right`}>시작 비용</th>
+            <th scope="col" className={`${th} text-right`}>월 비용</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {hobbyOptions.map((h) => (
+            <tr key={h.id}>
+              <th scope="row" className={td}>
+                <span className="font-semibold">{h.name}</span>
+                <span className="block text-[12px] font-normal text-muted">{h.note}</span>
+              </th>
+              <td className={`${td} text-right tabular-nums`}>
+                {wonRange(h.setup.value)}
+                <span className="block text-[12px] text-muted">{h.setup.note}</span>
+              </td>
+              <td className={`${td} text-right font-semibold tabular-nums`}>{wonRange(h.monthly.value)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const travelSample = Object.values(destinationDetails).some((d) => Object.values(d.costs).some((c) => c.status === "sample"));
+const spendSample = !isSpendIndexable();
+
+const tables: Record<SpendKey, { heading: string; node: React.ReactNode; sample: boolean; more?: { href: string; label: string } }> = {
+  travel: { heading: "1인 경비가 낮은 여행지", node: <TravelTable />, sample: travelSample, more: { href: "/travel", label: "여행지 전체 보기" } },
+  living: { heading: "지역별 1인 월 생활비", node: <LivingTable />, sample: spendSample },
+  electronics: { heading: "제품별 등급과 가격대", node: <ElectronicsTable />, sample: spendSample },
+  hobby: { heading: "취미별 시작 비용과 월 비용", node: <HobbyTable />, sample: spendSample },
+};
+
+function GuideSection({ g, no }: { g: SpendGuide; no: number }) {
+  const t = tables[g.key];
+  return (
+    <Section id={g.key} no={String(no).padStart(2, "0")} title={`${g.label} — ${g.question}`}>
+      <p className="text-[16px] leading-8">{g.intro}</p>
+
+      <h3 className="mt-10 flex items-center gap-2 text-[15px] font-bold">
+        {t.heading} {t.sample && <DataStatusBadge status="sample" />}
+      </h3>
+      <div className="mt-3">{t.node}</div>
+      {t.more && (
+        <Link href={t.more.href} className="mt-3 inline-block text-[14px] font-semibold underline underline-offset-2">
+          {t.more.label}
+        </Link>
+      )}
+
+      <h3 className="mt-10 text-[15px] font-bold">비용을 좌우하는 것</h3>
+      <ul className="mt-3 grid gap-3 md:grid-cols-3">
+        {g.drivers.map((d) => (
+          <li key={d.title} className="rounded-card border border-line bg-surface p-5">
+            <p className="text-[15px] font-bold">{d.title}</p>
+            <p className="mt-1.5 text-[14px] leading-6 text-muted">{d.body}</p>
+          </li>
+        ))}
+      </ul>
+
+      <h3 className="mt-10 text-[15px] font-bold">아끼는 방법</h3>
+      <ul className="doc mt-3">
+        {g.tips.map((tip) => (
+          <li key={tip}>{tip}</li>
+        ))}
+      </ul>
+
+      <div className="mt-8">
+        <ButtonLink href={`/spend/simulate?budget=1000000&pick=${g.key}`} variant="ghost">
+          100만원이면 {topic(g.label)}?
+        </ButtonLink>
+      </div>
+    </Section>
+  );
+}
 
 export default function SpendPage() {
   return (
-    <ComingSoon
-      eyebrow="Spend"
-      title="내 예산으로 할 수 있는 선택"
-      description="여행, 자취, 전자제품, 취미, 쇼핑 — 같은 금액으로 가능한 선택지를 비교합니다."
-      step="STEP 6"
-    />
+    <Container className="pt-16 pb-24 lg:pt-24">
+      <PageHeader eyebrow="Spend" title="내 예산으로 할 수 있는 선택">
+        <p>
+          100만원이 생겼다면 여행을 갈까, 노트북을 바꿀까, 자취 생활비로 쓸까? 같은 금액으로 할 수 있는 선택지를 나란히 놓고 비교할 수 있도록
+          항목별 비용과 비용을 좌우하는 요인을 정리했습니다.
+        </p>
+      </PageHeader>
+
+      <nav aria-label="소비 유형" className="grid grid-cols-2 gap-3 pb-6 md:grid-cols-4">
+        {spendGuides.map((g) => (
+          <a key={g.key} href={`#${g.key}`} className="group rounded-card border border-line bg-surface p-5 transition-colors hover:border-ink">
+            <CategoryIcon name={g.icon} size={22} />
+            <p className="mt-4 text-[18px] font-bold tracking-[-0.03em]">{g.label}</p>
+            <p className="mt-1 text-[13px] text-muted">{g.question}</p>
+          </a>
+        ))}
+      </nav>
+
+      <div className="mb-14 rounded-panel bg-ink p-6 text-white sm:p-8">
+        <p className="text-[18px] font-bold tracking-[-0.03em]">예산을 정하면 한 번에 비교해 드려요</p>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {BUDGETS.map((b) => (
+            <li key={b}>
+              <Link
+                href={`/spend/simulate?budget=${b}`}
+                className="inline-flex h-10 items-center rounded-full bg-white/10 px-4 text-[14px] font-semibold transition-colors hover:bg-white/20"
+              >
+                {manwon(b)}원
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {spendGuides.map((g, i) => (
+        <GuideSection key={g.key} g={g} no={i + 1} />
+      ))}
+
+      <p className="border-t border-line pt-8 text-[12px] leading-5 text-muted">
+        표시된 가격은 모두 <strong className="font-semibold">샘플</strong>로, 실제 시세가 아닌 화면 예시 값입니다. 실제 값으로 교체되는 항목은 출처와
+        조사일이 함께 표시됩니다.{" "}
+        <Link href="/about/data" className="underline underline-offset-2 hover:text-ink">
+          데이터 출처와 기준
+        </Link>
+      </p>
+    </Container>
   );
 }

@@ -1,15 +1,247 @@
 import type { Metadata } from "next";
-import { ComingSoon, comingSoonMetadata } from "@/components/ui/ComingSoon";
+import Form from "next/form";
+import Image from "next/image";
+import Link from "next/link";
+import { heroQuery } from "@/data/home";
+import { scoreCriteria, SCORE_DISCLAIMER } from "@/data/score-criteria";
+import { destinationSummaries, getDestinationImage } from "@/data/travel/destinations";
+import { costLabels, destinationDetails, estimateTripCost, getDestination, isIndexable, type CostKey, type Destination } from "@/data/travel/details";
+import { manwon, nightsLabel, wonRange } from "@/lib/format";
+import { feedAlternates } from "@/lib/site";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { Container } from "@/components/ui/Container";
+import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ScoreDots } from "@/components/ui/ScoreDots";
 
-export const metadata: Metadata = { title: "여행지 비교", ...comingSoonMetadata };
+export const metadata: Metadata = {
+  title: "해외여행지 비교",
+  description:
+    "해외여행지 최대 3곳을 골라 1인 예상 경비와 항목별 비용, 비행시간, 여행하기 좋은 달, 공항 교통, 여행 특성을 나란히 비교합니다.",
+  alternates: { canonical: "/travel/compare", types: feedAlternates },
+  // 선택 조합마다 URL이 달라지고 경비가 아직 샘플이므로 데이터가 모두 준비되기 전까지 색인하지 않는다.
+  ...(Object.values(destinationDetails).every(isIndexable) ? {} : { robots: { index: false, follow: true } }),
+};
 
-export default function ComparePage() {
+const MAX = 3;
+const DEFAULT_IDS = ["osaka", "taipei", "danang"];
+const costKeys = Object.keys(costLabels) as CostKey[];
+
+/** ?ids=a,b,c 또는 ?ids=a&ids=b 둘 다 받는다. 없는 여행지·중복은 버리고, 2곳 미만이면 기본 조합을 쓴다. */
+function parseIds(raw: string | string[] | undefined): Destination[] {
+  const ids = (Array.isArray(raw) ? raw : [raw ?? ""]).flatMap((v) => v.split(","));
+  const picked = [...new Set(ids)].flatMap((id) => getDestination(id) ?? []).slice(0, MAX);
+  return picked.length >= 2 ? picked : DEFAULT_IDS.map((id) => getDestination(id)!);
+}
+
+function parseNights(raw: string | string[] | undefined): number | undefined {
+  return heroQuery.nights.options.some((o) => o.value === raw) ? Number(raw) : undefined;
+}
+
+const monthList = (months: number[]) => `${[...months].sort((a, b) => a - b).join("·")}월`;
+
+export default async function ComparePage({ searchParams }: PageProps<"/travel/compare">) {
+  const sp = await searchParams;
+  const list = parseIds(sp.ids);
+  // 일정을 고르지 않으면 각 여행지의 추천 일정으로 비교한다
+  const fixedNights = parseNights(sp.nights);
+  const rows = list.map((d) => {
+    const nights = fixedNights ?? d.recommendedNights;
+    return { d, nights, cost: estimateTripCost(d.costs, nights) };
+  });
+  const cheapest = Math.min(...rows.map((r) => r.cost.total.min));
+  const anySample = rows.some((r) => r.cost.isSample);
+  // Tailwind가 클래스를 찾을 수 있도록 전체 문자열로 둔다
+  const cols = rows.length === 3 ? "grid-cols-[120px_repeat(3,minmax(180px,1fr))]" : "grid-cols-[120px_repeat(2,minmax(180px,1fr))]";
+
+  const rowClass = `grid ${cols} gap-4 border-b border-line py-4 text-[14px]`;
+  const headClass = "text-[13px] font-semibold text-muted";
+
   return (
-    <ComingSoon
-      eyebrow="Compare"
-      title="여행지 나란히 비교하기"
-      description="최대 3곳을 골라 항공·숙박·식비·교통과 여행 특성을 한눈에 비교합니다."
-      step="STEP 3"
-    />
+    <Container className="pt-16 pb-24 lg:pt-24">
+      <PageHeader eyebrow="Compare" title="여행지 나란히 비교하기">
+        <p>
+          최대 {MAX}곳을 골라 경비와 날씨, 교통, 여행 특성을 한 화면에서 비교하세요. 일정을 정하면 모든 여행지를 같은 일정으로 계산합니다.
+        </p>
+      </PageHeader>
+
+      <Form action="/travel/compare" aria-label="비교할 여행지 선택" className="rounded-panel border border-line bg-surface p-4 shadow-float sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:items-end">
+          {Array.from({ length: MAX }, (_, i) => (
+            <label key={i} className="text-[13px] font-semibold">
+              여행지 {i + 1}
+              <select
+                name="ids"
+                defaultValue={list[i]?.slug ?? ""}
+                className="mt-1.5 block h-11 w-full rounded-ui border border-line bg-surface px-3 text-[15px] font-normal"
+              >
+                {i >= 2 && <option value="">선택 안 함</option>}
+                {destinationSummaries.map((s) => (
+                  <option key={s.slug} value={s.slug}>
+                    {s.name} ({s.country})
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+          <label className="text-[13px] font-semibold">
+            일정
+            <select
+              name="nights"
+              defaultValue={fixedNights ? String(fixedNights) : ""}
+              className="mt-1.5 block h-11 w-full rounded-ui border border-line bg-surface px-3 text-[15px] font-normal"
+            >
+              <option value="">여행지별 추천 일정</option>
+              {heroQuery.nights.options.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="submit"
+            className="h-11 rounded-full bg-ink px-6 text-[14px] font-semibold text-white transition-colors hover:bg-black sm:col-span-2 lg:col-span-1"
+          >
+            비교하기
+          </button>
+        </div>
+      </Form>
+
+      <section aria-labelledby="result-title" className="mt-14">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink pb-4">
+          <h2 id="result-title" className="text-[24px] font-bold tracking-[-0.035em]">
+            {rows.map((r) => r.d.name).join(" vs ")}
+          </h2>
+          {anySample && (
+            <p className="flex items-center gap-2 text-[12px] text-muted">
+              <DataStatusBadge status="sample" /> 경비·비행시간·교통은 실제 정보가 아닌 예시 값
+            </p>
+          )}
+        </div>
+
+        <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+          <div className="min-w-fit">
+            {/* 여행지 헤더 */}
+            <div className={`grid ${cols} gap-4 py-6`}>
+              <span />
+              {rows.map(({ d }) => {
+                const img = getDestinationImage(d.slug);
+                return (
+                  <Link key={d.slug} href={`/travel/${d.slug}`} className="group block">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-subtle">
+                      <Image src={img.src} alt={img.alt} fill sizes="300px" className="object-cover" />
+                    </div>
+                    <p className="mt-3 text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+                      {d.nameEn} · {d.country}
+                    </p>
+                    <p className="mt-1 text-[22px] font-bold tracking-[-0.04em] underline-offset-4 group-hover:underline">{d.name}</p>
+                  </Link>
+                );
+              })}
+            </div>
+
+            <h3 className="border-b border-ink pt-4 pb-3 text-[15px] font-bold">경비 (1인)</h3>
+            <div className={rowClass}>
+              <span className={headClass}>합계</span>
+              {rows.map(({ d, nights, cost }) => (
+                <p key={d.slug}>
+                  <span className={`block text-[20px] font-bold tracking-[-0.03em] tabular-nums ${cost.total.min === cheapest ? "text-accent-ink" : ""}`}>
+                    {manwon(cost.total.min)}~{manwon(cost.total.max)}원
+                  </span>
+                  <span className="text-[12px] text-muted">
+                    {nightsLabel(nights)} 기준{cost.total.min === cheapest && " · 가장 저렴"}
+                  </span>
+                </p>
+              ))}
+            </div>
+            {costKeys.map((key) => (
+              <div key={key} className={rowClass}>
+                <span className={headClass}>{costLabels[key].label}</span>
+                {rows.map(({ d, cost }) => {
+                  const item = cost.items.find((i) => i.key === key)!;
+                  return (
+                    <span key={d.slug} className="tabular-nums">
+                      {wonRange(item.total)}
+                    </span>
+                  );
+                })}
+              </div>
+            ))}
+
+            <h3 className="border-b border-ink pt-10 pb-3 text-[15px] font-bold">일정·날씨·교통</h3>
+            <div className={rowClass}>
+              <span className={headClass}>비행시간</span>
+              {rows.map(({ d }) => (
+                <span key={d.slug}>{d.flightTime.value}</span>
+              ))}
+            </div>
+            <div className={rowClass}>
+              <span className={headClass}>추천 일정</span>
+              {rows.map(({ d }) => (
+                <span key={d.slug}>
+                  {nightsLabel(d.recommendedNights)}
+                  <span className="block text-[12px] text-muted">최소 {nightsLabel(d.minNights)}</span>
+                </span>
+              ))}
+            </div>
+            <div className={rowClass}>
+              <span className={headClass}>좋은 시기</span>
+              {rows.map(({ d }) => (
+                <span key={d.slug}>
+                  <strong className="font-semibold">{monthList(d.bestMonths)}</strong>
+                  <span className="mt-1 block text-[12px] leading-5 text-muted">{d.seasonNote}</span>
+                </span>
+              ))}
+            </div>
+            <div className={rowClass}>
+              <span className={headClass}>공항 → 시내</span>
+              {rows.map(({ d }) => {
+                const t = d.transport.value[0];
+                return (
+                  <span key={d.slug}>
+                    {t.mode} <strong className="font-semibold">{t.time}</strong>
+                    <span className="block text-[12px] text-muted">{t.route}</span>
+                  </span>
+                );
+              })}
+            </div>
+            <div className={rowClass}>
+              <span className={headClass}>대표 음식</span>
+              {rows.map(({ d }) => (
+                <span key={d.slug}>{d.foods.map((f) => f.name).join(", ")}</span>
+              ))}
+            </div>
+
+            <h3 className="border-b border-ink pt-10 pb-3 text-[15px] font-bold">여행 특성</h3>
+            {scoreCriteria.map((c) => (
+              <div key={c.axis} className={`${rowClass} items-center`}>
+                <span className={headClass}>{c.label}</span>
+                {rows.map(({ d }) => (
+                  <ScoreDots key={d.slug} value={d.scores[c.axis]} size="md" />
+                ))}
+              </div>
+            ))}
+
+            <div className={`grid ${cols} gap-4 pt-6`}>
+              <span />
+              {rows.map(({ d, nights }) => (
+                <ButtonLink key={d.slug} href={`/travel/simulate?dest=${d.slug}&nights=${nights}`} variant="ghost" className="w-fit">
+                  {d.name} 시뮬레이션
+                </ButtonLink>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <p className="mt-8 max-w-3xl text-[12px] leading-5 text-muted">
+          경비는 1인 기준 항공(왕복)·숙박(2인 1실 기준 1인 몫)·식비·현지 교통을 합친 값이며 쇼핑·입장권 등 개인 지출은 포함하지 않습니다. 여행
+          특성은 {SCORE_DISCLAIMER}입니다.{" "}
+          <Link href="/about/data" className="underline underline-offset-2 hover:text-ink">
+            데이터 출처와 기준
+          </Link>
+        </p>
+      </section>
+    </Container>
   );
 }

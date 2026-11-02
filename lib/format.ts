@@ -13,3 +13,10 @@ export function wonRange(r: Range): string {
 export function nightsLabel(nights: number): string {
   return `${nights}박 ${nights + 1}일`;
 }
+
+/** 받침에 맞춰 주제 조사를 붙인다: "여행" → "여행은", "취미" → "취미는" */
+export function topic(word: string): string {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  const hasFinal = code >= 0 && code <= 11171 && code % 28 !== 0;
+  return `${word}${hasFinal ? "은" : "는"}`;
+}

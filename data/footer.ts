@@ -26,8 +26,8 @@ export const footerInfo: {
     { label: "문의 시간", value: "" },
   ],
   policies: [
-    { label: "이용약관", href: "" },
-    { label: "개인정보처리방침", href: "" },
+    { label: "이용약관", href: "/terms" },
+    { label: "개인정보처리방침", href: "/privacy" },
   ],
   social: [
     { label: "Instagram", href: "" },
@@ -35,3 +35,11 @@ export const footerInfo: {
   ],
   copyrightHolder: "",
 };
+
+/** 사업자·문의 정보에서 라벨로 값을 찾는다. 비어 있으면 빈 문자열. (문의·개인정보처리방침 페이지에서 사용) */
+export function footerValue(label: string): string {
+  return [...footerInfo.business, ...footerInfo.contact].find((f) => f.label === label)?.value ?? "";
+}
+
+/** 약관·개인정보처리방침 시행일. 내용을 바꾸면 날짜도 함께 바꾼다. */
+export const POLICY_EFFECTIVE_DATE = "2026-11-02";

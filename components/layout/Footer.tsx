@@ -38,7 +38,12 @@ function InfoList({ items }: { items: FooterField[] }) {
 
 export function Footer() {
   const year = new Date().getFullYear();
-  const guide: FooterLink[] = [{ label: "데이터 출처와 기준", href: "/about/data" }, ...footerInfo.policies];
+  const guide: FooterLink[] = [
+    { label: "사이트 소개", href: "/about" },
+    { label: "데이터 출처와 기준", href: "/about/data" },
+    { label: "문의하기", href: "/contact" },
+    ...footerInfo.policies,
+  ];
 
   return (
     // 전역 포커스 링은 ink색이라 어두운 배경에서 안 보이므로 흰색으로 바꾼다
