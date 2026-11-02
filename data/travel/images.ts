@@ -342,6 +342,78 @@ export const destinationImages = {
       license: "CC BY-SA 3.0",
     },
   },
+  beijing: {
+    src: "/images/destinations/beijing.jpg",
+    alt: "징산공원에서 내려다본 자금성 전경",
+    width: 1280,
+    height: 640,
+    credit: {
+      author: "Pixelflake",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:The_Forbidden_City_-_View_from_Coal_Hill.jpg",
+      license: "CC BY-SA 3.0",
+    },
+  },
+  macau: {
+    src: "/images/destinations/macau.jpg",
+    alt: "마카오 성 바울 성당 유적 정면",
+    width: 1280,
+    height: 805,
+    credit: {
+      author: "Diego Delso",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Restos_de_la_Catedral_de_San_Pablo,_Macao,_2013-08-08,_DD_02.jpg",
+      license: "CC BY-SA 3.0",
+    },
+  },
+  losangeles: {
+    src: "/images/destinations/losangeles.jpg",
+    alt: "로스앤젤레스 그리피스 천문대 외관",
+    width: 1280,
+    height: 853,
+    credit: {
+      author: "Mike Peel (www.mikepeel.net)",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Griffith_Observatory_2012_01.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
+  prague: {
+    src: "/images/destinations/prague.jpg",
+    alt: "프라하 카를교와 블타바강 풍경",
+    width: 1280,
+    height: 739,
+    credit: {
+      author: "Diego Delso",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Puente_Carlos,_Praga,_Rep%C3%BAblica_Checa,_2022-07-02,_DD_215.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
+  vienna: {
+    src: "/images/destinations/vienna.jpg",
+    alt: "넵튠 분수에서 바라본 빈 쇤브룬 궁전",
+    width: 1280,
+    height: 703,
+    credit: {
+      author: "Martin Falbisoner",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Schoenbrunn_Palace_as_seen_from_Neptune_Fountain,_September_2016.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
+  saipan: {
+    src: "/images/destinations/saipan.jpg",
+    alt: "사이판 마나가하섬의 해변과 에메랄드빛 바다",
+    width: 1280,
+    height: 853,
+    credit: {
+      author: "Marcus Hsu",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Managaha_SW_2014.JPG",
+      license: "CC BY-SA 4.0",
+    },
+  },
 } satisfies Record<string, ImageAsset>;
 
 export type DestinationImageKey = keyof typeof destinationImages;

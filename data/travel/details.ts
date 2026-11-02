@@ -109,6 +109,16 @@ const KUL = kayak("인천→쿠알라룸푸르", "https://www.kayak.co.kr/flight
 /** 말레이시아 링깃 환율 */
 const FX_MYR = "1USD=1,341.65원·1MYR=329.48원 (x-rates.com, 2026-11-02)";
 
+const BJS = kayak("인천→베이징", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Beijing-BJS");
+const MFM = kayak("인천→마카오", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Macau-Macau-Intl-MFM");
+const LAX = kayak("인천→로스앤젤레스", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Los-Angeles-Intl-LAX");
+const PRG = kayak("인천→프라하", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Prague-Vaclav-Havel-PRG");
+const VIE = kayak("인천→빈", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Vienna-Schwechat-VIE");
+const SPN = kayak("인천→사이판", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Saipan-SPN");
+/** 마카오 파타카·체코 코루나 환율 */
+const FX_MOP = "1MOP=164.95원 (ExchangeRate-API, 2026-11-02)";
+const FX_CZK = "1CZK≈61.26원 (유럽중앙은행 기준환율 교차 계산, 2026-10-30)";
+
 /** 환율 기준 (x-rates.com, 2026-11-02 10:44 UTC) */
 const FX = "1USD=1,341.68원·1HKD=171.00원·1TWD=41.20원·1CNY=201.75원 (x-rates.com, 2026-11-02)";
 /** 동남아 환율 기준 */
@@ -1649,6 +1659,361 @@ export const destinationDetails = {
       { name: "메르데카 광장", note: "식민지 시절 건물이 둘러싼 광장" },
     ],
     scores: { food: 4, shopping: 5, sightseeing: 3, nature: 3, relaxation: 2, mobility: 4 },
+  },
+  beijing: {
+    intro:
+      "베이징은 명·청 왕조의 수도였던 도시로, 자금성·천단·이화원 같은 황실 유적이 도심에 모여 있습니다. 만리장성은 바다링·무톈위 구간을 하루 일정으로 다녀오고, 후퉁 골목에서 옛 베이징의 생활 모습을 볼 수 있습니다. 자금성 등 주요 명소는 사전 예약이 필요합니다.",
+    recommendedNights: 3,
+    minNights: 2,
+    flightTime: estimate("약 2시간 15분", BJS, "KAYAK 직항 평균 2시간 17분"),
+    costs: {
+      flight: estimate(
+        { min: 240_000, max: 390_000 },
+        BJS,
+        "KAYAK '일반적인 금액' 239,556~393,704원 반올림",
+      ),
+      stay: estimate(
+        { min: 45_000, max: 60_000 },
+        hotelsCombined("베이징", "Beijing"),
+        `3성급 $69·4성급 $85의 절반. ${FX_ECB}`,
+      ),
+      food: estimate(
+        { min: 25_000, max: 35_000 },
+        ref("Numbeo 베이징 생활비", "https://www.numbeo.com/cost-of-living/in/Beijing?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 15_000 },
+        ref("베이징시 발전개혁위원회 지하철 요금 · 고궁박물원 입장료", "https://intl.dpm.org.cn/visit.html?l=en"),
+        `지하철 4元(6~12km) 4회 ~ 여기에 고궁(자금성) 성수기 입장료 60元(11~3월은 40元, 월요일 휴관). ${FX}`,
+      ),
+    },
+    weather: normals(
+      [
+        [2.3, -6.9, 2.2], [6.1, -4.2, 5.8], [13.2, 1.9, 8.6], [21.0, 9.0, 21.7],
+        [27.2, 15.1, 36.1], [30.8, 20.0, 72.4], [31.8, 23.0, 169.7], [30.7, 22.0, 113.4],
+        [26.5, 16.3, 53.7], [19.3, 8.8, 28.7], [10.3, 0.7, 13.5], [3.7, -5.0, 2.2],
+      ],
+      ref("중국기상국(CMA) 평년값 1991~2020 · 베이징 관측소 (위키백과 기후표 인용)", "https://en.wikipedia.org/wiki/Beijing"),
+      "estimate",
+      "1991~2020",
+    ),
+    bestMonths: [4, 5, 9, 10],
+    seasonNote: "7~8월은 덥고 비가 몰려 오며, 12~2월은 영하로 내려가고 건조합니다. 봄에는 황사가 있을 수 있습니다.",
+    transport: verified(
+      [
+        { route: "다싱 국제공항 → 차오차오역", mode: "지하철 다싱공항선", time: "약 19분" },
+      ],
+      ref("베이징시 교통위원회 다싱공항선 안내", "https://jtw.beijing.gov.cn/xxgk/dtxx/201912/t20191210_1029553.html"),
+      "서우두 국제공항은 서우두공항선(25元)으로 둥즈먼까지 연결. 공식 안내에 소요시간은 없음",
+    ),
+    foods: [
+      { name: "베이징 덕", note: "얇은 전병에 싸 먹는 오리구이" },
+      { name: "자장몐", note: "볶은 춘장을 얹은 베이징식 국수" },
+      { name: "솬양러우", note: "구리 냄비에 양고기를 데쳐 먹는 전골" },
+    ],
+    highlights: [
+      { name: "자금성", note: "명·청 황제의 궁궐 (사전 예약)" },
+      { name: "만리장성", note: "바다링·무톈위 구간 당일 여행" },
+      { name: "천단", note: "황제가 하늘에 제사를 지내던 곳" },
+      { name: "이화원", note: "호수를 품은 황실 정원" },
+    ],
+    scores: { food: 4, shopping: 3, sightseeing: 5, nature: 3, relaxation: 2, mobility: 4 },
+  },
+  macau: {
+    intro:
+      "마카오는 포르투갈 식민지 시절의 광장과 성당이 남은 구시가지(세계유산)와 코타이의 대형 리조트가 한 도시에 있는 곳입니다. 면적이 작아 2~3일이면 주요 명소를 둘러볼 수 있고, 홍콩과 다리·페리로 연결돼 함께 여행하기도 좋습니다.",
+    recommendedNights: 2,
+    minNights: 1,
+    flightTime: estimate("약 4시간", MFM, "KAYAK 직항 평균 4시간 7분"),
+    costs: {
+      flight: estimate(
+        { min: 320_000, max: 480_000 },
+        MFM,
+        "KAYAK '일반적인 금액' 318,374~477,963원 반올림",
+      ),
+      stay: estimate(
+        { min: 55_000, max: 70_000 },
+        hotelsCombined("마카오", "Macau"),
+        `4성급 $85·3성급 $106의 절반 (마카오는 3성급 평균이 4성급보다 높음). 코타이 대형 리조트는 더 비쌈. ${FX_ECB}`,
+      ),
+      food: estimate(
+        { min: 30_000, max: 60_000 },
+        ref("Numbeo 마카오 생활비", "https://www.numbeo.com/cost-of-living/in/Macao?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 40_000 },
+        ref("마카오관광청 대중교통 안내 · 마카오타워 전망대 공식 요금", "https://www.macautower.com.mo/en/entertainment/observation-deck/"),
+        `버스 MOP 6 4회 ~ 여기에 마카오타워 전망대 MOP 208. 성 바울 성당 유적·세나도 광장은 무료. ${FX_MOP}`,
+      ),
+    },
+    weather: normals(
+      [
+        [18.6, 12.7, 34.2], [19.2, 13.9, 43.9], [21.4, 16.5, 80.0], [25.1, 20.3, 153.5],
+        [28.7, 23.7, 286.0], [30.5, 25.7, 373.7], [31.4, 26.1, 290.7], [31.5, 25.9, 331.4],
+        [30.8, 25.1, 227.8], [28.5, 22.7, 75.1], [24.7, 18.8, 39.0], [20.3, 14.3, 31.3],
+      ],
+      ref("마카오 지구물리기상국(SMG) 기상관측월보 · 1991~2020 기후평균값", "https://cms.smg.gov.mo/uploads/sync/pdf/CLI/CLI_Month_report/c_resumo_202501.pdf"),
+    ),
+    bestMonths: [10, 11, 12],
+    seasonNote: "5~9월은 덥고 비가 많으며 태풍 시기입니다. 10~12월이 맑고 건조해 여행하기 좋습니다.",
+    transport: estimate(
+      [
+        { route: "마카오 공항역 → 바하역(마카오반도)", mode: "경전철(LRT) 타이파선", time: "약 25분" },
+        { route: "마카오 공항 → 관문(Barrier Gate)", mode: "버스 AP1 (MOP 6)", time: "시간 공식 안내 없음" },
+      ],
+      ref("마카오경전철(MLM) 노선 안내", "https://www.mlm.com.mo/en/route.html"),
+      "공식 안내는 타이파선 전 구간 약 28분. 공항역~바하역 시간은 이를 바탕으로 한 추정. 호텔·카지노 무료 셔틀도 많음",
+    ),
+    foods: [
+      { name: "에그타르트", note: "포르투갈식 커스터드 타르트" },
+      { name: "주빠빠오", note: "돼지고기 커틀릿을 넣은 빵" },
+      { name: "아프리칸 치킨", note: "매콤한 양념의 마카오식 닭구이" },
+    ],
+    highlights: [
+      { name: "성 바울 성당 유적", note: "정면 벽만 남은 성당 유적" },
+      { name: "세나도 광장", note: "물결무늬 타일이 깔린 구시가지 광장" },
+      { name: "마카오 타워", note: "도시를 내려다보는 전망대" },
+      { name: "코타이 스트립", note: "대형 리조트와 공연" },
+    ],
+    scores: { food: 4, shopping: 4, sightseeing: 3, nature: 1, relaxation: 4, mobility: 4 },
+  },
+  losangeles: {
+    intro:
+      "로스앤젤레스는 할리우드와 산타모니카 해변, 유니버설 스튜디오·디즈니랜드 같은 테마파크가 모인 미국 서부의 대도시입니다. 그리피스 천문대에서 도시 야경을 볼 수 있고 게티 센터 같은 무료 미술관도 있습니다. 도시가 넓게 퍼져 있어 렌터카나 차량 호출 서비스를 많이 이용합니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightTime: estimate("약 11시간", LAX, "KAYAK 평균 11시간 5분"),
+    costs: {
+      flight: estimate(
+        { min: 790_000, max: 1_210_000 },
+        LAX,
+        "KAYAK '일반적인 금액' 787,073~1,208,195원 반올림",
+      ),
+      stay: estimate(
+        { min: 160_000, max: 210_000 },
+        hotelsCombined("로스앤젤레스", "Los_Angeles"),
+        `3성급 $238·4성급 $318의 절반. ${FX_ECB}`,
+      ),
+      food: estimate(
+        { min: 120_000, max: 165_000 },
+        ref("Numbeo 로스앤젤레스 생활비", "https://www.numbeo.com/cost-of-living/in/Los-Angeles?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 10_000, max: 25_000 },
+        ref("LA 메트로 요금 · 그리피스 천문대 플라네타륨 요금", "https://www.metro.net/riding/fares/"),
+        `메트로 $1.75 4회 ~ 여기에 그리피스 천문대 플라네타륨 $12 (천문대 입장은 무료). 차로 다니는 도시라 렌터카를 쓰면 더 듦. ${FX_ECB}`,
+      ),
+    },
+    weather: normals(
+      [
+        [20.0, 9.4, 83.6], [20.0, 10.0, 92.5], [21.1, 11.3, 56.6], [22.4, 12.7, 17.5],
+        [23.2, 14.5, 8.1], [25.1, 16.3, 2.3], [27.8, 18.2, 0.5], [28.9, 18.6, 0.0],
+        [28.3, 17.9, 3.3], [25.9, 15.5, 14.7], [22.7, 11.7, 19.8], [19.7, 9.0, 63.0],
+      ],
+      noaaNormals("LA 다운타운(USC)", "USW00093134"),
+    ),
+    bestMonths: [3, 4, 5, 9, 10, 11],
+    seasonNote: "비가 거의 오지 않는 건조한 기후라 1년 내내 여행할 수 있습니다. 7~9월은 내륙이 덥고, 비는 주로 12~3월에 옵니다.",
+    transport: estimate(
+      [
+        { route: "LAX → 유니언 스테이션(다운타운)", mode: "FlyAway 공항버스", time: "약 30~60분" },
+        { route: "LAX → LAX/메트로 환승센터 → 메트로 C·K선", mode: "무료 셔틀 + 경전철", time: "셔틀 약 10분 간격" },
+      ],
+      ref("LA 메트로 LAX/Metro Transit Center 개통 안내", "https://www.metro.net/about/media-relations/now-boarding-metros-lax-metro-transit-center-station-officially-opens-connecting-communities-bringing-faster-easier-travel-for-angelenos-visitors/"),
+      "FlyAway 소요시간은 교통 상황에 따라 크게 달라짐. 공항 피플무버 개통 전까지는 셔틀로 환승센터 연결",
+    ),
+    foods: [
+      { name: "타코", note: "멕시코식 길거리 타코" },
+      { name: "햄버거", note: "캘리포니아 대표 패스트푸드 버거" },
+      { name: "한인타운 고기구이", note: "LA 한인타운의 바비큐" },
+    ],
+    highlights: [
+      { name: "할리우드", note: "명예의 거리와 할리우드 사인" },
+      { name: "그리피스 천문대", note: "도시 전망과 무료 천문 전시" },
+      { name: "산타모니카 피어", note: "해변 놀이공원과 부두" },
+      { name: "유니버설 스튜디오 할리우드", note: "영화 테마파크" },
+    ],
+    scores: { food: 4, shopping: 5, sightseeing: 4, nature: 3, relaxation: 3, mobility: 1 },
+  },
+  prague: {
+    intro:
+      "프라하는 블타바강을 사이에 두고 프라하성과 구시가지가 마주한 도시로, 중세와 바로크 건물이 잘 보존돼 있습니다. 카를교와 천문시계가 있는 구시가지 광장은 걸어서 둘러볼 수 있고, 맥주와 물가가 서유럽보다 저렴한 편입니다. 체스키크룸로프를 근교로 다녀오기도 합니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 13시간 30분", PRG, "KAYAK 직항 평균"),
+    costs: {
+      flight: estimate(
+        { min: 850_000, max: 1_210_000 },
+        PRG,
+        "KAYAK '일반적인 금액' 849,288~1,206,497원 반올림",
+      ),
+      stay: estimate(
+        { min: 70_000, max: 95_000 },
+        ref("HotelsCombined 프라하 연평균 호텔 요금", "https://www.hotelscombined.co.kr/Place/Prague.htm"),
+        "3성급 136,328원·4성급 188,664원의 절반",
+      ),
+      food: estimate(
+        { min: 50_000, max: 65_000 },
+        ref("Numbeo 프라하 생활비", "https://www.numbeo.com/cost-of-living/in/Prague?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 10_000, max: 40_000 },
+        ref("프라하 대중교통(PID) 요금 · 프라하성 공식 요금표", "https://pid.cz/en/tickets/"),
+        `90분권 50CZK 4회 ~ 여기에 프라하성 메인 서킷 450CZK. ${FX_CZK}`,
+      ),
+    },
+    weather: normals(
+      [
+        [1.8, -3.5, 20.2], [3.7, -3.0, 18.2], [8.4, 0.0, 29.2], [14.5, 3.6, 27.5],
+        [18.9, 7.8, 60.3], [22.2, 11.3, 73.1], [24.5, 13.1, 79.2], [24.4, 12.9, 67.2],
+        [19.1, 9.1, 38.5], [12.9, 4.9, 34.2], [6.5, 1.0, 28.5], [2.7, -2.2, 25.9],
+      ],
+      wmoNormals("체코 수문기상청(ČHMÚ)", "프라하 루지녜 관측소", "Region-6-WMO-Normals-9120/CzechRepublic/CSV/PrahaRuzyne_11518.csv"),
+    ),
+    bestMonths: [5, 6, 9],
+    seasonNote: "6~8월이 가장 따뜻하지만 소나기가 잦습니다. 11~3월은 춥고 해가 짧으며, 12월에는 크리스마스 마켓이 열립니다.",
+    transport: verified(
+      [
+        { route: "바츨라프 하벨 공항 → 프라하 중앙역", mode: "공항 익스프레스(AE) 버스", time: "약 45분" },
+        { route: "공항 → 벨레슬라빈역 → 시내", mode: "59번 트롤리버스 + 지하철 A선", time: "약 35분" },
+      ],
+      ref("프라하 대중교통(PID) 공항 연결 안내", "https://pid.cz/en/travel-information/airport-and-stations/"),
+      "AE 버스는 별도 요금(200CZK)이라 일반 대중교통 승차권으로 탈 수 없음",
+    ),
+    foods: [
+      { name: "꼴레뇨", note: "통째로 구운 돼지 무릎 요리" },
+      { name: "스비치코바", note: "크림소스를 곁들인 소고기 요리" },
+      { name: "체코 맥주", note: "필스너의 본고장 생맥주" },
+    ],
+    highlights: [
+      { name: "카를교", note: "성인 조각상이 늘어선 돌다리" },
+      { name: "프라하성", note: "언덕 위의 성과 성 비투스 대성당" },
+      { name: "구시가지 광장", note: "천문시계가 있는 광장" },
+      { name: "체스키크룸로프", note: "근교의 중세 마을" },
+    ],
+    scores: { food: 3, shopping: 3, sightseeing: 5, nature: 2, relaxation: 3, mobility: 4 },
+  },
+  vienna: {
+    intro:
+      "비엔나(빈)는 합스부르크 왕가의 수도였던 도시로, 쇤브룬·벨베데레 같은 궁전과 슈테판 대성당이 대표적입니다. 오페라·클래식 공연을 비교적 저렴한 입석표로 볼 수 있고, 오래된 카페에서 커피와 케이크를 즐기는 문화가 있습니다. 대중교통이 편리하고 치안이 좋습니다.",
+    recommendedNights: 3,
+    minNights: 2,
+    flightTime: estimate("약 13시간 5분", VIE, "KAYAK 직항 평균"),
+    costs: {
+      flight: estimate(
+        { min: 800_000, max: 1_120_000 },
+        VIE,
+        "KAYAK '일반적인 금액' 803,329~1,120,888원 반올림",
+      ),
+      stay: estimate(
+        { min: 75_000, max: 120_000 },
+        ref("HotelsCombined 빈 연평균 호텔 요금", "https://www.hotelscombined.co.kr/Place/Vienna.htm"),
+        "3성급 146,867원·4성급 241,334원의 절반",
+      ),
+      food: estimate(
+        { min: 85_000, max: 115_000 },
+        ref("Numbeo 빈 생활비", "https://www.numbeo.com/cost-of-living/in/Vienna?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 20_000, max: 65_000 },
+        ref("쇤브룬 궁전 공식 티켓 요금", "https://www.schoenbrunn.at/en/tickets-and-prices/all-tickets-tours"),
+        `대중교통 1회권 €3.20(언론 보도 기준, 2027년 인상 예정) 4회 ~ 여기에 쇤브룬 궁전 State Apartments €30. ${FX_ECB}`,
+      ),
+    },
+    weather: normals(
+      [
+        [3.5, -1.3, 42.1], [6.5, -0.5, 38.1], [10.7, 2.6, 51.6], [17.2, 6.7, 41.8],
+        [20.7, 10.7, 78.9], [25.1, 14.7, 70.0], [26.4, 15.9, 77.7], [26.1, 15.6, 69.1],
+        [21.1, 12.0, 64.1], [14.3, 7.3, 46.9], [8.8, 3.7, 46.0], [4.0, -0.4, 46.8],
+      ],
+      ref("빈 시 공식통계 기후평균 1991~2020 · 호에 바르테 관측소 (오스트리아 기상청 측정)", "https://www.wien.gv.at/statistik/lebensraum/tabellen/klimamittelwerte-zr-1991.html"),
+    ),
+    bestMonths: [5, 6, 9, 10],
+    seasonNote: "7~8월은 따뜻하고 소나기가 있으며, 11~2월은 춥고 흐리지만 크리스마스 마켓이 열립니다.",
+    transport: verified(
+      [
+        { route: "빈 공항 → 빈 중앙역", mode: "ÖBB 레일젯·인터시티", time: "약 15분" },
+        { route: "빈 공항 → 빈 미테역", mode: "S7 근교열차", time: "약 25분" },
+      ],
+      ref("빈 공항 공식 철도 안내", "https://viennaairport.com/en/passengers/arrival__parking/s-bahn__suburban_railway"),
+      "공항 급행열차 CAT는 2027년 10월까지 선로 공사로 버스로 대체 운행",
+    ),
+    foods: [
+      { name: "비너 슈니첼", note: "얇게 두드려 튀긴 송아지 커틀릿" },
+      { name: "자허토르테", note: "살구잼을 넣은 초콜릿 케이크" },
+      { name: "멜랑주", note: "비엔나식 밀크 커피" },
+    ],
+    highlights: [
+      { name: "쇤브룬 궁전", note: "합스부르크 왕가의 여름 궁전" },
+      { name: "슈테판 대성당", note: "모자이크 지붕의 고딕 성당" },
+      { name: "빈 국립 오페라", note: "입석표로도 보는 오페라 공연" },
+      { name: "벨베데레 궁전", note: "클림트의 「키스」를 소장한 미술관" },
+    ],
+    scores: { food: 4, shopping: 4, sightseeing: 5, nature: 2, relaxation: 3, mobility: 5 },
+  },
+  saipan: {
+    intro:
+      "사이판은 비행 4시간대 거리의 미국령 섬으로, 맑은 바다와 리조트에서 쉬는 휴양 여행지입니다. 배로 15분 거리의 마나가하섬에서 스노클링을 하고, 섬 북쪽의 버드 아일랜드·만세절벽은 렌터카로 둘러봅니다. 가족 단위 여행객이 많고 일정이 짧아도 다녀오기 좋습니다.",
+    recommendedNights: 3,
+    minNights: 2,
+    flightTime: estimate("약 4시간 25분", SPN, "KAYAK 직항 평균"),
+    costs: {
+      flight: estimate(
+        { min: 320_000, max: 500_000 },
+        SPN,
+        "KAYAK '일반적인 금액' 320,611~497,462원 반올림",
+      ),
+      stay: estimate(
+        { min: 80_000, max: 170_000 },
+        ref("Trip.com 사이판 3성급·4성급 호텔 평균 요금", "https://kr.trip.com/hotels/star3/city/us/saipan.html"),
+        "3성급 주중 161,883원·4성급 주중 336,108원의 절반",
+      ),
+      food: estimate(
+        { min: 65_000, max: 75_000 },
+        ref("Numbeo 북마리아나 제도 생활비", "https://www.numbeo.com/cost-of-living/country_result.jsp?country=Northern+Mariana+Islands&displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시. 사이판 도시 자료가 없어 국가 자료(표본 적음) 사용`,
+      ),
+      local: estimate(
+        { min: 30_000, max: 85_000 },
+        ref("VIP Cars 사이판 렌터카 요금 · 마나가하섬 페리", "https://www.vipcars.com/car-rental/northern-mariana-islands/saipan"),
+        `소형 렌터카 하루 약 63,000원을 2인이 나눔 ~ 여기에 마나가하섬 페리 왕복 $30 + 입도료 $10. 연료비 별도. 버스가 없어 렌터카·호텔 셔틀로 다님. ${FX_ECB}`,
+      ),
+    },
+    weather: normals(
+      [
+        [28.9, 23.8, 93], [28.9, 23.4, 64], [29.4, 24.0, 50], [30.6, 24.9, 70],
+        [31.2, 25.6, 79], [31.3, 25.8, 108], [31.0, 25.6, 189], [30.7, 25.3, 327],
+        [30.7, 25.1, 290], [30.3, 25.1, 272], [30.3, 25.2, 132], [29.8, 24.7, 96],
+      ],
+      noaaNormals("사이판 국제공항", "CQC00914855"),
+    ),
+    bestMonths: [12, 1, 2, 3, 4],
+    seasonNote: "1년 내내 따뜻합니다. 7~10월은 우기로 소나기가 잦고 태풍 영향이 있을 수 있으며, 12~4월 건기가 쾌적합니다.",
+    transport: estimate(
+      [
+        { route: "사이판 공항 → 가라판", mode: "택시 ($25~30 이상)", time: "약 15~20분" },
+        { route: "사이판 공항 → 가라판 호텔", mode: "호텔 픽업 (1인 약 $10)", time: "약 15~20분" },
+      ],
+      ref("위키보이지 사이판", "https://en.wikivoyage.org/wiki/Saipan"),
+      "공식 관광청 안내를 확인하지 못해 여행 안내서 기준. 공영버스는 없음",
+    ),
+    foods: [
+      { name: "차모로 바비큐", note: "원주민식 양념 바비큐" },
+      { name: "레드라이스", note: "아초테 씨앗으로 붉게 지은 밥" },
+      { name: "해산물", note: "참치·코코넛크랩 요리" },
+    ],
+    highlights: [
+      { name: "마나가하섬", note: "배로 가는 스노클링 섬" },
+      { name: "마이크로 비치", note: "가라판 앞의 잔잔한 해변" },
+      { name: "버드 아일랜드", note: "바다새가 사는 바위섬 전망대" },
+      { name: "그로토", note: "다이버들이 찾는 천연 바다 동굴" },
+    ],
+    scores: { food: 2, shopping: 3, sightseeing: 2, nature: 5, relaxation: 5, mobility: 2 },
   },
 } satisfies Record<DestinationImageKey, DestinationDetail>;
 
