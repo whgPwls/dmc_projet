@@ -10,7 +10,6 @@ import type { IconKey } from "./categories";
 
 export type SpendKey = "travel" | "living" | "electronics" | "hobby";
 
-const sample = <T,>(value: T, note?: string): Sourced<T> => ({ value, status: "sample", note });
 const r = (min: number, max: number): Range => ({ min, max });
 const ref = (name: string, url: string): Source => ({ name, url, retrievedAt: "2026-11-02" });
 const verified = <T,>(value: T, source: Source, note?: string): Sourced<T> => ({ value, status: "verified", source, note });
@@ -117,7 +116,14 @@ const MOLIT = ref("국토교통부 전월세 실거래가 집계 (house.manuz.co
 
 /** 지역과 관계없이 비슷한 항목 */
 const commonLiving: LivingItem[] = [
-  { label: "공과금 (전기·가스·수도)", monthly: sample(r(50_000, 100_000)) },
+  {
+    label: "공과금 (전기·가스·수도)",
+    monthly: estimate(
+      r(60_000, 70_000),
+      ref("국가데이터처 2025년 4/4분기 가계동향조사 · 에너지경제연구원 가구 연료비 분석", "https://www.korea.kr/news/policyNewsView.do?newsId=156746265"),
+      "전체 가구 연료비+상하수도(3분기 10.6만~4분기 12.2만원)를 1인가구 소득 비중(57%)으로 환산",
+    ),
+  },
   {
     label: "식비",
     monthly: estimate(
@@ -126,8 +132,22 @@ const commonLiving: LivingItem[] = [
       "2024년 1인가구 월 소비지출 168.9만원 × 식료품 비중 13.6%(집밥 위주) ~ 식료품+음식·숙박 비중 31.8%(외식 포함)",
     ),
   },
-  { label: "통신비", monthly: sample(r(20_000, 70_000)) },
-  { label: "생활용품", monthly: sample(r(30_000, 60_000)) },
+  {
+    label: "통신비",
+    monthly: verified(
+      r(100_000, 105_000),
+      ref("국가데이터처 가계동향조사 · 1인가구 정보통신 지출", "https://www.korea.kr/news/policyNewsView.do?newsId=156746265"),
+      "1인가구 월평균 2025년 4분기 10.3만원 · 2026년 2분기 10.5만원 (휴대폰 등 통신장비 구입 포함)",
+    ),
+  },
+  {
+    label: "생활용품",
+    monthly: verified(
+      r(60_000, 65_000),
+      ref("국가데이터처 「2025 통계로 보는 1인가구」 · 가계동향조사", "https://mods.go.kr/board.es?act=view&bid=10820&list_no=442130&mainXml=Y&mid=a10301010000"),
+      "1인가구 가정용품·가사서비스 월평균 2025년 4분기 5.8만원 ~ 2024년 연간 6.6만원",
+    ),
+  },
 ];
 
 export const livingOptions: LivingOption[] = [
@@ -161,7 +181,14 @@ export const livingOptions: LivingOption[] = [
     note: "경기·인천 전용 33㎡ 이하 원룸 기준",
     items: [
       { label: "월세", monthly: estimate(r(440_000, 450_000), MOLIT, "원룸 월세 중앙값 인천 44만원·경기 45만원 (2025.12~2026.11)") },
-      { label: "관리비", monthly: sample(r(50_000, 100_000)) },
+      {
+        label: "관리비",
+        monthly: estimate(
+          r(100_000, 200_000),
+          ref("경기일보 · 인천 대학가 원룸 관리비 보도(2023-02)", "https://www.kyeonggi.com/article/20230220580304"),
+          "인천 대학가 매물 사례 10만~20만원(전기·가스·수도 별도). 지역 평균 통계가 아닌 개별 사례라 참고용",
+        ),
+      },
       ...commonLiving,
     ],
   },
@@ -171,7 +198,14 @@ export const livingOptions: LivingOption[] = [
     note: "부산·대구·대전 등 전용 33㎡ 이하 원룸 기준",
     items: [
       { label: "월세", monthly: estimate(r(320_000, 400_000), MOLIT, "원룸 월세 중앙값 대구 32만원 ~ 대전·울산 40만원 (2025.12~2026.11)") },
-      { label: "관리비", monthly: sample(r(40_000, 80_000)) },
+      {
+        label: "관리비",
+        monthly: estimate(
+          r(100_000, 150_000),
+          ref("오마이뉴스 · 대전 충남대 대학가 주거 보도(2026)", "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003246411"),
+          "대전 대학가 계약 사례 10만~15만원. 지역 평균 통계가 아닌 개별 사례라 참고용",
+        ),
+      },
       ...commonLiving,
     ],
   },
@@ -241,7 +275,11 @@ export const hobbyOptions: HobbyOption[] = [
     id: "gym",
     name: "헬스",
     note: "헬스장 자유 이용",
-    setup: sample(r(50_000, 150_000), "운동복·운동화"),
+    setup: estimate(
+      r(165_000, 185_000),
+      ref("나이키 코리아 공식 온라인스토어", "https://www.nike.com/kr/"),
+      "운동복·운동화 (러닝화+트레이닝 티셔츠+쇼츠, 할인가~정가)",
+    ),
     monthly: estimate(
       r(40_000, 80_000),
       ref("공공 국민체육센터 요금표 · 소비자교육중앙회 조사", "https://www.cuc.or.kr/gukminCenter.do"),
@@ -252,21 +290,43 @@ export const hobbyOptions: HobbyOption[] = [
     id: "swim",
     name: "수영",
     note: "구민체육센터 주 2~3회 강습",
-    setup: sample(r(50_000, 120_000), "수영복·수경·수모"),
+    setup: estimate(
+      r(130_000, 155_000),
+      ref("아레나코리아 공식몰", "https://arena.co.kr/"),
+      "수영복·수경·수모 (남성 숏사각~여성 원피스 기준)",
+    ),
     monthly: verified(r(43_000, 49_000), ref("서초구민체육센터 수영 프로그램 요금", "https://seochoymca.com/프로그램/수영"), "성인 강습 주 2회 43,000원 · 주 3회 49,000원"),
   },
   {
     id: "pilates",
     name: "필라테스",
     note: "4:1 그룹 수업 주 2회",
-    setup: sample(r(30_000, 80_000), "운동복·양말"),
+    setup: estimate(
+      r(85_000, 110_000),
+      ref("안다르 공식몰", "https://andar.co.kr/"),
+      "레깅스·상의·논슬립 양말 (할인가~소비자가)",
+    ),
     monthly: estimate(
       r(130_000, 180_000),
       ref("서울 강남구 필라테스 스튜디오 공식 가격표", "https://beautifulbodyacademy.kr/lession/lession-pricing/"),
       "월 8회 기준 6개월권 환산 12.8만원 ~ 1개월권 17.6만원 (업체 1곳 기준)",
     ),
   },
-  { id: "golf", name: "골프 입문", note: "연습장 + 주 1회 레슨", setup: sample(r(500_000, 1_500_000), "입문용 클럽 세트·장갑·신발"), monthly: sample(r(250_000, 450_000)) },
+  {
+    id: "golf",
+    name: "골프 입문",
+    note: "연습장 + 주 1회 레슨",
+    setup: estimate(
+      r(300_000, 1_760_000),
+      ref("데카트론·캘러웨이골프 코리아 공식몰 · 나이키 코리아", "https://kr.callawaygolf.com/"),
+      "입문용 클럽 세트 (데카트론 7클럽 30만원 ~ 캘러웨이 12클럽 162만원+장갑·골프화)",
+    ),
+    monthly: estimate(
+      r(215_000, 330_000),
+      ref("종로구시설관리공단 종로골프센터 이용요금", "https://www.ijongno.co.kr/fmcs/40"),
+      "주말 이용+토요 레슨 3개월권 월 환산 21.3만원 ~ 월 이용료 18만+레슨 15만원",
+    ),
+  },
   {
     id: "game",
     name: "콘솔 게임",
@@ -283,7 +343,11 @@ export const hobbyOptions: HobbyOption[] = [
     name: "사진",
     note: "미러리스 입문",
     setup: estimate(r(1_200_000, 1_650_000), ref("니콘 공식 e숍 · ZDNet Korea", "https://eshop.nikc.nikon.com/product/NK0003193"), "캐논 EOS R50 렌즈킷 119.9만 ~ 니콘 Z50II 렌즈킷 164.8만"),
-    monthly: sample(r(0, 30_000)),
+    monthly: estimate(
+      r(15_000, 35_000),
+      ref("어도비 코리아 포토그래피 플랜 · 찍스 사진 인화", "https://www.adobe.com/kr/creativecloud/photography.html"),
+      "라이트룸 1TB 월 15,200원 ~ 포토그래피 플랜 30,300원+4x6 인화 20장 (구독하지 않으면 0원)",
+    ),
   },
 ];
 

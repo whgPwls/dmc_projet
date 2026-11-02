@@ -6,6 +6,7 @@ import { destinationSummaries } from "@/data/travel/destinations";
 import { destinationDetails, estimateTripCost } from "@/data/travel/details";
 import {
   hobbyOptions,
+  hasSpendSample,
   spendSourced,
   livingMonthly,
   livingOptions,
@@ -289,7 +290,11 @@ export default function SpendPage() {
 
       <p className="border-t border-line pt-8 text-[12px] leading-5 text-muted">
         가격은 항목마다 출처와 조사일을 표시합니다. 출고가·요금은 수시로 바뀌므로 구매·계약 전에는 판매처에서 최신 가격을 확인하세요.{" "}
-        <strong className="font-semibold">샘플</strong> 표시가 붙은 항목은 출처를 확인하는 중인 예시 값입니다.{" "}
+        {hasSpendSample() && (
+          <>
+            <strong className="font-semibold">샘플</strong> 표시가 붙은 항목은 출처를 확인하는 중인 예시 값입니다.{" "}
+          </>
+        )}
         <Link href="/about/data" className="underline underline-offset-2 hover:text-ink">
           데이터 출처와 기준
         </Link>
