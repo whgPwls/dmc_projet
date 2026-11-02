@@ -118,16 +118,18 @@ export function Footer() {
           </p>
         </div>
 
-        <ul className="flex gap-2" aria-label="소셜 미디어">
-          {footerInfo.social.map((s) => (
-            <li key={s.label}>
-              <MaybeLink
-                link={s}
-                className="inline-flex h-9 items-center rounded-full border border-white/15 px-4 text-[13px] font-medium text-white/70 transition-colors hover:border-white/40 hover:text-white"
-              />
-            </li>
-          ))}
-        </ul>
+        {footerInfo.social.length > 0 && (
+          <ul className="flex gap-2" aria-label="소셜 미디어">
+            {footerInfo.social.map((s) => (
+              <li key={s.label}>
+                <MaybeLink
+                  link={s}
+                  className="inline-flex h-9 items-center rounded-full border border-white/15 px-4 text-[13px] font-medium text-white/70 transition-colors hover:border-white/40 hover:text-white"
+                />
+              </li>
+            ))}
+          </ul>
+        )}
       </Container>
     </footer>
   );

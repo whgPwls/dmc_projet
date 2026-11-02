@@ -15,24 +15,17 @@ export const footerInfo: {
   copyrightHolder: string;
 } = {
   business: [
-    { label: "상호", value: "" },
-    { label: "대표", value: "" },
-    { label: "사업자등록번호", value: "" },
-    { label: "통신판매업 신고번호", value: "" },
-    { label: "주소", value: "" },
+    { label: "대표", value: "조혜진" },
+    { label: "주소", value: "경기도 광명시 소하2동" },
   ],
   contact: [
-    { label: "이메일", value: "" },
-    { label: "문의 시간", value: "" },
+    { label: "이메일", value: "heajin0305@naver.com" },
   ],
   policies: [
     { label: "이용약관", href: "/terms" },
     { label: "개인정보처리방침", href: "/privacy" },
   ],
-  social: [
-    { label: "Instagram", href: "" },
-    { label: "Blog", href: "" },
-  ],
+  social: [],
   copyrightHolder: "",
 };
 
