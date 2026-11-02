@@ -26,6 +26,8 @@ export const siteConfig = {
     "여행지 정보를 찾아보고, 조건을 넣어 비교하고, 예산으로 직접 시뮬레이션해보는 선택 가이드.",
   locale: "ko_KR",
   url: resolveSiteUrl(),
+  /** Google AdSense 게시자 ID (app/layout.tsx 광고 스크립트) */
+  adsenseClient: "ca-pub-8195409347518780",
 } as const;
 
 export function absoluteUrl(path = "/"): string {

@@ -42,6 +42,14 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className="h-full">
+      <head>
+        {/* Google AdSense — 모든 페이지 <head>에 그대로 들어가도록 next/script가 아닌 일반 script로 둔다 */}
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.adsenseClient}`}
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="flex min-h-full flex-col">
         {/* JS가 꺼져 있어도 스크롤 등장 콘텐츠가 보이도록 */}
         <noscript>
