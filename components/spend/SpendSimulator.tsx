@@ -220,7 +220,11 @@ export function SpendSimulator({
         <h2 className="text-[24px] font-bold tracking-[-0.035em]">
           <span className="text-accent-ink tabular-nums">{won(budget)}</span>으로 할 수 있는 것
         </h2>
-        {isSample && <DataStatusBadge status="sample" />}
+        {isSample && (
+          <p className="flex shrink-0 items-center gap-1.5 text-[12px] text-muted">
+            <DataStatusBadge status="sample" /> 일부 항목 포함
+          </p>
+        )}
       </div>
 
       <ul className="mt-6 grid gap-5 md:grid-cols-2" aria-live="polite">

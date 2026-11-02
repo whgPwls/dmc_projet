@@ -95,9 +95,11 @@ export function Footer() {
 
       {/* 데이터 안내 */}
       <Container className="border-t border-white/10 py-5">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-white/55">
-          <span className="rounded-full bg-status-sample-bg px-2 py-0.5 text-[11px] font-semibold text-status-sample">샘플</span>
-          현재 표시되는 가격은 개발용 샘플 데이터이며 실제 정보가 아닙니다. 날씨는 각국 기상청 평년값입니다.
+        <p className="text-[13px] leading-6 text-white/55">
+          가격은 조사일 기준 참고 값이며 예약·구매 시점에 따라 달라집니다. 각 값 아래의 출처와 조사일을 확인하세요. 날씨는 각국 기상청 평년값입니다.{" "}
+          <Link href="/about/data" className="underline underline-offset-2 hover:text-white">
+            데이터 기준
+          </Link>
         </p>
       </Container>
 

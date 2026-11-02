@@ -1,9 +1,9 @@
-import type { Range, Sourced } from "@/lib/types/common";
+import type { Range, Source, Sourced } from "@/lib/types/common";
 import type { IconKey } from "./categories";
 
 /**
  * 소비 비교 데이터 (/spend, /spend/simulate).
- * 가격은 모두 현재 샘플 값이다. 실제 값으로 교체할 때는 status를 "estimate" | "verified"로 바꾸고 source를 채운다.
+ * 가격은 항목마다 출처를 붙인다 (2026-11-02 조사). 출처를 찾지 못한 항목은 샘플로 남겨 두고, 찾으면 status와 source를 채운다.
  * 샘플 값이 하나라도 있으면 소비 페이지에 '샘플' 표시가 붙는다 (hasSpendSample).
  * 여행은 data/travel의 여행지 경비를 그대로 쓰므로 여기에는 안내 문구만 둔다.
  */
@@ -12,6 +12,9 @@ export type SpendKey = "travel" | "living" | "electronics" | "hobby";
 
 const sample = <T,>(value: T, note?: string): Sourced<T> => ({ value, status: "sample", note });
 const r = (min: number, max: number): Range => ({ min, max });
+const ref = (name: string, url: string): Source => ({ name, url, retrievedAt: "2026-11-02" });
+const verified = <T,>(value: T, source: Source, note?: string): Sourced<T> => ({ value, status: "verified", source, note });
+const estimate = <T,>(value: T, source: Source, note?: string): Sourced<T> => ({ value, status: "estimate", source, note });
 
 export type SpendGuide = {
   key: SpendKey;
@@ -107,38 +110,70 @@ export const spendGuides: SpendGuide[] = [
 
 /* ───────── 자취: 지역별 월 생활비 (1인) ───────── */
 
-export type LivingItem = { label: string; monthly: Range };
-export type LivingOption = { id: string; name: string; note: string; items: LivingItem[]; data: Sourced<null> };
+export type LivingItem = { label: string; monthly: Sourced<Range> };
+export type LivingOption = { id: string; name: string; note: string; items: LivingItem[] };
+
+const MOLIT = ref("국토교통부 전월세 실거래가 집계 (house.manuz.com)", "https://house.manuz.com/");
 
 /** 지역과 관계없이 비슷한 항목 */
 const commonLiving: LivingItem[] = [
-  { label: "공과금 (전기·가스·수도)", monthly: r(50_000, 100_000) },
-  { label: "식비", monthly: r(350_000, 550_000) },
-  { label: "통신비", monthly: r(20_000, 70_000) },
-  { label: "생활용품", monthly: r(30_000, 60_000) },
+  { label: "공과금 (전기·가스·수도)", monthly: sample(r(50_000, 100_000)) },
+  {
+    label: "식비",
+    monthly: estimate(
+      r(230_000, 540_000),
+      ref("통계청 「2025 통계로 보는 1인가구」", "https://mods.go.kr/board.es?act=view&bid=10820&list_no=442130&mid=a10301010000"),
+      "2024년 1인가구 월 소비지출 168.9만원 × 식료품 비중 13.6%(집밥 위주) ~ 식료품+음식·숙박 비중 31.8%(외식 포함)",
+    ),
+  },
+  { label: "통신비", monthly: sample(r(20_000, 70_000)) },
+  { label: "생활용품", monthly: sample(r(30_000, 60_000)) },
 ];
 
 export const livingOptions: LivingOption[] = [
   {
     id: "seoul",
     name: "서울 원룸",
-    note: "역세권 원룸 기준",
-    items: [{ label: "월세", monthly: r(550_000, 800_000) }, { label: "관리비", monthly: r(70_000, 120_000) }, ...commonLiving],
-    data: sample(null),
+    note: "전용 33㎡ 이하 원룸 기준",
+    items: [
+      {
+        label: "월세",
+        monthly: estimate(
+          r(500_000, 710_000),
+          ref("국토교통부 실거래가 집계 · 다방 2026년 9월 다방여지도", "https://www.insight.co.kr/news/578877"),
+          "실거래 월세 중앙값 50만원 ~ 다방 연립·다세대 원룸 평균 71만원(보증금 1,000만원 기준)",
+        ),
+      },
+      {
+        label: "관리비",
+        monthly: estimate(
+          r(60_000, 100_000),
+          ref("다방 서울 주요 10개 대학가 원룸 분석 (아시아경제, 2026-08-11)", "https://view.asiae.co.kr/article/2026081108373998499"),
+          "대학가 원룸 관리비 최저 6.2만원~최고 10.3만원 (서울 전체가 아닌 대학가 기준)",
+        ),
+      },
+      ...commonLiving,
+    ],
   },
   {
     id: "metro",
     name: "수도권 원룸",
-    note: "경기·인천 역세권 원룸 기준",
-    items: [{ label: "월세", monthly: r(400_000, 600_000) }, { label: "관리비", monthly: r(50_000, 100_000) }, ...commonLiving],
-    data: sample(null),
+    note: "경기·인천 전용 33㎡ 이하 원룸 기준",
+    items: [
+      { label: "월세", monthly: estimate(r(440_000, 450_000), MOLIT, "원룸 월세 중앙값 인천 44만원·경기 45만원 (2025.12~2026.11)") },
+      { label: "관리비", monthly: sample(r(50_000, 100_000)) },
+      ...commonLiving,
+    ],
   },
   {
     id: "city",
     name: "지방 광역시 원룸",
-    note: "부산·대구·대전 등 도심 원룸 기준",
-    items: [{ label: "월세", monthly: r(300_000, 450_000) }, { label: "관리비", monthly: r(40_000, 80_000) }, ...commonLiving],
-    data: sample(null),
+    note: "부산·대구·대전 등 전용 33㎡ 이하 원룸 기준",
+    items: [
+      { label: "월세", monthly: estimate(r(320_000, 400_000), MOLIT, "원룸 월세 중앙값 대구 32만원 ~ 대전·울산 40만원 (2025.12~2026.11)") },
+      { label: "관리비", monthly: sample(r(40_000, 80_000)) },
+      ...commonLiving,
+    ],
   },
 ];
 
@@ -147,39 +182,52 @@ export const livingOptions: LivingOption[] = [
 export type ProductTier = { name: string; use: string; price: Sourced<Range> };
 export type ProductGroup = { id: string; name: string; tiers: ProductTier[] };
 
+/** 제조사 출고가(언론 보도·공식몰). 일부 모델은 보도 요약으로만 확인해 추정으로 둔다. */
+const listPrice = (min: number, max: number, models: string, source: Source) => estimate(r(min, max), source, `출고가 기준 · ${models}`);
+const EDAILY = ref("이데일리 · 애플 국내 가격 인상(2026-06)", "https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01092246645485656");
+const SAMSUNG_PR = ref("삼성전자 보도자료", "https://www.samsung.com/sec/business/insights/news/news_250922_03/");
+
 export const productGroups: ProductGroup[] = [
   {
     id: "laptop",
     name: "노트북",
     tiers: [
-      { name: "보급형", use: "문서·인강·영상 시청", price: sample(r(600_000, 900_000)) },
-      { name: "중급형", use: "대학 과제·가벼운 사진 편집", price: sample(r(1_000_000, 1_500_000)) },
-      { name: "고급형", use: "영상 편집·게임·개발", price: sample(r(2_000_000, 3_500_000)) },
+      { name: "보급형", use: "문서·인강·영상 시청", price: listPrice(1_190_000, 1_490_000, "맥북 네오 119만, 갤럭시 북6 14형 119만~149만", EDAILY) },
+      { name: "중급형", use: "대학 과제·가벼운 사진 편집", price: listPrice(2_190_000, 2_490_000, "맥북 에어 13 M5 219만, 15 M5 249만", EDAILY) },
+      {
+        name: "고급형",
+        use: "영상 편집·게임·개발",
+        price: listPrice(3_290_000, 5_090_000, "맥북 프로 329만~, LG 그램 Pro 16 509만", ref("이데일리 · LG전자 공식몰", "https://www.lge.co.kr/product/notebook/16z90u-ku7ek")),
+      },
     ],
   },
   {
     id: "phone",
     name: "스마트폰",
     tiers: [
-      { name: "보급형", use: "메신저·SNS·기본 촬영", price: sample(r(300_000, 600_000)) },
-      { name: "중급형", use: "게임·카메라 성능 중시", price: sample(r(700_000, 1_000_000)) },
-      { name: "플래그십", use: "최고 성능·카메라", price: sample(r(1_200_000, 2_000_000)) },
+      { name: "보급형", use: "메신저·SNS·기본 촬영", price: listPrice(320_000, 600_000, "갤럭시 A17 LTE 31.9만, A37 5G 59.8만", ref("전자신문 · 갤럭시 A37 출시", "https://www.etnews.com/20260618000017")) },
+      { name: "중급형", use: "게임·카메라 성능 중시", price: listPrice(950_000, 990_000, "갤럭시 S25 FE 94.6만, 아이폰 17e 99만", SAMSUNG_PR) },
+      { name: "플래그십", use: "최고 성능·카메라", price: listPrice(1_250_000, 2_190_000, "갤럭시 S26 125.4만 ~ 아이폰 18 Pro Max 219만", ref("ZDNet Korea · 아이폰 18 국내 출시", "https://zdnet.co.kr/view/?no=20260910072138")) },
     ],
   },
   {
     id: "tablet",
     name: "태블릿",
     tiers: [
-      { name: "기본형", use: "영상 시청·필기", price: sample(r(400_000, 700_000)) },
-      { name: "고급형", use: "드로잉·노트북 대용", price: sample(r(1_000_000, 1_800_000)) },
+      { name: "기본형", use: "영상 시청·필기", price: listPrice(450_000, 750_000, "갤럭시 탭 A11+ 45만, 아이패드 74.9만", EDAILY) },
+      { name: "고급형", use: "드로잉·노트북 대용", price: listPrice(1_250_000, 1_990_000, "아이패드 에어 124.9만 ~ 아이패드 프로 199만", EDAILY) },
     ],
   },
   {
     id: "audio",
     name: "무선 이어폰",
     tiers: [
-      { name: "기본형", use: "통화·음악 감상", price: sample(r(50_000, 150_000)) },
-      { name: "노이즈 캔슬링", use: "출퇴근·집중", price: sample(r(200_000, 400_000)) },
+      { name: "기본형", use: "통화·음악 감상", price: listPrice(160_000, 200_000, "갤럭시 버즈3 FE 15.9만, 에어팟 4 19.9만", SAMSUNG_PR) },
+      {
+        name: "노이즈 캔슬링",
+        use: "출퇴근·집중",
+        price: listPrice(360_000, 370_000, "갤럭시 버즈4 Pro 35.9만, 에어팟 프로 3 36.9만", ref("삼성전자 뉴스룸 · 갤럭시 버즈4 공개", "https://news.samsung.com/kr/")),
+      },
     ],
   },
 ];
@@ -189,12 +237,54 @@ export const productGroups: ProductGroup[] = [
 export type HobbyOption = { id: string; name: string; note: string; setup: Sourced<Range>; monthly: Sourced<Range> };
 
 export const hobbyOptions: HobbyOption[] = [
-  { id: "gym", name: "헬스", note: "일반 헬스장 자유 이용", setup: sample(r(50_000, 150_000), "운동복·운동화"), monthly: sample(r(40_000, 80_000)) },
-  { id: "swim", name: "수영", note: "주 2~3회 강습", setup: sample(r(50_000, 120_000), "수영복·수경·수모"), monthly: sample(r(80_000, 140_000)) },
-  { id: "pilates", name: "필라테스", note: "그룹 수업 주 2회", setup: sample(r(30_000, 80_000), "운동복·양말"), monthly: sample(r(200_000, 320_000)) },
+  {
+    id: "gym",
+    name: "헬스",
+    note: "헬스장 자유 이용",
+    setup: sample(r(50_000, 150_000), "운동복·운동화"),
+    monthly: estimate(
+      r(40_000, 80_000),
+      ref("공공 국민체육센터 요금표 · 소비자교육중앙회 조사", "https://www.cuc.or.kr/gukminCenter.do"),
+      "공공 체육센터 월 4만원 ~ 서울·6대 광역시 헬스장 1개월 평균 8만원(2018년 조사)",
+    ),
+  },
+  {
+    id: "swim",
+    name: "수영",
+    note: "구민체육센터 주 2~3회 강습",
+    setup: sample(r(50_000, 120_000), "수영복·수경·수모"),
+    monthly: verified(r(43_000, 49_000), ref("서초구민체육센터 수영 프로그램 요금", "https://seochoymca.com/프로그램/수영"), "성인 강습 주 2회 43,000원 · 주 3회 49,000원"),
+  },
+  {
+    id: "pilates",
+    name: "필라테스",
+    note: "4:1 그룹 수업 주 2회",
+    setup: sample(r(30_000, 80_000), "운동복·양말"),
+    monthly: estimate(
+      r(130_000, 180_000),
+      ref("서울 강남구 필라테스 스튜디오 공식 가격표", "https://beautifulbodyacademy.kr/lession/lession-pricing/"),
+      "월 8회 기준 6개월권 환산 12.8만원 ~ 1개월권 17.6만원 (업체 1곳 기준)",
+    ),
+  },
   { id: "golf", name: "골프 입문", note: "연습장 + 주 1회 레슨", setup: sample(r(500_000, 1_500_000), "입문용 클럽 세트·장갑·신발"), monthly: sample(r(250_000, 450_000)) },
-  { id: "game", name: "콘솔 게임", note: "콘솔 구매 + 월 구독", setup: sample(r(450_000, 800_000), "콘솔·게임 타이틀 1~2개"), monthly: sample(r(10_000, 30_000)) },
-  { id: "photo", name: "사진", note: "미러리스 입문", setup: sample(r(900_000, 1_800_000), "카메라 본체·렌즈·메모리"), monthly: sample(r(0, 30_000)) },
+  {
+    id: "game",
+    name: "콘솔 게임",
+    note: "콘솔 구매 + 온라인 구독",
+    setup: estimate(
+      r(850_000, 950_000),
+      ref("게임메카 · 닌텐도 스위치 2·PS5 국내 가격 인상", "https://www.gamemeca.com/view.php?gid=1774570"),
+      "스위치 2 75.8만 + 마리오 카트 월드 9만 ~ PS5 디스크 에디션 94.8만",
+    ),
+    monthly: verified(r(5_900, 12_000), ref("ZDNet Korea · 게임메카 구독료 인상 보도", "https://zdnet.co.kr/view/?no=20260508161012"), "닌텐도 스위치 온라인 5,900원 ~ PS Plus 에센셜 12,000원"),
+  },
+  {
+    id: "photo",
+    name: "사진",
+    note: "미러리스 입문",
+    setup: estimate(r(1_200_000, 1_650_000), ref("니콘 공식 e숍 · ZDNet Korea", "https://eshop.nikc.nikon.com/product/NK0003193"), "캐논 EOS R50 렌즈킷 119.9만 ~ 니콘 Z50II 렌즈킷 164.8만"),
+    monthly: sample(r(0, 30_000)),
+  },
 ];
 
 /* ───────── 계산 ───────── */
@@ -202,15 +292,17 @@ export const hobbyOptions: HobbyOption[] = [
 export const mid = (x: Range) => (x.min + x.max) / 2;
 
 export function livingMonthly(o: LivingOption): Range {
-  return o.items.reduce((s, i) => ({ min: s.min + i.monthly.min, max: s.max + i.monthly.max }), r(0, 0));
+  return o.items.reduce((s, i) => ({ min: s.min + i.monthly.value.min, max: s.max + i.monthly.value.max }), r(0, 0));
 }
+
+/** 소비 데이터 전체 (출처 목록·샘플 여부 계산용) */
+export const spendSourced = {
+  living: livingOptions.flatMap((o) => o.items.map((i) => i.monthly)),
+  electronics: productGroups.flatMap((g) => g.tiers.map((t) => t.price)),
+  hobby: hobbyOptions.flatMap((h) => [h.setup, h.monthly]),
+} satisfies Record<Exclude<SpendKey, "travel">, Sourced<unknown>[]>;
 
 /** 소비 데이터에 샘플 값이 하나라도 있는지 ('샘플' 표시 여부) */
 export function hasSpendSample(): boolean {
-  const all: Sourced<unknown>[] = [
-    ...livingOptions.map((o) => o.data),
-    ...productGroups.flatMap((g) => g.tiers.map((t) => t.price)),
-    ...hobbyOptions.flatMap((h) => [h.setup, h.monthly]),
-  ];
-  return all.some((s) => s.status === "sample");
+  return Object.values(spendSourced).some((list) => list.some((s) => s.status === "sample"));
 }

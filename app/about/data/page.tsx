@@ -1,24 +1,27 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { scoreCriteria, scoreLabel } from "@/data/score-criteria";
+import { spendSourced } from "@/data/spend";
+import { destinationDetails } from "@/data/travel/details";
 import { WEIGHTS, companionAxis } from "@/lib/recommend";
 import { feedAlternates } from "@/lib/site";
 import { Container } from "@/components/ui/Container";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
-import type { DataStatus } from "@/lib/types/common";
+import type { DataStatus, Sourced } from "@/lib/types/common";
 
 export const metadata: Metadata = {
   title: "데이터 출처와 기준",
   description:
-    "WHERE TO?에 표시되는 가격·날씨 데이터의 상태 구분, 편집자 참고 지표(1~5)의 평가 기준, 조건 일치도 계산 방식을 안내합니다.",
+    "WHERE TO?에 표시되는 여행 경비·날씨·소비 가격의 출처와 산정 방법, 데이터 상태 구분, 편집자 참고 지표(1~5)와 조건 일치도 계산 방식을 안내합니다.",
   alternates: { canonical: "/about/data", types: feedAlternates },
 };
 
 const statusRows: { status: DataStatus; body: string }[] = [
   {
     status: "sample",
-    body: "개발 단계의 자리표시 값입니다. 실제 가격·날씨·통계가 아니며, 화면에 항상 ‘샘플’ 표시가 붙습니다.",
+    body: "아직 출처를 확인하지 못한 예시 값입니다. 실제 가격이 아니며, 화면에 항상 ‘샘플’ 표시가 붙습니다. 출처를 찾으면 추정·확인 값으로 바꿉니다.",
   },
   {
     status: "estimate",
@@ -29,6 +32,51 @@ const statusRows: { status: DataStatus; body: string }[] = [
     body: "출처에서 직접 확인한 값입니다. 출처 이름·링크·조사일을 함께 표시합니다.",
   },
 ];
+
+/** 경비·시간 산정 방법 (data/travel/details.ts, data/spend.ts의 조사 방식과 맞춘다) */
+const methods: { title: string; body: string }[] = [
+  {
+    title: "항공권",
+    body: "인천 출발 왕복 이코노미 1인 기준입니다. 가격 비교 사이트(KAYAK) 노선 페이지의 ‘일반적인 금액’ 범위를 1만 원 단위로 반올림했습니다. 연휴·성수기에는 이 범위를 넘을 수 있습니다.",
+  },
+  {
+    title: "숙박",
+    body: "3~4성급 또는 비즈니스호텔 2인 1실 1박 요금의 절반(1인 몫)입니다. 호텔 예약·비교 사이트의 도시별 평균 요금을 근거로 했습니다.",
+  },
+  {
+    title: "식비",
+    body: "1인 1일 기준입니다. 생활물가 집계 사이트(Numbeo)의 식당 가격으로 ‘저렴한 식당 세 끼’부터 ‘저렴한 식당 두 끼 + 중급 식당 한 끼’까지를 범위로 계산했습니다.",
+  },
+  {
+    title: "현지 교통·관광",
+    body: "1인 1일 기준으로 대중교통 요금과 대표 관광지 입장료 1곳을 더했습니다. 렌터카·차량 대절·투어가 일반적인 여행지(오키나와·괌·발리·세부)는 그 비용을 2인이 나누는 것으로 계산했습니다.",
+  },
+  {
+    title: "비행시간·공항 교통",
+    body: "비행시간은 항공사 시간표 또는 가격 비교 사이트의 직항 평균 소요시간입니다. 공항에서 시내까지는 철도·공항 운영사의 공식 안내를 우선했고, 공식 안내가 없으면 여행 가이드를 쓰고 ‘추정’으로 표시합니다.",
+  },
+  {
+    title: "환율",
+    body: "외화 금액은 조사일 기준 공시 환율(은행 매매기준율·유럽중앙은행 기준환율 등)로 원화로 환산했습니다. 적용한 환율은 각 항목의 계산 메모에 남겨 둡니다.",
+  },
+  {
+    title: "소비 비교",
+    body: "자취 비용은 국토교통부 실거래가 집계·부동산 플랫폼 리포트·통계청 1인가구 통계, 전자제품은 제조사 출고가, 취미는 공공 체육시설·업체의 공개 요금표와 공식 판매 가격을 근거로 했습니다.",
+  },
+];
+
+/** 화면에 표시되는 출처 붙은 값 전체 (샘플 개수를 세는 데 쓴다) */
+const allSourced: Sourced<unknown>[] = [
+  ...Object.values(destinationDetails).flatMap((d) => [
+    d.flightTime,
+    d.transport,
+    ...Object.values(d.costs),
+    ...(d.weather ? [d.weather] : []),
+  ]),
+  ...Object.values(spendSourced).flat(),
+];
+const sampleCount = allSourced.filter((x) => x.status === "sample").length;
+const lastRetrieved = allSourced.flatMap((x) => (x.source ? [x.source.retrievedAt] : [])).sort().at(-1);
 
 export default function AboutDataPage() {
   return (
@@ -49,13 +97,41 @@ export default function AboutDataPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-5 rounded-ui bg-status-sample-bg px-5 py-4 text-[14px] leading-6 text-status-sample">
-          <strong className="font-semibold">현재 상태:</strong> 월별 날씨는 각국 기상청의 1991~2020년 평년값(출처 확인)이고, 가격·비행시간·교통
-          소요시간과 소비 비교(자취·전자제품·취미) 가격은 아직 <strong>샘플</strong>입니다. 실제 데이터로 교체되는 항목은 출처와 조사일이 함께 표시됩니다.
+        <p className="mt-5 rounded-ui bg-subtle px-5 py-4 text-[14px] leading-6">
+          <strong className="font-semibold">현재 상태:</strong> 화면에 표시되는 값 {allSourced.length}개 중{" "}
+          {sampleCount > 0 ? (
+            <>
+              <strong className="font-semibold">{sampleCount}개</strong>가 아직 샘플이고 나머지는 출처와 조사일이 붙어 있습니다.
+            </>
+          ) : (
+            "샘플 없이 모두 출처와 조사일이 붙어 있습니다."
+          )}
+          {lastRetrieved && ` 가장 최근 조사일은 ${lastRetrieved}입니다.`} 가격은 시점에 따라 달라지므로 예약·구매 전에는 판매처에서 최신
+          가격을 확인하세요.
         </p>
       </Section>
 
-      <Section id="scores" no="02" title="편집자 참고 지표 (1~5)">
+      <Section id="method" no="02" title="경비 산정 방법">
+        <ul className="divide-y divide-line rounded-card border border-line bg-surface text-[15px] leading-7">
+          {methods.map((m) => (
+            <li key={m.title} className="p-5">
+              <strong className="font-semibold">{m.title}</strong>
+              <span className="block text-muted">{m.body}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="weather" no="03" title="월별 날씨">
+        <p className="text-[15px] leading-7 text-muted">
+          월별 평균 최고·최저기온과 강수량은 각국 기상청이 발표한 <strong className="text-ink">30년 평년값</strong>입니다. 일본 기상청(JMA),
+          대만 중앙기상서, 홍콩 천문대, 태국·필리핀·싱가포르·프랑스 기상청, 미국 해양대기청(NOAA) 자료를 쓰고, 베트남·인도네시아는 각국
+          기상청이 세계기상기구(WMO)에 제출한 값을 씁니다. 기본은 1991~2020년 평년값이며, 공식 자료가 다른 기간뿐인 곳(발리: 1961~1990년)은
+          출처 이름에 기간을 밝힙니다. 그해의 실제 날씨나 예보와는 다를 수 있습니다.
+        </p>
+      </Section>
+
+      <Section id="scores" no="04" title="편집자 참고 지표 (1~5)">
         <p className="text-[15px] leading-7 text-muted">
           여행지별 맛집·쇼핑·관광·자연·휴양·이동 편의 값은 <strong className="text-ink">이용자 설문이나 통계가 아닙니다.</strong> 아래
           기준에 따라 편집자가 산정한 <strong className="text-ink">참고 지표</strong>이며, 여행지의 우열을 평가하는 점수가 아닙니다.
@@ -89,7 +165,7 @@ export default function AboutDataPage() {
         <p className="mt-4 text-[13px] text-muted">2와 4는 인접한 두 기준 사이에 해당할 때 부여합니다.</p>
       </Section>
 
-      <Section id="match" no="03" title="조건 일치도">
+      <Section id="match" no="05" title="조건 일치도">
         <p className="text-[15px] leading-7 text-muted">
           조건 일치도는 <strong className="text-ink">사용자가 입력한 예산·기간·여행 선호 조건</strong>과{" "}
           <strong className="text-ink">사이트의 여행지 데이터</strong>가 얼마나 맞는지를 계산한 값입니다. 여행지에 대한 객관적 평가나
@@ -121,9 +197,20 @@ export default function AboutDataPage() {
         </p>
       </Section>
 
-      <Section id="images" no="04" title="이미지">
+      <Section id="images" no="06" title="이미지">
         <p className="text-[15px] leading-7 text-muted">
-          여행지 이미지는 Unsplash 등 무료 라이선스 이미지를 사용하며, 각 이미지에 촬영자와 출처를 표기합니다.
+          여행지 이미지는 Wikimedia Commons에 공개된 자유 라이선스(CC BY·CC BY-SA·CC0) 이미지를 사용하며, 각 이미지에 촬영자·라이선스·출처를
+          표기합니다.
+        </p>
+      </Section>
+
+      <Section id="correction" no="07" title="정정 요청">
+        <p className="text-[15px] leading-7 text-muted">
+          잘못되었거나 오래된 정보를 발견하셨다면{" "}
+          <Link href="/contact" className="text-ink underline underline-offset-2">
+            문의하기
+          </Link>
+          로 알려주세요. 해당 페이지 주소와 확인한 출처를 함께 보내주시면 검토 후 수정하고, 수정한 항목에는 새 조사일을 표시합니다.
         </p>
       </Section>
     </Container>

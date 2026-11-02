@@ -6,7 +6,7 @@ import { destinationSummaries } from "@/data/travel/destinations";
 import { destinationDetails, estimateTripCost } from "@/data/travel/details";
 import {
   hobbyOptions,
-  hasSpendSample,
+  spendSourced,
   livingMonthly,
   livingOptions,
   productGroups,
@@ -19,6 +19,8 @@ import { Container } from "@/components/ui/Container";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
 import { CategoryIcon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { SourceList } from "@/components/ui/SourceList";
+import type { Sourced } from "@/lib/types/common";
 import { Section } from "@/components/ui/Section";
 
 export const metadata: Metadata = {
@@ -38,7 +40,8 @@ function TravelTable() {
   const rows = destinationSummaries
     .map((s) => {
       const d = destinationDetails[s.slug];
-      return { s, nights: d.recommendedNights, total: estimateTripCost(d.costs, d.recommendedNights).total };
+      const { total, isSample } = estimateTripCost(d.costs, d.recommendedNights);
+      return { s, nights: d.recommendedNights, total, isSample };
     })
     .sort((a, b) => a.total.min - b.total.min)
     .slice(0, 6);
@@ -54,7 +57,7 @@ function TravelTable() {
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
-          {rows.map(({ s, nights, total }) => (
+          {rows.map(({ s, nights, total, isSample }) => (
             <tr key={s.slug}>
               <th scope="row" className={td}>
                 <Link href={`/travel/${s.slug}`} className="font-semibold underline-offset-2 hover:underline">
@@ -63,7 +66,10 @@ function TravelTable() {
                 <span className="ml-2 text-[12px] text-muted">{s.country}</span>
               </th>
               <td className={`${td} text-muted`}>{nightsLabel(nights)}</td>
-              <td className={`${td} text-right font-semibold tabular-nums`}>{wonRange(total)}</td>
+              <td className={`${td} text-right font-semibold tabular-nums`}>
+                {wonRange(total)}
+                {isSample && <SampleMark />}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -91,7 +97,10 @@ function LivingTable() {
             <tr key={label}>
               <th scope="row" className={`${td} font-normal text-muted`}>{label}</th>
               {livingOptions.map((o) => (
-                <td key={o.id} className={`${td} text-right tabular-nums`}>{wonRange(o.items[idx].monthly)}</td>
+                <td key={o.id} className={`${td} text-right tabular-nums`}>
+                  {wonRange(o.items[idx].monthly.value)}
+                  {o.items[idx].monthly.status === "sample" && <SampleMark />}
+                </td>
               ))}
             </tr>
           ))}
@@ -132,7 +141,11 @@ function ElectronicsTable() {
                   {t.name}
                   <span className="block text-[12px] text-muted">{t.use}</span>
                 </td>
-                <td className={`${td} text-right font-semibold tabular-nums`}>{wonRange(t.price.value)}</td>
+                <td className={`${td} text-right font-semibold tabular-nums`}>
+                  {wonRange(t.price.value)}
+                  {t.price.status === "sample" && <SampleMark />}
+                  {t.price.note && <span className="block text-[11px] font-normal text-muted">{t.price.note}</span>}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -163,9 +176,16 @@ function HobbyTable() {
               </th>
               <td className={`${td} text-right tabular-nums`}>
                 {wonRange(h.setup.value)}
+                {h.setup.status === "sample" && <SampleMark />}
                 <span className="block text-[12px] text-muted">{h.setup.note}</span>
               </td>
-              <td className={`${td} text-right font-semibold tabular-nums`}>{wonRange(h.monthly.value)}</td>
+              <td className={`${td} text-right font-semibold tabular-nums`}>
+                {wonRange(h.monthly.value)}
+                {h.monthly.status === "sample" && <SampleMark />}
+                {h.monthly.status !== "sample" && h.monthly.note && (
+                  <span className="block text-[11px] font-normal text-muted">{h.monthly.note}</span>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -174,14 +194,16 @@ function HobbyTable() {
   );
 }
 
-const travelSample = Object.values(destinationDetails).some((d) => Object.values(d.costs).some((c) => c.status === "sample"));
-const spendSample = hasSpendSample();
+/** 샘플 값 옆에 붙이는 작은 표시 */
+function SampleMark() {
+  return <DataStatusBadge status="sample" className="ml-1.5 align-middle" />;
+}
 
-const tables: Record<SpendKey, { heading: string; node: React.ReactNode; sample: boolean; more?: { href: string; label: string } }> = {
-  travel: { heading: "1인 경비가 낮은 여행지", node: <TravelTable />, sample: travelSample, more: { href: "/travel", label: "여행지 전체 보기" } },
-  living: { heading: "지역별 1인 월 생활비", node: <LivingTable />, sample: spendSample },
-  electronics: { heading: "제품별 등급과 가격대", node: <ElectronicsTable />, sample: spendSample },
-  hobby: { heading: "취미별 시작 비용과 월 비용", node: <HobbyTable />, sample: spendSample },
+const tables: Record<SpendKey, { heading: string; node: React.ReactNode; sources?: Sourced<unknown>[]; more?: { href: string; label: string } }> = {
+  travel: { heading: "1인 경비가 낮은 여행지", node: <TravelTable />, more: { href: "/travel", label: "여행지별 경비 출처 보기" } },
+  living: { heading: "지역별 1인 월 생활비", node: <LivingTable />, sources: spendSourced.living },
+  electronics: { heading: "제품별 등급과 가격대", node: <ElectronicsTable />, sources: spendSourced.electronics },
+  hobby: { heading: "취미별 시작 비용과 월 비용", node: <HobbyTable />, sources: spendSourced.hobby },
 };
 
 function GuideSection({ g, no }: { g: SpendGuide; no: number }) {
@@ -190,10 +212,9 @@ function GuideSection({ g, no }: { g: SpendGuide; no: number }) {
     <Section id={g.key} no={String(no).padStart(2, "0")} title={`${g.label} — ${g.question}`}>
       <p className="text-[16px] leading-8">{g.intro}</p>
 
-      <h3 className="mt-10 flex items-center gap-2 text-[15px] font-bold">
-        {t.heading} {t.sample && <DataStatusBadge status="sample" />}
-      </h3>
+      <h3 className="mt-10 text-[15px] font-bold">{t.heading}</h3>
       <div className="mt-3">{t.node}</div>
+      {t.sources && <SourceList items={t.sources} className="mt-3" />}
       {t.more && (
         <Link href={t.more.href} className="mt-3 inline-block text-[14px] font-semibold underline underline-offset-2">
           {t.more.label}
@@ -267,8 +288,8 @@ export default function SpendPage() {
       ))}
 
       <p className="border-t border-line pt-8 text-[12px] leading-5 text-muted">
-        표시된 가격은 모두 <strong className="font-semibold">샘플</strong>로, 실제 시세가 아닌 화면 예시 값입니다. 실제 값으로 교체되는 항목은 출처와
-        조사일이 함께 표시됩니다.{" "}
+        가격은 항목마다 출처와 조사일을 표시합니다. 출고가·요금은 수시로 바뀌므로 구매·계약 전에는 판매처에서 최신 가격을 확인하세요.{" "}
+        <strong className="font-semibold">샘플</strong> 표시가 붙은 항목은 출처를 확인하는 중인 예시 값입니다.{" "}
         <Link href="/about/data" className="underline underline-offset-2 hover:text-ink">
           데이터 출처와 기준
         </Link>

@@ -61,7 +61,7 @@ export default async function SpendSimulatePage({ searchParams }: PageProps<"/sp
           </ul>
           <p>
             항목별 비용 범위와 비용을 아끼는 방법은 <Link href="/spend">소비 유형 보기</Link>에서, 여행 경비를 더 자세히 조정하려면{" "}
-            <Link href="/travel/simulate">여행 시뮬레이션</Link>에서 확인하세요. 표시된 가격은 실제 시세가 아닌 샘플 값입니다 —{" "}
+            <Link href="/travel/simulate">여행 시뮬레이션</Link>에서 확인하세요. 항목별 출처와 아직 샘플인 항목은 소비 유형 보기의 각 표 아래에서 확인할 수 있습니다 —{" "}
             <Link href="/about/data">데이터 출처와 기준</Link>.
           </p>
         </div>
