@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { feedAlternates } from "@/lib/site";
 import { destinationSummaries } from "@/data/travel/destinations";
-import { destinationDetails, isIndexable, type CostKey } from "@/data/travel/details";
+import { destinationDetails, type CostKey } from "@/data/travel/details";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { TripSimulator, type SimDestination } from "@/components/travel/TripSimulator";
@@ -12,8 +12,6 @@ export const metadata: Metadata = {
   description:
     "여행지·일정·인원·예산을 정하고 항공권·숙소·식사·현지 교통 수준을 바꿔가며 해외여행 총경비와 예산 대비 남는 금액을 바로 계산해보세요.",
   alternates: { canonical: "/travel/simulate", types: feedAlternates },
-  // 경비가 아직 샘플이므로 데이터가 모두 준비되기 전까지 색인하지 않는다.
-  ...(Object.values(destinationDetails).every(isIndexable) ? {} : { robots: { index: false, follow: true } }),
 };
 
 /** 정수 쿼리를 범위 안에서만 받는다 */

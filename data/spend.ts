@@ -4,7 +4,7 @@ import type { IconKey } from "./categories";
 /**
  * 소비 비교 데이터 (/spend, /spend/simulate).
  * 가격은 모두 현재 샘플 값이다. 실제 값으로 교체할 때는 status를 "estimate" | "verified"로 바꾸고 source를 채운다.
- * 모든 값이 샘플이 아니게 되면 소비 페이지가 검색엔진 색인 대상이 된다 (isSpendIndexable).
+ * 샘플 값이 하나라도 있으면 소비 페이지에 '샘플' 표시가 붙는다 (hasSpendSample).
  * 여행은 data/travel의 여행지 경비를 그대로 쓰므로 여기에는 안내 문구만 둔다.
  */
 
@@ -205,12 +205,12 @@ export function livingMonthly(o: LivingOption): Range {
   return o.items.reduce((s, i) => ({ min: s.min + i.monthly.min, max: s.max + i.monthly.max }), r(0, 0));
 }
 
-/** 소비 데이터가 모두 샘플이 아니어야 소비 페이지가 검색엔진 색인 대상이 된다. */
-export function isSpendIndexable(): boolean {
+/** 소비 데이터에 샘플 값이 하나라도 있는지 ('샘플' 표시 여부) */
+export function hasSpendSample(): boolean {
   const all: Sourced<unknown>[] = [
     ...livingOptions.map((o) => o.data),
     ...productGroups.flatMap((g) => g.tiers.map((t) => t.price)),
     ...hobbyOptions.flatMap((h) => [h.setup, h.monthly]),
   ];
-  return all.every((s) => s.status !== "sample");
+  return all.some((s) => s.status === "sample");
 }

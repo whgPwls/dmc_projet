@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { feedAlternates } from "@/lib/site";
 import { destinationSummaries, getArea, getDestinationImage } from "@/data/travel/destinations";
-import { destinationDetails, estimateTripCost, isIndexable } from "@/data/travel/details";
+import { destinationDetails, estimateTripCost } from "@/data/travel/details";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -12,8 +12,6 @@ export const metadata: Metadata = {
   title: "해외여행지 둘러보기",
   description: `일본·중화권·동남아·유럽 ${destinationSummaries.length}개 해외여행지의 1인 예상 경비, 추천 일정, 여행하기 좋은 달을 한눈에 비교하고 여행지별 상세 정보를 확인하세요.`,
   alternates: { canonical: "/travel", types: feedAlternates },
-  // 여행지 경비가 아직 샘플이므로 데이터가 모두 준비되기 전까지 색인하지 않는다 (/travel/recommend와 같은 기준).
-  ...(Object.values(destinationDetails).every(isIndexable) ? {} : { robots: { index: false, follow: true } }),
 };
 
 const tips = [

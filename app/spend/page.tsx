@@ -3,10 +3,10 @@ import Link from "next/link";
 import { feedAlternates } from "@/lib/site";
 import { manwon, nightsLabel, topic, wonRange } from "@/lib/format";
 import { destinationSummaries } from "@/data/travel/destinations";
-import { destinationDetails, estimateTripCost, isIndexable } from "@/data/travel/details";
+import { destinationDetails, estimateTripCost } from "@/data/travel/details";
 import {
   hobbyOptions,
-  isSpendIndexable,
+  hasSpendSample,
   livingMonthly,
   livingOptions,
   productGroups,
@@ -26,8 +26,6 @@ export const metadata: Metadata = {
   description:
     "같은 예산으로 여행, 자취, 전자제품, 취미 중 무엇을 할 수 있을까요? 항목별 비용 범위와 비용을 좌우하는 요인, 아끼는 방법을 정리했습니다.",
   alternates: { canonical: "/spend", types: feedAlternates },
-  // 가격이 아직 샘플이므로 데이터가 모두 준비되기 전까지 색인하지 않는다 (여행 페이지와 같은 기준).
-  ...(isSpendIndexable() && Object.values(destinationDetails).every(isIndexable) ? {} : { robots: { index: false, follow: true } }),
 };
 
 const BUDGETS = [500_000, 1_000_000, 2_000_000, 3_000_000, 5_000_000];
@@ -177,7 +175,7 @@ function HobbyTable() {
 }
 
 const travelSample = Object.values(destinationDetails).some((d) => Object.values(d.costs).some((c) => c.status === "sample"));
-const spendSample = !isSpendIndexable();
+const spendSample = hasSpendSample();
 
 const tables: Record<SpendKey, { heading: string; node: React.ReactNode; sample: boolean; more?: { href: string; label: string } }> = {
   travel: { heading: "1인 경비가 낮은 여행지", node: <TravelTable />, sample: travelSample, more: { href: "/travel", label: "여행지 전체 보기" } },

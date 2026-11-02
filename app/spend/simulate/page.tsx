@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { feedAlternates } from "@/lib/site";
 import { destinationSummaries } from "@/data/travel/destinations";
-import { destinationDetails, estimateTripCost, isIndexable } from "@/data/travel/details";
-import { isSpendIndexable, spendGuides, type SpendKey } from "@/data/spend";
+import { destinationDetails, estimateTripCost } from "@/data/travel/details";
+import { hasSpendSample, spendGuides, type SpendKey } from "@/data/spend";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SpendSimulator, type SimTravel } from "@/components/spend/SpendSimulator";
@@ -13,8 +13,6 @@ export const metadata: Metadata = {
   description:
     "예산을 입력하면 갈 수 있는 해외여행지, 자취로 버틸 수 있는 기간, 살 수 있는 전자제품 등급, 즐길 수 있는 취미 기간을 한 화면에서 비교합니다.",
   alternates: { canonical: "/spend/simulate", types: feedAlternates },
-  // 예산마다 URL이 달라지고 가격이 아직 샘플이므로 데이터가 모두 준비되기 전까지 색인하지 않는다.
-  ...(isSpendIndexable() && Object.values(destinationDetails).every(isIndexable) ? {} : { robots: { index: false, follow: true } }),
 };
 
 export default async function SpendSimulatePage({ searchParams }: PageProps<"/spend/simulate">) {
@@ -23,10 +21,14 @@ export default async function SpendSimulatePage({ searchParams }: PageProps<"/sp
   const budget = Number.isFinite(n) && n >= 0 && n <= 1_000_000_000 ? Math.round(n) : 1_000_000;
   const pick = spendGuides.find((g) => g.key === sp.pick)?.key as SpendKey | undefined;
 
+  let travelSample = false;
   const travel: SimTravel[] = destinationSummaries.map((s) => {
     const d = destinationDetails[s.slug];
-    return { slug: s.slug, name: s.name, nights: d.recommendedNights, total: estimateTripCost(d.costs, d.recommendedNights).total };
+    const cost = estimateTripCost(d.costs, d.recommendedNights);
+    travelSample ||= cost.isSample;
+    return { slug: s.slug, name: s.name, nights: d.recommendedNights, total: cost.total };
   });
+  const isSample = travelSample || hasSpendSample();
 
   return (
     <Container className="pt-16 pb-24 lg:pt-24">
@@ -34,7 +36,7 @@ export default async function SpendSimulatePage({ searchParams }: PageProps<"/sp
         <p>예산을 넣으면 여행·자취·전자제품·취미에 썼을 때 각각 어디까지 가능한지 나란히 보여드립니다. 금액을 바꾸면 결과가 바로 바뀝니다.</p>
       </PageHeader>
 
-      <SpendSimulator key={`${budget}-${pick}`} initialBudget={budget} pick={pick} travel={travel} isSample={!isSpendIndexable() || !Object.values(destinationDetails).every(isIndexable)} />
+      <SpendSimulator key={`${budget}-${pick}`} initialBudget={budget} pick={pick} travel={travel} isSample={isSample} />
 
       <section aria-labelledby="how-title" className="mt-20 border-t border-line pt-14">
         <h2 id="how-title" className="text-[26px] font-bold tracking-[-0.035em]">

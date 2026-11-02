@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { heroQuery } from "@/data/home";
 import { scoreLabel } from "@/data/score-criteria";
-import { destinationDetails, isIndexable } from "@/data/travel/details";
 import { getDestinationImage } from "@/data/travel/destinations";
 import { manwon, nightsLabel } from "@/lib/format";
 import { feedAlternates } from "@/lib/site";
@@ -26,8 +25,6 @@ export const metadata: Metadata = {
   description:
     "예산, 여행 기간, 인원, 동행, 여행 목적을 넣으면 조건에 맞는 해외여행지를 일치도 순으로 보여주고 1인·전체 예상 경비와 예산 대비 남는 금액을 계산합니다.",
   alternates: { canonical: "/travel/recommend", types: feedAlternates },
-  // 결과가 쿼리마다 달라지고 비용이 아직 샘플이므로, 여행지 데이터가 모두 준비되기 전까지 색인하지 않는다.
-  ...(Object.values(destinationDetails).every(isIndexable) ? {} : { robots: { index: false, follow: true } }),
 };
 
 const fitStyle: Record<BudgetFit, { label: string; className: string }> = {

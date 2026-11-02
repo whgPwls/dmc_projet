@@ -5,7 +5,7 @@ import Link from "next/link";
 import { heroQuery } from "@/data/home";
 import { scoreCriteria, SCORE_DISCLAIMER } from "@/data/score-criteria";
 import { destinationSummaries, getDestinationImage } from "@/data/travel/destinations";
-import { costLabels, destinationDetails, estimateTripCost, getDestination, isIndexable, type CostKey, type Destination } from "@/data/travel/details";
+import { costLabels, estimateTripCost, getDestination, type CostKey, type Destination } from "@/data/travel/details";
 import { manwon, nightsLabel, wonRange } from "@/lib/format";
 import { feedAlternates } from "@/lib/site";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -19,8 +19,6 @@ export const metadata: Metadata = {
   description:
     "해외여행지 최대 3곳을 골라 1인 예상 경비와 항목별 비용, 비행시간, 여행하기 좋은 달, 공항 교통, 여행 특성을 나란히 비교합니다.",
   alternates: { canonical: "/travel/compare", types: feedAlternates },
-  // 선택 조합마다 URL이 달라지고 경비가 아직 샘플이므로 데이터가 모두 준비되기 전까지 색인하지 않는다.
-  ...(Object.values(destinationDetails).every(isIndexable) ? {} : { robots: { index: false, follow: true } }),
 };
 
 const MAX = 3;
