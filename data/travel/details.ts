@@ -171,6 +171,12 @@ const KHH = kayak1109("인천→가오슝", "https://www.kayak.co.kr/flight-rout
 const DYG = kayak1109("인천→장자제", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Zhangjiajie-DYG");
 /** 일본·중화권 2차 조사분 환율 */
 const FX_EA_1109 = "100엔=851.72원·1TWD=40.96원·1CNY=201.56원 (x-rates.com, 2026-11-09) · 1USD=1,361.40원 (ExchangeRate-API, 2026-11-09)";
+const ZRH = kayak1109("인천→취리히", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Zurich-ZRH");
+const BUD = kayak1109("인천→부다페스트", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Budapest-Liszt-Ferenc-Intl-BUD");
+const LIS = kayak1109("인천→리스본", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Lisbon-Humberto-Delgado-LIS");
+const MAD = kayak1109("인천→마드리드", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Madrid-Barajas-MAD");
+/** 유럽 2차 조사분 환율 */
+const FX_EU_1109 = "1EUR=1,517.02원 (유럽중앙은행 기준환율, 2026-11-06) · 1CHF=1,644.48원·1HUF=4.15원 (x-rates.com, 2026-11-09) · 1USD=1,361.40원 (ExchangeRate-API, 2026-11-09)";
 
 const jma = (station: string, precNo: number, blockNo: number): Source => ({
   name: `일본 기상청(JMA) 평년값 1991~2020 · ${station} 관측소`,
@@ -3065,6 +3071,243 @@ export const destinationDetails = {
       { name: "금편계곡", note: "봉우리 사이를 따라 걷는 평탄한 계곡 길" },
     ],
     scores: { food: 3, shopping: 2, sightseeing: 4, nature: 5, relaxation: 2, mobility: 3 },
+  },
+  interlaken: {
+    intro:
+      "인터라켄은 툰 호수와 브리엔츠 호수 사이에 자리한 스위스 알프스의 관문입니다. 해발 3,454m 융프라우요흐까지 산악열차로 오를 수 있고, 폭포가 쏟아지는 라우터브루넨 계곡과 호수 유람선도 가깝습니다. 스위스 물가가 높아 교통 패스와 할인을 잘 조합하는 것이 중요합니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightTime: estimate("약 13시간 15분", ZRH, "노선 페이지의 평균 소요시간 문구가 비어 있어, 같은 페이지 직항편 목록(13시간 10~20분) 기준. 취리히에서 기차로 2시간 반 안팎 추가"),
+    costs: {
+      flight: estimate(
+        { min: 970_000, max: 1_440_000 },
+        ZRH,
+        "KAYAK 인천→취리히 경유 '일반적인 금액' 969,919~1,436,274원 반올림. 직항은 1,288,957~1,704,399원",
+      ),
+      stay: estimate(
+        { min: 180_000, max: 185_000 },
+        ref1109("Trip.com 인터라켄 3성급 호텔 평균 요금", "https://www.trip.com/hotels/star3/city/ch/interlaken.html"),
+        `3성급 평일 $263·주말 $273의 절반. HotelsCombined 4성급 비수기(3월) 평균도 342,064원으로 비슷함. ${FX_EU_1109}`,
+      ),
+      food: estimate(
+        { min: 130_000, max: 155_000 },
+        ref1109("Numbeo 인터라켄 생활비", "https://www.numbeo.com/cost-of-living/in/Interlaken-Switzerland?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시. 표본이 적은 자료`,
+      ),
+      local: estimate(
+        { min: 0, max: 65_000 },
+        ref1109("인터라켄 관광청 게스트 카드 · 융프라우요흐 요금 안내", "https://interlaken.swiss/guestcard"),
+        `숙소에서 주는 게스트 카드로 시내버스 무료 ~ 융프라우요흐 왕복(인터라켄 오스트 출발 CHF 234.80)을 여행 6일로 나눈 값. 융프라우요흐 요금은 공식 요금 계산기를 열 수 없어 판매 대행 사이트 기준이며, 하프페어 카드·스위스 트래블 패스로 할인됨. ${FX_EU_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [3.2, -2.8, 71.6], [5.4, -2.5, 66.6], [10.5, 0.9, 72.7], [14.7, 4.1, 82.5],
+        [18.7, 8.3, 122.0], [22.4, 12.1, 126.9], [24.3, 13.8, 145.8], [23.7, 13.6, 145.8],
+        [19.2, 10.0, 93.9], [14.1, 6.0, 79.9], [7.8, 1.2, 79.9], [3.7, -1.8, 90.8],
+      ],
+      wmo1109("인터라켄 관측소", "Region-6-WMO-Normals-9120/Switzerland/CSV/Interlaken_06734.csv"),
+    ),
+    bestMonths: [6, 7, 8, 9],
+    seasonNote: "6~9월은 낮 최고 19~24℃로 하이킹과 산악열차에 가장 좋지만, 7~8월은 비가 가장 많아 오후 소나기에 대비해야 합니다. 겨울은 최저 영하 3℃ 안팎이며, 융프라우요흐 정상은 여름에도 영하권입니다.",
+    transport: estimate(
+      [
+        { route: "취리히 공항 → 인터라켄 오스트", mode: "SBB 기차 (베른 환승)", time: "약 2시간 30분" },
+        { route: "취리히 공항 → 인터라켄 오스트", mode: "SBB 기차 (루체른 환승, 루체른-인터라켄 익스프레스)", time: "약 3시간 15분" },
+      ],
+      ref1109("스위스 대중교통 시간표 (transport.opendata.ch)", "https://transport.opendata.ch/v1/connections?from=Z%C3%BCrich%20Flughafen&to=Interlaken%20Ost"),
+      "2026년 11월 시간표 기준. 이 기간 인터라켄 베스트~오스트 구간은 대체버스로 운행. 요금(편도 2등석 약 CHF 75~77)은 여행 안내서 기준",
+    ),
+    foods: [
+      { name: "퐁뒤", note: "녹인 치즈에 빵을 찍어 먹는 스위스 대표 요리" },
+      { name: "뢰스티", note: "채 썬 감자를 바삭하게 부친 베른 지방 음식" },
+      { name: "라클렛", note: "녹인 치즈를 감자·피클과 곁들이는 산악 요리" },
+    ],
+    highlights: [
+      { name: "융프라우요흐", note: "해발 3,454m 기차역과 알레치 빙하 전망" },
+      { name: "라우터브루넨 계곡", note: "절벽 사이로 폭포가 떨어지는 빙하 계곡" },
+      { name: "하더쿨름", note: "시내와 두 호수, 알프스 봉우리를 보는 전망대" },
+      { name: "브리엔츠 호수", note: "에메랄드빛 호수 유람선과 이젤트발트 마을" },
+    ],
+    scores: { food: 3, shopping: 2, sightseeing: 5, nature: 5, relaxation: 4, mobility: 4 },
+  },
+  budapest: {
+    intro:
+      "부다페스트는 도나우강을 사이에 두고 부다와 페스트가 마주한 헝가리의 수도입니다. 강변의 국회의사당과 세체니 다리가 만드는 야경이 유명하고, 세체니 같은 대형 온천에서 여행의 피로를 풀 수 있습니다. 서유럽보다 물가가 낮은 편입니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 12시간 50분", BUD, "KAYAK 직항 평균 12시간 50분"),
+    costs: {
+      flight: estimate(
+        { min: 730_000, max: 1_140_000 },
+        BUD,
+        "KAYAK 경유 '일반적인 금액' 726,359~1,140,713원 반올림. 직항(대한항공)은 1,123,854~1,547,645원",
+      ),
+      stay: estimate(
+        { min: 65_000, max: 130_000 },
+        ref1109("HotelsCombined 부다페스트 연평균 호텔 요금", "https://www.hotelscombined.com/Place/Budapest.htm"),
+        `3성급 $95·4성급 $189의 절반. HotelsCombined 한국어 페이지의 4성급 평균(116,356원)은 이보다 낮게 나옴. ${FX_EU_1109}`,
+      ),
+      food: estimate(
+        { min: 60_000, max: 85_000 },
+        ref1109("Numbeo 부다페스트 생활비", "https://www.numbeo.com/cost-of-living/in/Budapest?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 10_000, max: 65_000 },
+        ref1109("세체니 온천 공식 요금 (2026)", "https://www.szechenyifurdo.hu/arak"),
+        `대중교통 24시간권 2,750포린트 ~ 여기에 세체니 온천 평일 입장 13,200포린트. 교통권 요금은 BKK 공식 사이트 접속이 막혀 여행 안내서 기준. ${FX_EU_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [4.7, -1.2, 33.0], [7.1, 0.1, 30.2], [12.3, 3.9, 31.2], [18.8, 9.1, 32.5],
+        [23.1, 12.8, 57.3], [26.8, 16.3, 60.0], [28.8, 18.0, 53.7], [28.9, 17.7, 54.2],
+        [23.1, 13.3, 46.1], [17.2, 8.7, 44.1], [10.6, 4.3, 46.2], [5.1, -0.2, 37.7],
+      ],
+      wmo1109("부다페스트 시내 관측소", "Region-6-WMO-Normals-9120/Hungary/CSV/BudapestBelterulet_12840.csv"),
+    ),
+    bestMonths: [4, 5, 9, 10],
+    seasonNote: "4~5월과 9~10월은 낮 최고 17~23℃로 걷기 좋습니다. 7~8월은 낮 최고 29℃ 안팎으로 덥고, 12~2월은 최저 0℃ 안팎으로 춥지만 크리스마스 마켓과 온천을 즐기기 좋습니다.",
+    transport: estimate(
+      [
+        { route: "부다페스트 공항 → 데아크 페렌츠 광장", mode: "100E 공항버스 (2,500포린트)", time: "약 35~40분" },
+        { route: "부다페스트 공항 → 시내", mode: "공식 택시 (미터제)", time: "약 20~35분" },
+      ],
+      ref1109("Budapest Trip 공항 교통 안내", "https://www.budapest-trip.com/guides/budapest-airport-to-city-center/"),
+      "BKK·공항 공식 사이트에서 요금을 확인하지 못해 여행 안내서 기준. 100E 버스는 일반 교통권으로 탈 수 없음",
+    ),
+    foods: [
+      { name: "굴라시", note: "파프리카로 맛을 낸 헝가리식 소고기 수프" },
+      { name: "랑고시", note: "튀긴 반죽에 사워크림과 치즈를 올린 간식" },
+      { name: "굴뚝빵", note: "설탕을 입혀 구운 원통형 빵(퀴르퇴슈칼라치)" },
+    ],
+    highlights: [
+      { name: "국회의사당", note: "도나우강변의 네오고딕 양식 건물과 야경" },
+      { name: "부다 왕궁·어부의 요새", note: "언덕 위에서 강과 시가지를 내려다보는 전망" },
+      { name: "세체니 온천", note: "시민공원 안의 대형 노천 온천" },
+      { name: "세체니 다리", note: "부다와 페스트를 처음 이은 사슬 다리" },
+    ],
+    scores: { food: 4, shopping: 3, sightseeing: 5, nature: 3, relaxation: 4, mobility: 4 },
+  },
+  lisbon: {
+    intro:
+      "리스본은 테주강 하구의 언덕 위에 자리한 포르투갈의 수도로, 노란 28번 트램이 알파마의 좁은 골목을 오르내립니다. 대항해시대의 흔적이 남은 벨렝 지구와 타일로 장식한 건물, 갓 구운 에그타르트가 여행의 즐거움입니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightTime: estimate("약 15시간 45분", LIS, "KAYAK 직항(대한항공) 평균 15시간 44분"),
+    costs: {
+      flight: estimate(
+        { min: 1_070_000, max: 1_580_000 },
+        LIS,
+        "KAYAK '일반적인 금액' 1,074,973~1,581,402원 반올림. 직항은 1,483,714~2,036,207원",
+      ),
+      stay: estimate(
+        { min: 45_000, max: 125_000 },
+        ref1109("HotelsCombined 리스본 연평균 호텔 요금", "https://www.hotelscombined.com/Place/Lisbon-4-Star-Hotels.4sr.2172.ksp"),
+        `3성급 $69·4성급 $184의 절반. ${FX_EU_1109}`,
+      ),
+      food: estimate(
+        { min: 70_000, max: 90_000 },
+        ref1109("Numbeo 리스본 생활비", "https://www.numbeo.com/cost-of-living/in/Lisbon?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 10_000, max: 40_000 },
+        ref1109("리스본 지하철·카리스 2026년 요금 · 제로니무스 수도원 공식 요금", "https://mosteirojeronimos.torrebelem.gov.pt/visitar"),
+        `카리스·지하철 24시간권 €7.25 ~ 여기에 제로니무스 수도원 €18. 28번 트램은 차내 구매 시 €3.30. ${FX_EU_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [15.1, 8.6, 103.8], [16.4, 9.1, 77.8], [18.9, 11.0, 68.7], [20.4, 12.3, 71.8],
+        [23.1, 14.4, 57.8], [26.1, 16.8, 14.1], [28.2, 18.2, 2.6], [28.8, 18.8, 5.4],
+        [26.6, 17.6, 38.6], [22.8, 15.3, 110.6], [18.1, 11.8, 133.9], [15.4, 9.4, 108.5],
+      ],
+      ref1109("포르투갈 기상청(IPMA) 기후평년값 1991~2020 · 리스보아 지구물리연구소", "https://www.ipma.pt/bin/file.data/climate-normal/cn_91-20_LISBOA_GEOFISICO.pdf"),
+    ),
+    bestMonths: [4, 5, 6, 9, 10],
+    seasonNote: "7~8월은 낮 최고 28~29℃에 비가 거의 없습니다. 11~1월은 비가 가장 많지만 아침 최저 8~9℃로 온화합니다. 4~6월과 9~10월이 다니기 좋습니다.",
+    transport: verified(
+      [
+        { route: "리스본 공항 → 사우다냐역", mode: "지하철 빨간색 노선 (€1.90)", time: "약 18분" },
+        { route: "리스본 공항 → 시내", mode: "택시 (€16~19)", time: "약 20~30분" },
+      ],
+      ref1109("리스본 지하철 공식 공항 안내", "https://www.metrolisboa.pt/en/lisboa-by-metro-from-airport/"),
+      "교통 체증이 없을 때 기준",
+    ),
+    foods: [
+      { name: "파스텔 드 나타", note: "포르투갈식 에그타르트" },
+      { name: "바칼라우", note: "소금에 절인 대구로 만드는 국민 요리" },
+      { name: "정어리 구이", note: "숯불에 구운 여름철 대표 음식" },
+    ],
+    highlights: [
+      { name: "제로니무스 수도원", note: "마누엘 양식의 세계유산 수도원" },
+      { name: "벨렝 탑", note: "테주강가의 대항해시대 요새" },
+      { name: "28번 트램·알파마", note: "옛 트램으로 가장 오래된 동네를 도는 코스" },
+      { name: "코메르시우 광장", note: "강변 광장과 언덕 위 전망대" },
+    ],
+    scores: { food: 5, shopping: 3, sightseeing: 5, nature: 3, relaxation: 4, mobility: 4 },
+  },
+  madrid: {
+    intro:
+      "마드리드는 프라도 미술관과 왕궁, 활기찬 그란 비아 거리가 어우러진 스페인의 수도입니다. 늦은 저녁까지 이어지는 타파스 바 문화를 즐길 수 있고, 고속열차로 톨레도와 세고비아를 당일로 다녀오기 좋습니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 15시간 15분", MAD, "KAYAK 직항(대한항공) 평균 15시간 15분"),
+    costs: {
+      flight: estimate(
+        { min: 710_000, max: 1_170_000 },
+        MAD,
+        "KAYAK 경유 '일반적인 금액' 711,107~1,168,326원 반올림. 직항(대한항공)은 1,274,425~1,642,223원",
+      ),
+      stay: estimate(
+        { min: 105_000, max: 140_000 },
+        ref1109("HotelsCombined 마드리드 연평균 호텔 요금", "https://www.hotelscombined.co.kr/Place/Madrid-4-Star-Hotels.4sr.32213.ksp"),
+        "3성급 213,203원·4성급 277,064원의 절반",
+      ),
+      food: estimate(
+        { min: 80_000, max: 100_000 },
+        ref1109("Numbeo 마드리드 생활비", "https://www.numbeo.com/cost-of-living/in/Madrid?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 15_000, max: 45_000 },
+        ref1109("마드리드 교통공사(CRTM) 관광 교통권 · 왕궁 공식 요금", "https://tickets.patrimonionacional.es/en/tickets/palacio-real-de-madrid"),
+        `관광 교통권 1일(A구역) €10.30 ~ 여기에 마드리드 왕궁 자유 관람 €18. ${FX_EU_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [10.2, 3.0, 32.0], [12.3, 3.7, 33.5], [16.4, 6.3, 35.3], [19.1, 8.2, 46.1],
+        [23.5, 11.9, 48.3], [29.4, 16.5, 19.6], [33.3, 19.5, 9.2], [32.6, 19.3, 10.4],
+        [26.9, 15.5, 23.6], [20.0, 11.1, 64.2], [13.7, 6.4, 52.2], [10.4, 3.7, 42.4],
+      ],
+      wmo1109("마드리드 레티로 관측소", "Region-6-WMO-Normals-9120/Spain/CSV/MADRIDRETIRO_8222.csv"),
+    ),
+    bestMonths: [4, 5, 9, 10],
+    seasonNote: "봄(4~5월)과 가을(9~10월)은 낮 최고 19~27℃로 걷기 좋습니다. 7~8월은 낮 최고 33℃ 안팎의 건조한 더위가 이어지고, 겨울은 아침 3~4℃로 쌀쌀합니다.",
+    transport: estimate(
+      [
+        { route: "마드리드 공항 → 누에보스 미니스테리오스", mode: "지하철 8호선 (공항 추가요금 포함 €6)", time: "약 15~20분" },
+        { route: "마드리드 공항 → 아토차역", mode: "공항 급행버스 (€5)", time: "약 30~40분" },
+        { route: "마드리드 공항 4터미널 → 차마르틴역", mode: "근교 열차 C1", time: "약 12분" },
+      ],
+      ref1109("마드리드 버스공사(EMT) 공항 급행버스 · 마드리드 교통공사(CRTM) 요금", "https://www.emtmadrid.es/aeropuerto"),
+      "요금과 급행버스 소요 시간은 공식 안내, 지하철·근교 열차 소요 시간은 여행 안내서 기준",
+    ),
+    foods: [
+      { name: "오징어 튀김 샌드위치", note: "마요르 광장 주변의 명물 보카디요" },
+      { name: "코시도 마드릴레뇨", note: "병아리콩과 고기를 푹 끓인 전통 스튜" },
+      { name: "추로스 콘 초콜라테", note: "진한 핫초콜릿에 찍어 먹는 추로스" },
+    ],
+    highlights: [
+      { name: "프라도 미술관", note: "벨라스케스·고야의 걸작이 모인 미술관" },
+      { name: "마드리드 왕궁", note: "화려한 방들을 둘러보는 대형 왕궁" },
+      { name: "그란 비아·마요르 광장", note: "20세기 초 건축물의 번화가와 17세기 광장" },
+      { name: "레티로 공원", note: "호수와 유리 궁전이 있는 도심 공원" },
+    ],
+    scores: { food: 5, shopping: 4, sightseeing: 5, nature: 2, relaxation: 3, mobility: 5 },
   },
 } satisfies Record<DestinationImageKey, DestinationDetail>;
 

@@ -618,6 +618,54 @@ export const destinationImages = {
       license: "CC BY-SA 4.0",
     },
   },
+  interlaken: {
+    src: "/images/destinations/interlaken.jpg",
+    alt: "케이블카에서 내려다본 라우터브루넨 계곡의 절벽과 초원",
+    width: 1280,
+    height: 857,
+    credit: {
+      author: "Jmblanco74",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Lauterbrunnen_valley.jpg",
+      license: "CC BY-SA 3.0",
+    },
+  },
+  budapest: {
+    src: "/images/destinations/budapest.jpg",
+    alt: "도나우강 건너편에서 본 헝가리 국회의사당",
+    width: 1280,
+    height: 720,
+    credit: {
+      author: "Godot13",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:HUN-2015-Budapest-Hungarian_Parliament_(Budapest)_2015-01.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
+  lisbon: {
+    src: "/images/destinations/lisbon.jpg",
+    alt: "알파마의 좁은 골목을 지나는 노란 28번 트램",
+    width: 1280,
+    height: 853,
+    credit: {
+      author: "Gerd Eichmann",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Lissabon-Strassenbahn-30-Linie_28-Alfama-2011-gje.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
+  madrid: {
+    src: "/images/destinations/madrid.jpg",
+    alt: "그란 비아와 알칼라 거리 모퉁이의 메트로폴리스 빌딩",
+    width: 1280,
+    height: 853,
+    credit: {
+      author: "GFreihalter",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Madrid_Edificio_Metr%C3%B3polis_147.jpg",
+      license: "CC BY-SA 3.0",
+    },
+  },
 } satisfies Record<string, ImageAsset>;
 
 export type DestinationImageKey = keyof typeof destinationImages;
