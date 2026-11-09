@@ -16,7 +16,7 @@ export const footerInfo: {
 } = {
   business: [
     { label: "대표", value: "조혜진" },
-    { label: "주소", value: "경기도 광명시 소하2동" },
+    { label: "주소", value: "경기도 광명시" },
   ],
   contact: [
     { label: "이메일", value: "heajin0305@naver.com" },

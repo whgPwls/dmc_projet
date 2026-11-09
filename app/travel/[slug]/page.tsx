@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { feedAlternates, siteConfig, absoluteUrl } from "@/lib/site";
 import { manwon, nightsLabel, wonRange } from "@/lib/format";
-import { destinationSummaries, getDestinationImage } from "@/data/travel/destinations";
+import { destinationSummaries, getArea, getDestinationImage, type DestinationSummary } from "@/data/travel/destinations";
 import { estimateTripCost, getDestination, isIndexable, type Destination } from "@/data/travel/details";
 import { scoreCriteria, SCORE_DISCLAIMER } from "@/data/score-criteria";
 import { Container } from "@/components/ui/Container";
@@ -92,10 +92,13 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
   const img = getDestinationImage(d.slug);
   const { total, isSample } = estimateTripCost(d.costs, d.recommendedNights);
   const faqs = buildFaqs(d);
-  // 같은 나라를 먼저, 그다음 나머지에서 3곳
+  // 같은 나라 → 같은 권역(유럽·동남아 등) → 나머지 순으로 3곳
+  const area = getArea(d);
+  const closeness = (o: DestinationSummary) =>
+    o.country === d.country ? 2 : getArea(o) === area ? 1 : 0;
   const others = destinationSummaries
     .filter((o) => o.slug !== d.slug)
-    .sort((a, b) => Number(b.country === d.country) - Number(a.country === d.country))
+    .sort((a, b) => closeness(b) - closeness(a))
     .slice(0, 3);
   const path = `/travel/${d.slug}`;
 
@@ -252,7 +255,7 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
           </p>
           <ul className="mt-6 divide-y divide-line rounded-card border border-line bg-surface">
             {d.transport.value.map((t) => (
-              <li key={t.route} className="grid gap-1 p-5 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6">
+              <li key={`${t.route}-${t.mode}`} className="grid gap-1 p-5 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6">
                 <div>
                   <p className="text-[15px] font-semibold">{t.route}</p>
                   <p className="mt-0.5 text-[14px] text-muted">{t.mode}</p>

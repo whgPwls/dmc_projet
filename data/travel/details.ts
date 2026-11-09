@@ -1087,9 +1087,9 @@ export const destinationDetails = {
         "KAYAK '일반적인 금액' 954,996~1,353,547원 반올림",
       ),
       stay: estimate(
-        { min: 190_000, max: 190_000 },
+        { min: 187_000, max: 191_000 },
         ref("HotelsCombined 런던 연평균 호텔 요금", "https://www.hotelscombined.co.uk/Place/London.htm"),
-        `3성급 £209·4성급 £214의 절반 (두 등급 평균이 거의 같음). ${FX_GBP}`,
+        `3성급 £209·4성급 £214의 절반 (두 등급 평균이 거의 같음, 천원 단위 반올림). ${FX_GBP}`,
       ),
       food: estimate(
         { min: 115_000, max: 150_000 },
@@ -1437,9 +1437,9 @@ export const destinationDetails = {
         "KAYAK '일반적인 금액' 314,778~519,537원 반올림",
       ),
       stay: estimate(
-        { min: 30_000, max: 30_000 },
+        { min: 27_000, max: 32_000 },
         hotelsCombined("하노이", "Hanoi"),
-        `3성급 $40·4성급 $47의 절반 (두 값 모두 약 3만원). ${FX_SEA}`,
+        `3성급 $40·4성급 $47의 절반 (천원 단위 반올림). ${FX_SEA}`,
       ),
       food: estimate(
         { min: 10_000, max: 25_000 },
@@ -1900,8 +1900,8 @@ export const destinationDetails = {
   vienna: {
     intro:
       "비엔나(빈)는 합스부르크 왕가의 수도였던 도시로, 쇤브룬·벨베데레 같은 궁전과 슈테판 대성당이 대표적입니다. 오페라·클래식 공연을 비교적 저렴한 입석표로 볼 수 있고, 오래된 카페에서 커피와 케이크를 즐기는 문화가 있습니다. 대중교통이 편리하고 치안이 좋습니다.",
-    recommendedNights: 3,
-    minNights: 2,
+    recommendedNights: 4,
+    minNights: 3,
     flightTime: estimate("약 13시간 5분", VIE, "KAYAK 직항 평균"),
     costs: {
       flight: estimate(

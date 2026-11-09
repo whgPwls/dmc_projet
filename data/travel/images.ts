@@ -345,7 +345,7 @@ export const destinationImages = {
   beijing: {
     src: "/images/destinations/beijing.jpg",
     alt: "징산공원에서 내려다본 자금성 전경",
-    width: 1280,
+    width: 1279,
     height: 640,
     credit: {
       author: "Pixelflake",

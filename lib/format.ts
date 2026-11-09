@@ -5,9 +5,11 @@ export function manwon(n: number): string {
   return `${Math.round(n / 10_000).toLocaleString("ko-KR")}만`;
 }
 
-/** { min: 250000, max: 450000 } → "25만~45만원" */
+/** { min: 250000, max: 450000 } → "25만~45만원". 만원 단위로 반올림해 같아지면 "19만원"처럼 한 값만 쓴다. */
 export function wonRange(r: Range): string {
-  return `${manwon(r.min)}~${manwon(r.max)}원`;
+  const min = manwon(r.min);
+  const max = manwon(r.max);
+  return min === max ? `${min}원` : `${min}~${max}원`;
 }
 
 export function nightsLabel(nights: number): string {
