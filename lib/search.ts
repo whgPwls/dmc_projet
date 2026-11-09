@@ -118,6 +118,7 @@ function searchDestinations(words: string[], c: ParsedConditions): SearchHit[] {
     const fields: Field[] = [
       { text: s.name, weight: 10 },
       { text: s.nameEn, weight: 10 },
+      ...(s.aliases ?? []).map((a) => ({ text: a, weight: 10 })),
       { text: s.country, weight: 6 },
       { text: s.region, weight: 5 },
       ...s.tags.map((t) => ({ label: "특징", text: t, weight: 4 })),

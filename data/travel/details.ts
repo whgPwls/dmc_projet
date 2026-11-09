@@ -156,6 +156,14 @@ const BKI = kayak1109("인천→코타키나발루", "https://www.kayak.co.kr/fl
 const KLO = kayak1109("인천→칼리보(보라카이)", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Kalibo-KLO");
 /** 동남아 2차 조사분 환율 */
 const FX_SEA_1109 = "1USD=1,361.40원·1THB=40.56원·1MYR=335.29원·1PHP≈21.57원·1,000동≈53.1원 (ExchangeRate-API, 2026-11-09)";
+const YVR = kayak1109("인천→밴쿠버", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Vancouver-YVR");
+const SFO = kayak1109("인천→샌프란시스코", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/San-Francisco-Intl-SFO");
+const LAS = kayak1109("인천→라스베이거스", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Las-Vegas-Harry-Reid-Intl-LAS");
+const MEL = kayak1109("인천→멜버른", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Melbourne-MEL");
+const noaa1109 = (station: string, id: string) =>
+  ref1109(`미국 해양대기청(NOAA NCEI) 기후평년값 1991~2020 · ${station} (°F·inch를 °C·mm로 환산)`, `https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/${id}.csv`);
+/** 미주·대양주 2차 조사분 환율 */
+const FX_AM_1109 = "1USD=1,361.40원·1CAD=964.71원 (ExchangeRate-API, 2026-11-09) · 1AUD=930.01원 (x-rates.com, 2026-11-09)";
 
 const jma = (station: string, precNo: number, blockNo: number): Source => ({
   name: `일본 기상청(JMA) 평년값 1991~2020 · ${station} 관측소`,
@@ -2514,6 +2522,242 @@ export const destinationDetails = {
       { name: "루호산 전망대", note: "섬에서 가장 높은 곳의 전망대" },
     ],
     scores: { food: 3, shopping: 2, sightseeing: 3, nature: 5, relaxation: 5, mobility: 2 },
+  },
+  vancouver: {
+    intro:
+      "밴쿠버는 바다와 설산, 울창한 숲이 도심을 감싸는 캐나다 서해안의 대표 도시입니다. 스탠리 파크 해안 산책로와 그랜빌 아일랜드 마켓, 개스타운 같은 명소가 가까이 모여 있습니다. 여름은 건조하고 선선하며, 겨울은 온화하지만 비가 잦습니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightTime: estimate("약 9시간 50분", YVR, "KAYAK 직항 평균 9시간 50분"),
+    costs: {
+      flight: estimate(
+        { min: 790_000, max: 1_390_000 },
+        YVR,
+        "KAYAK '일반적인 금액' 789,784~1,391,134원 반올림",
+      ),
+      stay: estimate(
+        { min: 90_000, max: 145_000 },
+        ref1109("HotelsCombined 밴쿠버 연평균 호텔 요금", "https://www.hotelscombined.com/Place/Vancouver-4-Star-Hotels.4sr.6668.ksp"),
+        `3성급 $129·4성급 $211의 절반. Trip.com 평균(3성급 평일 261,000원·4성급 평일 402,181원)은 이보다 높게 나옴. ${FX_AM_1109}`,
+      ),
+      food: estimate(
+        { min: 75_000, max: 100_000 },
+        ref1109("Numbeo 밴쿠버 생활비", "https://www.numbeo.com/cost-of-living/in/Vancouver?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 15_000, max: 90_000 },
+        ref1109("Numbeo 밴쿠버 교통비 · 카필라노 서스펜션 브리지 파크 공식 요금", "https://www.capbridge.com/tickets-and-hours/"),
+        `대중교통 4회 ~ 여기에 카필라노 서스펜션 브리지 성인 현장가 C$79.95. ${FX_AM_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [6.8, 1.4, 174.0], [7.9, 1.5, 90.8], [10.1, 3.3, 106.4], [13.1, 5.7, 85.5],
+        [16.9, 9.0, 59.1], [19.6, 11.9, 51.1], [22.4, 13.9, 34.1], [22.4, 14.0, 36.1],
+        [19.1, 11.2, 51.9], [13.5, 7.0, 123.9], [9.3, 3.6, 174.6], [6.6, 1.2, 172.2],
+      ],
+      ref1109("캐나다 환경기후변화부 기후평년값 1991~2020 · 밴쿠버 국제공항", "https://climate.weather.gc.ca/climate_normals/results_1991_2020_e.html?searchType=stnName_1991&txtStationName_1991=vancouver&searchMethod=contains&txtCentralLatMin=0&txtCentralLatSec=0&txtCentralLongMin=0&txtCentralLongSec=0&climate_id=1108395&dispBack=0"),
+    ),
+    bestMonths: [6, 7, 8, 9],
+    seasonNote: "7~8월은 낮 최고 22℃에 비가 가장 적어 쾌적합니다. 11~1월은 월 170mm 이상 비가 내리는 우기지만 최저기온은 1℃ 안팎으로 온화합니다.",
+    transport: verified(
+      [
+        { route: "YVR 공항역 → 워터프런트역(다운타운)", mode: "스카이트레인 캐나다 라인 (공항 추가요금 C$6.50 포함)", time: "약 25분" },
+        { route: "YVR 공항 → 다운타운·캐나다 플레이스", mode: "택시 정액요금 C$46 (세금·공항 요금 포함)", time: "교통 상황에 따라 다름" },
+      ],
+      ref1109("트랜스링크 방문객 안내 · BC 여객운송위원회 공항 택시 요금표", "https://www.translink.ca/rider-guide/visiting-vancouver"),
+      "캐나다 라인 소요 시간·추가요금은 트랜스링크, 택시 정액요금은 BC 여객운송위원회 공식 자료",
+    ),
+    foods: [
+      { name: "연어 요리", note: "태평양 연안 연어를 구이·훈제로" },
+      { name: "푸틴", note: "감자튀김에 치즈커드와 그레이비를 얹은 간식" },
+      { name: "나나이모 바", note: "BC주 나나이모에서 이름을 딴 3층 디저트" },
+    ],
+    highlights: [
+      { name: "스탠리 파크", note: "해안 산책로를 걷거나 자전거로 도는 도심 공원" },
+      { name: "그랜빌 아일랜드", note: "퍼블릭 마켓과 공방이 모인 섬" },
+      { name: "카필라노 서스펜션 브리지", note: "협곡 위 출렁다리와 나무 위 산책로" },
+      { name: "개스타운", note: "증기시계와 벽돌 건물이 남은 옛 거리" },
+    ],
+    scores: { food: 4, shopping: 3, sightseeing: 4, nature: 5, relaxation: 4, mobility: 4 },
+  },
+  sanfrancisco: {
+    intro:
+      "샌프란시스코는 금문교와 언덕길을 오르내리는 케이블카로 상징되는 미국 서부의 항구 도시입니다. 피셔맨스 워프와 알카트라즈섬, 차이나타운 등 볼거리가 도심에 모여 있고, 1년 내내 서늘하고 온화한 해양성 기후가 이어집니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightTime: estimate("약 10시간 40분", SFO, "KAYAK 직항 평균 10시간 39분"),
+    costs: {
+      flight: estimate(
+        { min: 770_000, max: 1_360_000 },
+        SFO,
+        "KAYAK '일반적인 금액' 772,694~1,360,481원 반올림",
+      ),
+      stay: estimate(
+        { min: 175_000, max: 185_000 },
+        ref1109("HotelsCombined 샌프란시스코 연평균 호텔 요금", "https://www.hotelscombined.com/Place/San-Francisco-4-Star-Hotels.4sr.13852.ksp"),
+        `3성급 $254·4성급 $274의 절반. Trip.com 3성급 평균(평일 628,370원)은 이보다 훨씬 높게 나옴. ${FX_AM_1109}`,
+      ),
+      food: estimate(
+        { min: 125_000, max: 170_000 },
+        ref1109("Numbeo 샌프란시스코 생활비", "https://www.numbeo.com/cost-of-living/in/San-Francisco?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 15_000, max: 30_000 },
+        ref1109("샌프란시스코 교통국(SFMTA) 공식 요금", "https://www.sfmta.com/getting-around/muni/fares"),
+        `뮤니 버스·전차 4회($2.85) ~ 여기에 케이블카 1회 $9. ${FX_AM_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [14.3, 8.1, 111.8], [15.8, 8.8, 111.0], [16.7, 9.4, 80.0], [17.2, 9.8, 40.6],
+        [17.8, 10.8, 17.8], [19.2, 11.7, 5.1], [19.1, 12.4, 0.3], [19.9, 13.1, 1.5],
+        [21.2, 13.1, 2.5], [21.0, 12.4, 23.9], [17.6, 10.4, 66.0], [14.4, 8.3, 120.9],
+      ],
+      noaa1109("샌프란시스코 다운타운", "USW00023272"),
+    ),
+    bestMonths: [5, 6, 9, 10],
+    seasonNote: "1년 내내 낮 최고 14~21℃로 서늘합니다. 9~10월이 가장 따뜻하고 맑으며, 6~8월은 비가 거의 없지만 바다 안개가 잦아 쌀쌀합니다. 11~3월은 우기입니다.",
+    transport: estimate(
+      [
+        { route: "SFO 공항 → 파월 스트리트역", mode: "에어트레인 + BART 지하철 (약 $10~11)", time: "약 30분" },
+        { route: "SFO 공항 → 다운타운", mode: "택시 (미터제, 약 $45~65+팁)", time: "교통 상황에 따라 다름" },
+      ],
+      ref1109("SFO 공항 공식 대중교통 안내 · Unscripted San Fran BART 안내", "https://www.flysfo.com/passengers/ground-transportation/public-transit"),
+      "BART 승차 위치와 택시 공항 요금($6 포함)은 SFO 공식 안내, BART 소요 시간·요금과 택시 총요금은 여행 안내서 기준",
+    ),
+    foods: [
+      { name: "클램 차우더", note: "사워도우 빵을 그릇 삼은 크림 수프" },
+      { name: "던저니스 크랩", note: "겨울이 제철인 샌프란시스코 대표 게 요리" },
+      { name: "미션 부리토", note: "미션 지구에서 탄생한 큼직한 부리토" },
+    ],
+    highlights: [
+      { name: "금문교", note: "걷거나 자전거로 건너는 붉은 현수교" },
+      { name: "케이블카", note: "언덕길을 오르는 옛 노면 교통수단" },
+      { name: "알카트라즈섬", note: "페리로 가는 옛 연방 교도소 섬" },
+      { name: "피셔맨스 워프·피어 39", note: "해산물 노점과 바다사자가 있는 부둣가" },
+    ],
+    scores: { food: 5, shopping: 4, sightseeing: 5, nature: 4, relaxation: 3, mobility: 4 },
+  },
+  lasvegas: {
+    intro:
+      "라스베이거스는 네바다 사막 한가운데 자리한 엔터테인먼트 도시로, 스트립을 따라 대형 카지노 리조트와 공연, 분수 쇼가 이어집니다. 그랜드캐니언 당일 투어의 출발지로도 많이 찾습니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 11시간 10분", LAS, "KAYAK 직항 평균 11시간 11분"),
+    costs: {
+      flight: estimate(
+        { min: 1_090_000, max: 2_150_000 },
+        LAS,
+        "KAYAK '일반적인 금액' 1,091,622~2,153,084원 반올림",
+      ),
+      stay: estimate(
+        { min: 140_000, max: 220_000 },
+        ref1109("HotelsCombined 라스베이거스 연평균 호텔 요금", "https://www.hotelscombined.co.kr/Place/Las_Vegas.htm"),
+        "3성급 277,319원·4성급 439,978원의 절반. 스트립 리조트는 1박 $45~55 안팎의 리조트피를 따로 받는 곳이 많음(여행 안내서 기준)",
+      ),
+      food: estimate(
+        { min: 110_000, max: 145_000 },
+        ref1109("Numbeo 라스베이거스 생활비", "https://www.numbeo.com/cost-of-living/in/Las-Vegas?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 8_000, max: 11_000 },
+        ref1109("RTC 남네바다 교통공사 공식 요금", "https://rtcws.rtcsnv.com/mobile/geoFares.html"),
+        `스트립 버스 2시간권 $6 ~ 24시간권 $8. 벨라지오 분수 쇼는 무료이며, 그랜드캐니언 투어 비용은 포함하지 않음. ${FX_AM_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [14.7, 4.7, 14.2], [17.2, 6.7, 20.3], [21.7, 10.3, 10.7], [25.8, 13.8, 5.1],
+        [31.4, 18.9, 1.8], [37.4, 24.3, 1.0], [40.3, 27.8, 9.7], [39.3, 27.0, 8.1],
+        [34.9, 22.4, 8.1], [27.3, 15.3, 8.1], [19.5, 8.5, 7.6], [13.8, 4.2, 11.4],
+      ],
+      noaa1109("라스베이거스 해리 리드 공항", "USW00023169"),
+    ),
+    bestMonths: [3, 4, 5, 10, 11],
+    seasonNote: "비가 거의 오지 않는 사막 기후입니다. 6~8월은 낮 최고 37~40℃로 매우 덥고, 12~1월은 아침 최저 4℃ 안팎으로 쌀쌀합니다. 봄(3~5월)과 가을(10~11월)이 다니기 좋습니다.",
+    transport: estimate(
+      [
+        { route: "해리 리드 공항 → 스트립", mode: "택시 정액 구간요금 $22.25~30.25 (+공항 요금 $2.40)", time: "교통 상황에 따라 다름" },
+        { route: "해리 리드 공항 → 스트립·다운타운", mode: "센테니얼 익스프레스(CX) 버스", time: "약 30~45분" },
+      ],
+      ref1109("네바다 택시청 공항 요금 안내 · 해리 리드 공항 버스 안내", "https://www.taxi.nv.gov/passenger-info/approximate-fare-information/"),
+      "택시 정액요금은 네바다 택시청 공식 자료, CX 버스 소요 시간은 여행 안내서 기준. 공항 연결 터널 공사로 2026년 12월까지 지연될 수 있음",
+    ),
+    foods: [
+      { name: "리조트 뷔페", note: "대형 리조트마다 운영하는 라스베이거스식 뷔페" },
+      { name: "스테이크하우스", note: "스트립 리조트 안의 셰프 스테이크하우스" },
+      { name: "인앤아웃 버거", note: "미국 서부를 대표하는 버거 체인" },
+    ],
+    highlights: [
+      { name: "라스베이거스 스트립", note: "대형 리조트가 늘어선 중심가와 야경" },
+      { name: "벨라지오 분수 쇼", note: "음악에 맞춘 무료 분수 쇼" },
+      { name: "하이롤러 관람차", note: "스트립을 내려다보는 대형 관람차" },
+      { name: "그랜드캐니언 투어", note: "버스·경비행기로 다녀오는 당일 투어" },
+    ],
+    scores: { food: 4, shopping: 4, sightseeing: 5, nature: 3, relaxation: 3, mobility: 3 },
+  },
+  melbourne: {
+    intro:
+      "멜버른은 골목마다 숨은 카페와 그래피티 골목으로 유명한 호주의 커피 도시입니다. 트램을 타고 빅토리아풍 건축과 공원을 둘러보고, 하루 일정으로 그레이트 오션 로드의 해안 절벽 '12사도'를 다녀올 수 있습니다. 남반구라 계절이 한국과 반대입니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightTime: estimate("약 10시간 30분", MEL, "KAYAK 직항 평균 10시간 30분"),
+    costs: {
+      flight: estimate(
+        { min: 1_000_000, max: 1_620_000 },
+        MEL,
+        "KAYAK 직항 '일반적인 금액' 996,228~1,615,673원 반올림. 1회 경유는 771,527~1,169,788원",
+      ),
+      stay: estimate(
+        { min: 80_000, max: 115_000 },
+        ref1109("HotelsCombined 멜버른 4성급·전체 호텔 평균 요금", "https://www.hotelscombined.co.kr/Place/Melbourne-4-Star-Hotels.4sr.13998.ksp"),
+        "4성급 평균 165,883원 ~ 전체 호텔 평균 234,829원의 절반. 3성급 평균은 출처에 없음. Trip.com 평균은 이보다 약 2.5배 높게 나옴",
+      ),
+      food: estimate(
+        { min: 75_000, max: 110_000 },
+        ref1109("Numbeo 멜버른 생활비", "https://www.numbeo.com/cost-of-living/in/Melbourne?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 40_000 },
+        ref1109("빅토리아주 정부 대중교통 요금 발표 · 멜버른 스카이덱 공식 요금", "https://www.premier.vic.gov.au/extra-month-free-pt-then-half-price-fares-all"),
+        `마이키 하루 상한 A$5.70(2026년 말까지 반값) ~ 정상 하루 상한 A$11.40+스카이덱 성인 A$31.60. 시내 무료 트램 구역은 요금 없음. ${FX_AM_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [26.0, 15.7, 47.2], [25.7, 16.1, 46.1], [23.7, 14.4, 37.4], [20.7, 11.4, 54.7],
+        [17.4, 9.8, 45.2], [14.8, 7.9, 44.9], [14.4, 7.4, 40.2], [15.4, 7.8, 47.6],
+        [17.5, 9.4, 51.6], [19.8, 10.7, 51.9], [22.0, 12.6, 61.1], [23.8, 14.1, 60.9],
+      ],
+      wmo1109("멜버른 올림픽파크 관측소", "Region-5-WMO-Normals-9120/Australia/CSV/MelbourneOlympicPark_95936.csv"),
+    ),
+    bestMonths: [2, 3, 4, 11],
+    seasonNote: "남반구라 계절이 반대입니다. 12~2월 여름은 낮 최고 24~26℃, 6~8월 겨울은 최고 14~15℃로 쌀쌀합니다. 하루에도 날씨가 자주 바뀌어 겉옷이 필요합니다.",
+    transport: verified(
+      [
+        { route: "멜버른 공항 → 서던크로스역", mode: "스카이버스 (편도 A$25.90)", time: "약 30분" },
+        { route: "멜버른 공항 → 시내(CBD)", mode: "택시", time: "약 30분" },
+      ],
+      ref1109("스카이버스 공식 요금·시간표 · 멜버른 공항 택시 안내", "https://www.skybus.com.au/fares/"),
+      "스카이버스는 성수기 10분, 그 외 15분 간격 운행 (멜버른 공항 공식 안내)",
+    ),
+    foods: [
+      { name: "플랫화이트", note: "멜버른 카페 문화를 대표하는 우유 커피" },
+      { name: "스매시드 아보카도", note: "골목 카페의 단골 브런치 메뉴" },
+      { name: "미트파이", note: "호주식 고기 파이" },
+    ],
+    highlights: [
+      { name: "호시어 레인", note: "그래피티로 뒤덮인 거리 예술 골목" },
+      { name: "플린더스 스트리트역", note: "돔과 시계탑이 있는 시내 랜드마크" },
+      { name: "그레이트 오션 로드", note: "12사도 해안 절벽을 보는 당일 여행" },
+      { name: "퀸 빅토리아 마켓", note: "식료품과 기념품이 모인 전통 시장" },
+    ],
+    scores: { food: 5, shopping: 4, sightseeing: 4, nature: 4, relaxation: 4, mobility: 4 },
   },
 } satisfies Record<DestinationImageKey, DestinationDetail>;
 

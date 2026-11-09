@@ -510,6 +510,54 @@ export const destinationImages = {
       license: "CC BY-SA 4.0",
     },
   },
+  vancouver: {
+    src: "/images/destinations/vancouver.jpg",
+    alt: "스탠리 파크에서 바라본 콜 하버와 밴쿠버 도심",
+    width: 1280,
+    height: 853,
+    credit: {
+      author: "Ueutyi",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Skyline_of_Vancouver_viewed_from_Stanley_Park.JPG",
+      license: "CC BY-SA 4.0",
+    },
+  },
+  sanfrancisco: {
+    src: "/images/destinations/sanfrancisco.jpg",
+    alt: "포트 포인트 너머로 보이는 금문교",
+    width: 1280,
+    height: 800,
+    credit: {
+      author: "Frank Schulenburg",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_as_seen_from_Battery_East.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
+  lasvegas: {
+    src: "/images/destinations/lasvegas.jpg",
+    alt: "하늘에서 내려다본 라스베이거스 스트립 야경",
+    width: 1280,
+    height: 781,
+    credit: {
+      author: "EconomicOldenburger",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Las_Vegas_Strip_2013.jpg",
+      license: "CC BY-SA 3.0",
+    },
+  },
+  melbourne: {
+    src: "/images/destinations/melbourne.jpg",
+    alt: "조명이 켜진 밤의 플린더스 스트리트역",
+    width: 1280,
+    height: 959,
+    credit: {
+      author: "Dietmar Rabich",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Melbourne_(AU),_Flinders_Street_Railway_Station_--_2019_--_202623.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
 } satisfies Record<string, ImageAsset>;
 
 export type DestinationImageKey = keyof typeof destinationImages;

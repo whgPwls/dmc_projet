@@ -12,6 +12,8 @@ export type DestinationSummary = {
   region: string;
   tagline: string;
   tags: string[];
+  /** 검색에만 쓰는 다른 표기 (화면에는 표시하지 않음). 예: 라스베가스, 멜번 */
+  aliases?: string[];
 };
 
 export const destinationSummaries: DestinationSummary[] = [
@@ -338,6 +340,7 @@ export const destinationSummaries: DestinationSummary[] = [
     region: "마르마라",
     tagline: "유럽과 아시아가 만나는 보스포루스의 도시",
     tags: ["아야소피아", "그랜드 바자르", "보스포루스"],
+    aliases: ["터키"],
   },
   {
     slug: "ulaanbaatar",
@@ -374,6 +377,7 @@ export const destinationSummaries: DestinationSummary[] = [
     region: "안다만해",
     tagline: "안다만해의 해변 휴양지",
     tags: ["해변", "섬 투어", "나이트라이프"],
+    aliases: ["푸켓"],
   },
   {
     slug: "kotakinabalu",
@@ -392,6 +396,45 @@ export const destinationSummaries: DestinationSummary[] = [
     region: "아클란주",
     tagline: "하얀 모래와 에메랄드빛 바다의 휴양섬",
     tags: ["화이트비치", "석양", "해양 액티비티"],
+  },
+  {
+    slug: "vancouver",
+    name: "밴쿠버",
+    nameEn: "Vancouver",
+    country: "캐나다",
+    region: "브리티시컬럼비아주",
+    tagline: "바다와 산이 만나는 캐나다 서해안의 도시",
+    tags: ["스탠리 파크", "그랜빌 아일랜드", "자연"],
+    aliases: ["벤쿠버"],
+  },
+  {
+    slug: "sanfrancisco",
+    name: "샌프란시스코",
+    nameEn: "San Francisco",
+    country: "미국",
+    region: "캘리포니아주",
+    tagline: "안개 속 금문교와 케이블카가 달리는 언덕의 도시",
+    tags: ["금문교", "케이블카", "피셔맨스 워프"],
+  },
+  {
+    slug: "lasvegas",
+    name: "라스베이거스",
+    nameEn: "Las Vegas",
+    country: "미국",
+    region: "네바다주",
+    tagline: "사막 위에 펼쳐진 엔터테인먼트 도시",
+    tags: ["카지노 리조트", "공연", "그랜드캐니언"],
+    aliases: ["라스베가스", "베가스"],
+  },
+  {
+    slug: "melbourne",
+    name: "멜버른",
+    nameEn: "Melbourne",
+    country: "호주",
+    region: "빅토리아주",
+    tagline: "골목 카페와 트램의 도시",
+    tags: ["카페 골목", "트램", "그레이트 오션 로드"],
+    aliases: ["멜번"],
   },
 ];
 
@@ -425,6 +468,7 @@ const areaByCountry: Record<string, Area> = {
   "미국령 괌": "미주·대양주",
   미국: "미주·대양주",
   호주: "미주·대양주",
+  캐나다: "미주·대양주",
   "미국령 북마리아나 제도": "미주·대양주",
   아랍에미리트: "중동·기타",
   튀르키예: "중동·기타",
