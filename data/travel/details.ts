@@ -164,6 +164,13 @@ const noaa1109 = (station: string, id: string) =>
   ref1109(`미국 해양대기청(NOAA NCEI) 기후평년값 1991~2020 · ${station} (°F·inch를 °C·mm로 환산)`, `https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/${id}.csv`);
 /** 미주·대양주 2차 조사분 환율 */
 const FX_AM_1109 = "1USD=1,361.40원·1CAD=964.71원 (ExchangeRate-API, 2026-11-09) · 1AUD=930.01원 (x-rates.com, 2026-11-09)";
+const OIT = kayak1109("인천→오이타", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Oita-OIT");
+const MYJ = kayak1109("인천→마쓰야마", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Matsuyama-MYJ");
+const UKB = kayak1109("인천→고베", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Kobe-UKB");
+const KHH = kayak1109("인천→가오슝", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Kaohsiung-KHH");
+const DYG = kayak1109("인천→장자제", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Zhangjiajie-DYG");
+/** 일본·중화권 2차 조사분 환율 */
+const FX_EA_1109 = "100엔=851.72원·1TWD=40.96원·1CNY=201.56원 (x-rates.com, 2026-11-09) · 1USD=1,361.40원 (ExchangeRate-API, 2026-11-09)";
 
 const jma = (station: string, precNo: number, blockNo: number): Source => ({
   name: `일본 기상청(JMA) 평년값 1991~2020 · ${station} 관측소`,
@@ -2758,6 +2765,306 @@ export const destinationDetails = {
       { name: "퀸 빅토리아 마켓", note: "식료품과 기념품이 모인 전통 시장" },
     ],
     scores: { food: 5, shopping: 4, sightseeing: 4, nature: 4, relaxation: 4, mobility: 4 },
+  },
+  beppu: {
+    intro:
+      "벳푸·유후인은 규슈 오이타현의 대표 온천 여행지입니다. 김이 피어오르는 벳푸의 '지옥 순례'와 유후다케 아래 조용한 온천 마을 유후인을 함께 둘러볼 수 있고, 오이타 공항에서 버스로 1시간 안팎이라 짧은 일정으로도 료칸 숙박을 즐기기 좋습니다.",
+    recommendedNights: 2,
+    minNights: 1,
+    flightTime: estimate("약 1시간 50분", OIT, "KAYAK 인천→오이타 직항 평균 1시간 48분"),
+    costs: {
+      flight: estimate(
+        { min: 290_000, max: 440_000 },
+        OIT,
+        "KAYAK '일반적인 금액' 291,319~439,496원 반올림",
+      ),
+      stay: estimate(
+        { min: 145_000, max: 180_000 },
+        ref1109("Trip.com 벳푸 3성급 호텔 평균 요금", "https://kr.trip.com/hotels/star3/city/jp/beppu.html"),
+        "3성급 평일 289,043원·주말 358,443원의 절반. 유후인 4성급은 평일 739,487원으로 훨씬 비쌈. 료칸 평균 요금은 출처를 찾지 못함",
+      ),
+      food: estimate(
+        { min: 25_000, max: 45_000 },
+        ref1109("Numbeo 일본 생활비", "https://www.numbeo.com/cost-of-living/country_result.jsp?country=Japan&displayCurrency=KRW"),
+        `${JP_FOOD}. 오이타 도시 자료가 없어 일본 전국 자료 사용`,
+      ),
+      local: estimate(
+        { min: 10_000, max: 30_000 },
+        ref1109("가메노이버스 1일 미니 프리 승차권 · 벳푸 지옥 순례 공통 관람권", "https://www.umijigoku.co.jp/fee/"),
+        `벳푸 시내버스 1일권 1,100엔 ~ 여기에 지옥 순례 7곳 공통권 성인 2,400엔. ${FX_EA_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [10.7, 2.6, 49.8], [11.5, 3.0, 64.1], [14.6, 5.9, 99.2], [19.7, 10.3, 119.7],
+        [24.1, 15.0, 133.6], [26.5, 19.3, 313.6], [30.9, 23.5, 261.3], [32.2, 24.3, 165.7],
+        [28.2, 20.9, 255.2], [23.3, 15.2, 144.8], [18.1, 9.5, 72.9], [13.0, 4.6, 47.1],
+      ],
+      wmo1109("오이타 관측소 (해안. 내륙 고지대인 유후인은 이보다 서늘함)", "Region-2-WMO-Normals-9120/Japan/CSV/Oita_47815.csv"),
+    ),
+    bestMonths: [3, 4, 5, 10, 11],
+    seasonNote: "봄(3~5월)과 가을(10~11월)이 다니기 좋습니다. 6~7월은 장마로 비가 많고 8월은 낮 최고 32℃로 무덥습니다. 겨울은 아침 2~5℃로 쌀쌀하지만 노천온천을 즐기기 좋습니다.",
+    transport: verified(
+      [
+        { route: "오이타 공항 → 벳푸역", mode: "공항버스 에어라이너 (1,600엔)", time: "약 53분" },
+        { route: "오이타 공항 → 유후인역", mode: "유후인 라이너 (2,000엔)", time: "약 55분" },
+        { route: "후쿠오카(텐진) → 유후인역", mode: "고속버스 유후인호 (3,250엔)", time: "약 2시간 25분" },
+      ],
+      ref1109("오이타 공항 버스 안내 · 오이타교통 요금표 · 니시테쓰 고속버스", "https://www.oita-airport.jp/access/bus/"),
+      "후쿠오카 공항으로 들어가 고속버스로 가는 방법도 많이 씀",
+    ),
+    foods: [
+      { name: "도리텐", note: "폰즈에 찍어 먹는 오이타식 닭튀김" },
+      { name: "지옥찜", note: "온천 증기로 쪄 낸 해산물과 채소" },
+      { name: "분고규", note: "오이타 브랜드 와규" },
+    ],
+    highlights: [
+      { name: "벳푸 지옥 순례", note: "색과 모양이 다른 열탕 7곳을 도는 코스" },
+      { name: "우미지고쿠", note: "코발트빛 열탕 연못" },
+      { name: "긴린코 호수", note: "이른 아침 물안개로 유명한 유후인 호수" },
+      { name: "유노쓰보 거리", note: "유후인의 산책·쇼핑 거리" },
+    ],
+    scores: { food: 4, shopping: 2, sightseeing: 4, nature: 4, relaxation: 5, mobility: 3 },
+  },
+  matsuyama: {
+    intro:
+      "마쓰야마는 시코쿠 에히메현의 온천 도시로, 오래된 목조 공중목욕탕 도고온천 본관과 산 위에 천수각이 남은 마쓰야마성이 대표 명소입니다. 노면전차로 성과 상점가, 온천가를 쉽게 오갈 수 있어 짧은 일정의 휴식 여행에 알맞습니다.",
+    recommendedNights: 2,
+    minNights: 1,
+    flightTime: estimate("약 1시간 35분", MYJ, "KAYAK 직항 평균 1시간 35분"),
+    costs: {
+      flight: estimate(
+        { min: 210_000, max: 340_000 },
+        MYJ,
+        "KAYAK '일반적인 금액' 208,595~340,764원 반올림",
+      ),
+      stay: estimate(
+        { min: 95_000, max: 110_000 },
+        ref1109("Trip.com 마쓰야마 3성급 호텔 평균 요금", "https://us.trip.com/hotels/star3/city/jp/matsuyama.html"),
+        `3성급 평일 $138·주말 $165의 절반. ${FX_EA_1109}`,
+      ),
+      food: estimate(
+        { min: 25_000, max: 40_000 },
+        ref1109("Numbeo 마쓰야마 생활비", "https://www.numbeo.com/cost-of-living/in/Matsuyama-Japan?displayCurrency=KRW"),
+        `${JP_FOOD}. 표본이 적은 자료`,
+      ),
+      local: estimate(
+        { min: 10_000, max: 25_000 },
+        ref1109("이요테쓰 노면전차 요금 · 도고온천 본관 · 마쓰야마성 공식 요금", "https://www.dogo.or.jp/time/"),
+        `노면전차 4회(250엔) ~ 여기에 도고온천 본관 가미노유 700엔+마쓰야마성 천수각·로프웨이 왕복 1,040엔. ${FX_EA_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [10.2, 2.6, 50.9], [11.0, 2.8, 65.7], [14.4, 5.6, 105.1], [19.6, 10.3, 107.3],
+        [24.2, 15.0, 129.5], [27.0, 19.4, 228.7], [31.2, 23.8, 223.5], [32.6, 24.6, 99.0],
+        [29.1, 21.0, 148.9], [23.8, 15.1, 113.0], [18.1, 9.6, 71.3], [12.6, 4.8, 61.8],
+      ],
+      wmo1109("마쓰야마 관측소", "Region-2-WMO-Normals-9120/Japan/CSV/Matsuyama_47887.csv"),
+    ),
+    bestMonths: [3, 4, 5, 10, 11],
+    seasonNote: "봄(3~5월)과 가을(10~11월)이 걷기 좋습니다. 6~7월은 장마로 비가 많고 8월은 낮 최고 33℃ 가까이 무덥습니다. 겨울은 쌀쌀하지만 온천 여행에 좋습니다.",
+    transport: verified(
+      [
+        { route: "마쓰야마 공항 → 마쓰야마시역", mode: "리무진버스 (1,000엔)", time: "약 25분" },
+        { route: "마쓰야마 공항 → 도고온센역 앞", mode: "리무진버스 (1,200엔)", time: "약 40분" },
+      ],
+      ref1109("이요테쓰 공항 리무진버스 공식 안내", "https://www.iyotetsu.co.jp/railbus/limousine/airport/"),
+      "요금은 이요테쓰 공식 요금표(현금 기준, 교통카드는 20엔 할인), 소요 시간은 이요테쓰 공식 블로그 기준",
+    ),
+    foods: [
+      { name: "다이메시", note: "에히메 명물 도미를 넣은 향토 밥" },
+      { name: "봇짱 당고", note: "소설 「도련님」에서 이름을 딴 3색 경단" },
+      { name: "감귤 주스", note: "감귤 산지 에히메의 대표 음료" },
+    ],
+    highlights: [
+      { name: "도고온천 본관", note: "중요문화재로 지정된 목조 공중목욕탕" },
+      { name: "마쓰야마성", note: "로프웨이로 오르는 산 위 천수각" },
+      { name: "오카이도 상점가", note: "시내 중심의 아케이드 쇼핑 거리" },
+      { name: "봇짱 열차", note: "옛 증기기관차 모양의 관광 열차" },
+    ],
+    scores: { food: 4, shopping: 2, sightseeing: 4, nature: 3, relaxation: 5, mobility: 4 },
+  },
+  kobe: {
+    intro:
+      "고베는 바다와 롯코산 사이에 자리한 간사이의 항구 도시입니다. 붉은 포트타워가 빛나는 메리켄 파크의 야경, 개항기 서양인 주택이 남은 기타노 이진칸 거리, 본고장 고베규까지 짧은 일정으로도 둘러보기 좋습니다. 인천에서 고베 공항 직항이 있습니다.",
+    recommendedNights: 2,
+    minNights: 1,
+    flightTime: estimate("약 1시간 50분", UKB, "KAYAK 인천→고베 공항 직항 평균 1시간 48분. 간사이 공항 이용 시 1시간 51분"),
+    costs: {
+      flight: estimate(
+        { min: 200_000, max: 320_000 },
+        UKB,
+        "KAYAK 인천→고베 공항 일반적인 금액 200,392~321,019원 반올림",
+      ),
+      stay: estimate(
+        { min: 115_000, max: 160_000 },
+        ref1109("HotelsCombined 고베 연평균 호텔 요금", "https://www.hotelscombined.co.kr/Place/Kobe-4-Star-Hotels.4sr.27458.ksp"),
+        "3성급 230,614원·4성급 320,418원의 절반",
+      ),
+      food: estimate(
+        { min: 30_000, max: 45_000 },
+        ref1109("Numbeo 고베 생활비", "https://www.numbeo.com/cost-of-living/in/Kobe?displayCurrency=KRW"),
+        `${JP_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 10_000, max: 15_000 },
+        ref1109("Numbeo 고베 교통비 · 고베 포트타워 공식 요금", "https://kobe-port-tower.com/"),
+        `대중교통 4회 ~ 여기에 포트타워 전망층 성인 1,000엔. ${FX_EA_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [9.4, 3.1, 38.4], [10.1, 3.4, 55.6], [13.5, 6.3, 94.2], [18.9, 11.4, 100.6],
+        [23.6, 16.5, 134.7], [26.7, 20.6, 176.7], [30.4, 24.7, 187.9], [32.2, 26.1, 103.4],
+        [28.8, 22.6, 157.2], [23.2, 16.7, 118.0], [17.5, 10.9, 62.4], [12.0, 5.7, 48.7],
+      ],
+      ref1109("일본 기상청 평년값 1991~2020 · 고베 관측소", "https://www.data.jma.go.jp/obd/stats/etrn/view/nml_sfc_ym.php?prec_no=63&block_no=47770&year=&month=&day=&view="),
+    ),
+    bestMonths: [4, 5, 10, 11],
+    seasonNote: "봄(4~5월)과 가을(10~11월)이 낮 최고 17~24℃로 걷기 좋습니다. 6~7월은 장마로 비가 많고, 8월은 낮 최고 32℃로 무덥습니다. 겨울은 비교적 온화하고 건조합니다.",
+    transport: verified(
+      [
+        { route: "고베 공항 → 산노미야", mode: "포트라이너 (340엔)", time: "약 18분" },
+        { route: "간사이 공항 → 산노미야", mode: "공항 리무진버스 (2,200엔)", time: "약 65분" },
+        { route: "간사이 공항 → 고베 공항", mode: "베이 셔틀 고속선 (포트라이너 포함 1,880엔)", time: "약 30분" },
+      ],
+      ref1109("고베시 포트라이너 안내 · 한큐관광버스 리무진 · 고베-간쿠 베이 셔틀", "https://faq.city.kobe.lg.jp/faq/show/1373?site_domain=default"),
+      "모두 운영사·고베시 공식 안내 기준. 간사이 공항 1터미널 기준이며 2터미널은 리무진버스로 약 80분",
+    ),
+    foods: [
+      { name: "고베규", note: "철판 스테이크로 먹는 고베의 대표 와규" },
+      { name: "부타만", note: "난킨마치 차이나타운의 돼지고기 만두" },
+      { name: "소바메시", note: "볶음면과 밥을 철판에 함께 볶은 서민 음식" },
+    ],
+    highlights: [
+      { name: "메리켄 파크·포트타워", note: "붉은 타워와 해양박물관이 있는 항구 야경 명소" },
+      { name: "기타노 이진칸", note: "개항기 서양인 주택이 남은 언덕 거리" },
+      { name: "하버랜드", note: "바다를 보며 쇼핑과 식사를 하는 워터프런트" },
+      { name: "롯코산", note: "케이블카로 오르는 산 위 야경 전망대" },
+    ],
+    scores: { food: 5, shopping: 4, sightseeing: 4, nature: 3, relaxation: 3, mobility: 5 },
+  },
+  kaohsiung: {
+    intro:
+      "가오슝은 대만 남부 최대의 항구 도시로, 따뜻한 날씨와 여유로운 분위기가 특징입니다. 렌츠탄의 용호탑, 옛 항구 창고를 고친 보얼예술특구, 페리로 건너는 치진섬까지 MRT와 경전철로 편하게 둘러볼 수 있고, 밤에는 야시장에서 길거리 음식을 즐깁니다.",
+    recommendedNights: 3,
+    minNights: 2,
+    flightTime: estimate("약 3시간 20분", KHH, "KAYAK 직항 평균 3시간 20분"),
+    costs: {
+      flight: estimate(
+        { min: 320_000, max: 460_000 },
+        KHH,
+        "KAYAK '일반적인 금액' 319,866~460,929원 반올림",
+      ),
+      stay: estimate(
+        { min: 60_000, max: 90_000 },
+        ref1109("Trip.com 가오슝 3성급 호텔 평균 요금", "https://www.trip.com/hotels/star3/city/cn/kaohsiung.html"),
+        `3성급 평일 $88·주말 $132의 절반. HotelsCombined 3성급 연평균($86)과 비슷함. ${FX_EA_1109}`,
+      ),
+      food: estimate(
+        { min: 20_000, max: 35_000 },
+        ref1109("Numbeo 가오슝 생활비", "https://www.numbeo.com/cost-of-living/in/Kaohsiung?displayCurrency=KRW"),
+        `${SEA_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 10_000 },
+        ref1109("가오슝 MRT(KRTC) 공식 1일권 요금", "https://www.krtc.com.tw/Ticket/ticket_more?id=c97ac5f85c2a4d70862272ec95a98375"),
+        `MRT 1일권 NT$150 ~ MRT+경전철 1일권 NT$200+치진섬 페리 NT$30. 페리 요금은 공식 페이지 검색 요약 기준. ${FX_EA_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [24.2, 16.2, 19.1], [25.0, 17.2, 17.7], [27.0, 19.7, 32.3], [29.3, 22.8, 68.4],
+        [31.0, 25.2, 202.2], [32.1, 26.3, 416.2], [32.7, 26.7, 377.2], [32.1, 26.3, 512.4],
+        [31.8, 25.9, 224.5], [30.1, 24.4, 53.4], [28.1, 21.6, 25.6], [25.3, 17.9, 19.2],
+      ],
+      ref1109("위키백과 가오슝 기후표 (대만 중앙기상서 1991~2020 평년값 인용)", "https://en.wikipedia.org/wiki/Kaohsiung"),
+      "estimate",
+    ),
+    bestMonths: [10, 11, 12, 1, 2, 3],
+    seasonNote: "11~3월은 낮 최고 24~28℃에 비가 적어 쾌적합니다. 5~9월은 낮 최고 31~33℃로 덥고 월 200~500mm의 비가 내리며 태풍 영향이 있을 수 있습니다.",
+    transport: estimate(
+      [
+        { route: "가오슝 공항역 → 메이리다오역", mode: "MRT 레드라인 (NT$30)", time: "약 16분" },
+        { route: "가오슝 공항역 → 가오슝역", mode: "MRT 레드라인 (NT$35)", time: "약 18분" },
+      ],
+      ref1109("가오슝 국제공항 공식 교통 안내 · Trip.com 가이드", "https://www.kia.gov.tw/EN/TRANS.html"),
+      "공항역 위치와 배차 간격은 공항 공식 안내, 소요 시간과 요금은 여행 안내서 기준",
+    ),
+    foods: [
+      { name: "파파야 우유", note: "가오슝의 명물 과일 음료" },
+      { name: "치진섬 해산물", note: "해산물 거리에서 골라 먹는 요리" },
+      { name: "야시장 먹거리", note: "루이펑·류허 야시장의 길거리 간식" },
+    ],
+    highlights: [
+      { name: "렌츠탄 용호탑", note: "연못 위에 선 용과 호랑이 쌍탑" },
+      { name: "보얼예술특구", note: "옛 항구 창고를 고친 예술 거리" },
+      { name: "치진섬", note: "페리로 건너는 해변과 해산물 거리" },
+      { name: "메이리다오역", note: "스테인드글라스 천장 '빛의 돔'이 있는 역" },
+    ],
+    scores: { food: 5, shopping: 3, sightseeing: 4, nature: 3, relaxation: 4, mobility: 4 },
+  },
+  zhangjiajie: {
+    intro:
+      "장자제(장가계)는 수천 개의 사암 봉우리가 숲처럼 솟은 무릉원으로 유명한 후난성의 자연 여행지로, 유네스코 세계자연유산입니다. 백룡 엘리베이터와 케이블카로 원가계·천자산 전망대에 오를 수 있어 부모님과 함께하는 여행지로도 인기가 높고, 시내에서는 천문산 케이블카를 탑니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 3시간 40분", DYG, "KAYAK 직항 평균 3시간 37분"),
+    costs: {
+      flight: estimate(
+        { min: 460_000, max: 700_000 },
+        DYG,
+        "KAYAK '일반적인 금액' 461,003~702,318원 반올림",
+      ),
+      stay: estimate(
+        { min: 40_000, max: 60_000 },
+        ref1109("HotelsCombined 장자제 연평균 호텔 요금", "https://www.hotelscombined.com/Place/Zhangjiajie.htm"),
+        `3성급 $59·4성급 $90의 절반. Trip.com 평균(3성급 $72·4성급 $116)은 이보다 높음. ${FX_EA_1109}`,
+      ),
+      food: estimate(
+        { min: 15_000, max: 30_000 },
+        ref1109("Numbeo 중국 생활비", "https://www.numbeo.com/cost-of-living/country_result.jsp?country=China&displayCurrency=KRW"),
+        `${SEA_FOOD}. 장자제 도시 자료가 없어 중국 전국 자료 사용`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 60_000 },
+        ref1109("무릉원 관광 공식 사이트 입장권·백룡 엘리베이터 요금", "http://www.hnzjj.com/"),
+        `시내버스+무릉원 셔틀버스(¥2+¥13) ~ 무릉원 연계 입장권 ¥236(셔틀 포함, 4일 유효)+백룡 엘리베이터 편도 ¥65. 셔틀 요금은 여행 안내서 기준이며, 천문산(약 ¥285, 여행사 안내 기준)은 별도. ${FX_EA_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [9.5, 2.9, 46.2], [12.2, 4.9, 58.3], [17.0, 8.5, 88.4], [23.4, 13.8, 125.5],
+        [27.4, 18.2, 192.7], [30.5, 21.9, 219.8], [33.5, 24.4, 226.9], [33.6, 24.2, 114.9],
+        [29.4, 20.4, 100.6], [23.3, 15.1, 94.5], [17.9, 9.7, 64.2], [12.2, 4.9, 26.9],
+      ],
+      ref1109("위키백과 장자제 기후표 (중국기상국 1991~2020 평년값 인용)", "https://en.wikipedia.org/wiki/Zhangjiajie"),
+      "estimate",
+    ),
+    bestMonths: [4, 5, 9, 10],
+    seasonNote: "4~5월과 9~10월이 낮 23~29℃로 걷기 좋습니다. 6~7월은 비가 많고 7~8월은 낮 최고 33℃대로 무덥습니다. 겨울은 쌀쌀하며, 산 위는 시내보다 더 춥습니다.",
+    transport: estimate(
+      [
+        { route: "장자제 공항 → 시내", mode: "택시 (¥20~30)", time: "약 15분" },
+        { route: "장자제 공항 → 무릉원", mode: "택시 (¥100~120)", time: "약 40~50분" },
+        { route: "장자제 중앙버스터미널 → 무릉원", mode: "셔틀버스 (¥13)", time: "약 50분" },
+      ],
+      ref1109("Zhangjiajie Travels 공항 교통 안내", "https://zhangjiajietravels.com/zhangjiajie-airport-transportation/"),
+      "공식 교통 안내를 찾지 못해 여행 안내서 기준. 공항은 시내에서 약 5km, 무릉원에서 약 35km",
+    ),
+    foods: [
+      { name: "삼하과", note: "돼지고기·내장을 매콤하게 끓인 토가족 전골" },
+      { name: "라러우", note: "장작 연기에 말린 훈제 돼지고기 볶음" },
+      { name: "후난 요리", note: "고추를 듬뿍 쓰는 맵고 짭짤한 가정식" },
+    ],
+    highlights: [
+      { name: "원가계", note: "백룡 엘리베이터로 오르는 봉우리 전망대" },
+      { name: "천자산", note: "케이블카로 오르는 봉우리 숲 전망" },
+      { name: "천문산·천문동", note: "긴 케이블카와 999계단 위 거대한 동굴 문" },
+      { name: "금편계곡", note: "봉우리 사이를 따라 걷는 평탄한 계곡 길" },
+    ],
+    scores: { food: 3, shopping: 2, sightseeing: 4, nature: 5, relaxation: 2, mobility: 3 },
   },
 } satisfies Record<DestinationImageKey, DestinationDetail>;
 

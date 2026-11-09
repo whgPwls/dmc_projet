@@ -558,6 +558,66 @@ export const destinationImages = {
       license: "CC BY-SA 4.0",
     },
   },
+  beppu: {
+    src: "/images/destinations/beppu.jpg",
+    alt: "수증기가 피어오르는 벳푸 우미지고쿠의 코발트빛 열탕과 붉은 도리이",
+    width: 1280,
+    height: 964,
+    credit: {
+      author: "Bpcon98",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Umi_Jigoku_(Sea_Hell)_in_Beppu.jpg",
+      license: "CC0",
+    },
+  },
+  matsuyama: {
+    src: "/images/destinations/matsuyama.jpg",
+    alt: "위에서 내려다본 도고온천 본관",
+    width: 1280,
+    height: 853,
+    credit: {
+      author: "Wei-Te Wong",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Dogo_Onsen_2017-04-05_(34099934150).jpg",
+      license: "CC BY-SA 2.0",
+    },
+  },
+  kobe: {
+    src: "/images/destinations/kobe.jpg",
+    alt: "메리켄 파크의 고베 포트타워와 해양박물관 야경",
+    width: 1280,
+    height: 825,
+    credit: {
+      author: "Kakidai",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Meriken_Park_at_night.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
+  kaohsiung: {
+    src: "/images/destinations/kaohsiung.jpg",
+    alt: "렌츠탄 연못 위에 선 용호탑",
+    width: 1280,
+    height: 853,
+    credit: {
+      author: "CEphoto, Uwe Aranas",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Kaohsiung_Taiwan_Dragon-and-Tiger-Pagodas-01.jpg",
+      license: "CC BY-SA 3.0",
+    },
+  },
+  zhangjiajie: {
+    src: "/images/destinations/zhangjiajie.jpg",
+    alt: "안개 낀 천자산의 사암 봉우리 숲",
+    width: 1280,
+    height: 639,
+    credit: {
+      author: "chensiyuan",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:1_tianzishan_wulingyuan_zhangjiajie_2012.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
 } satisfies Record<string, ImageAsset>;
 
 export type DestinationImageKey = keyof typeof destinationImages;
