@@ -450,6 +450,66 @@ export const destinationImages = {
       license: "CC BY 4.0",
     },
   },
+  phuquoc: {
+    src: "/images/destinations/phuquoc.jpg",
+    alt: "안터이 항구와 섬들 위를 지나는 혼텀 케이블카",
+    width: 1280,
+    height: 853,
+    credit: {
+      author: "Klientos",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:H%C3%B2n_Th%C6%A1m_cable_car_above_the_An_Th%E1%BB%9Bi_township.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
+  chiangmai: {
+    src: "/images/destinations/chiangmai.jpg",
+    alt: "노을 진 하늘 아래 도이수텝 사원의 황금 불탑",
+    width: 1280,
+    height: 852,
+    credit: {
+      author: "Zipposlide",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Phra_That_Doi_Suthep_Chiang_Mai.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
+  phuket: {
+    src: "/images/destinations/phuket.jpg",
+    alt: "까따 비치의 옥빛 바다에 떠 있는 롱테일 보트",
+    width: 1280,
+    height: 720,
+    credit: {
+      author: "Radek Kucharski",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Kata_Beach1.jpg",
+      license: "CC BY 2.0",
+    },
+  },
+  kotakinabalu: {
+    src: "/images/destinations/kotakinabalu.jpg",
+    alt: "노을을 배경으로 선 코타키나발루 시티 모스크",
+    width: 1280,
+    height: 720,
+    credit: {
+      author: "Allan Jay Quesada",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Sunset_photo_of_Kota_Kinabalu_City_Mosque.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
+  boracay: {
+    src: "/images/destinations/boracay.jpg",
+    alt: "야자수 너머로 보이는 화이트비치의 하얀 모래와 바다",
+    width: 1280,
+    height: 960,
+    credit: {
+      author: "Grunderfam",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:%22White_Beach%22_Boracay,_Philippinen.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
 } satisfies Record<string, ImageAsset>;
 
 export type DestinationImageKey = keyof typeof destinationImages;

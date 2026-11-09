@@ -149,6 +149,13 @@ const UBN = ref1109("KAYAK 인천→몽골 항공권 페이지", "https://www.ka
 const FX_AED = "1AED=367.15원 (x-rates.com, 2026-11-09)";
 const FX_TRY = "1TRY=27.12원 (ExchangeRate-API, 2026-11-09)";
 const FX_MNT = "1USD=1,361.40원 (ExchangeRate-API, 2026-11-09) · ₮ 금액은 Numbeo 원화 표시 기준(₮1≈0.375원)";
+const PQC = kayak1109("인천→푸꾸옥", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Phu-Quoc-PQC");
+const CNX = kayak1109("인천→치앙마이", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Chiang-Mai-CNX");
+const HKT = kayak1109("인천→푸껫", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Phuket-HKT");
+const BKI = kayak1109("인천→코타키나발루", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Kota-Kinabalu-BKI");
+const KLO = kayak1109("인천→칼리보(보라카이)", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Kalibo-KLO");
+/** 동남아 2차 조사분 환율 */
+const FX_SEA_1109 = "1USD=1,361.40원·1THB=40.56원·1MYR=335.29원·1PHP≈21.57원·1,000동≈53.1원 (ExchangeRate-API, 2026-11-09)";
 
 const jma = (station: string, precNo: number, blockNo: number): Source => ({
   name: `일본 기상청(JMA) 평년값 1991~2020 · ${station} 관측소`,
@@ -2204,6 +2211,309 @@ export const destinationDetails = {
       { name: "수흐바타르 광장", note: "정부청사와 칭기스칸 좌상이 있는 도심 광장" },
     ],
     scores: { food: 2, shopping: 2, sightseeing: 3, nature: 5, relaxation: 3, mobility: 2 },
+  },
+  phuquoc: {
+    intro:
+      "푸꾸옥은 베트남 남서쪽 타이만에 떠 있는 베트남 최대의 섬입니다. 하얀 모래 해변과 리조트, 혼텀섬으로 이어지는 해상 케이블카, 야시장 해산물이 어우러진 휴양지로, 건기인 12~3월에는 비가 적어 바다를 즐기기 좋습니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 6시간", PQC, "KAYAK 직항 평균 5시간 59분"),
+    costs: {
+      flight: estimate(
+        { min: 320_000, max: 480_000 },
+        PQC,
+        "KAYAK '일반적인 금액' 315,404~483,074원 반올림",
+      ),
+      stay: estimate(
+        { min: 65_000, max: 90_000 },
+        ref1109("HotelsCombined 푸꾸옥 연평균 호텔 요금", "https://www.hotelscombined.co.kr/Place/Phu-Quoc-4-Star-Hotels.4sr.54054.ksp"),
+        "4성급 126,354원·3성급 184,336원의 절반 (출처 표기 그대로이며 4성급이 3성급보다 낮게 나옴). Trip.com 평균은 이보다 훨씬 높게 나와 참고하지 않음",
+      ),
+      food: estimate(
+        { min: 10_000, max: 25_000 },
+        ref1109("Numbeo 푸꾸옥·베트남 생활비", "https://www.numbeo.com/cost-of-living/in/Phu-Quoc-Vietnam?displayCurrency=KRW"),
+        `${SEA_FOOD}. 식당 가격은 푸꾸옥 자료(표본 적음), 커피·생수는 베트남 전국 자료`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 45_000 },
+        ref1109("Numbeo 베트남 교통비 · 선월드 혼텀 케이블카 요금 안내", "https://sunparadiseland.com/en/SunParadiseLandPhuQuoc/tin-tuc/latest-guide-on-how-to-buy-sun-world-hon-thom-tickets-online-18153"),
+        `택시 5km 1회 ~ 대중교통 4회+혼텀 케이블카 850,000동(워터파크 포함). 케이블카 요금은 운영사(선그룹) 안내 기준. ${FX_SEA_1109}`,
+      ),
+    },
+    weather: {
+      ...normals(
+        [
+          [30.6, 23.0, 27.7], [31.1, 23.7, 27.2], [32.1, 24.9, 61.0], [32.5, 25.6, 148.2],
+          [31.6, 25.8, 280.8], [30.4, 25.6, 381.9], [29.8, 25.2, 419.2], [29.6, 25.2, 485.6],
+          [29.5, 25.0, 473.6], [30.2, 24.5, 354.2], [30.7, 24.4, 163.5], [30.3, 23.4, 59.1],
+        ],
+        ref1109("위키백과 푸꾸옥 기후표 (베트남 건축과학기술원 건축기후자료 인용)", "https://en.wikipedia.org/wiki/Phu_Quoc"),
+        "estimate",
+      ),
+      note: "베트남 건축기후자료 기준, 관측 기간 미표기. WMO 평년값을 찾지 못해 2차 인용",
+    },
+    bestMonths: [12, 1, 2, 3],
+    seasonNote: "12~3월 건기에는 월 강수량이 30~60mm 안팎으로 적고, 5~10월 우기에는 월 280~490mm의 비가 내려 바다 활동이 제한될 수 있습니다.",
+    transport: estimate(
+      [
+        { route: "푸꾸옥 공항 → 즈엉동", mode: "택시 (180,000~220,000동)", time: "약 30~40분" },
+        { route: "푸꾸옥 공항 → 즈엉동", mode: "시내버스 (25,000동)", time: "약 30~40분" },
+        { route: "푸꾸옥 공항 → 섬 북부 리조트 단지", mode: "차량", time: "약 40~50분" },
+      ],
+      ref1109("빈원더스 푸꾸옥 공항 교통 안내 (2025-11-17)", "https://vinwonders.com/en/wonderpedia/news/phu-quoc-airport-what-to-know-to-get-the-best-trip-ever/"),
+      "리조트 운영사(빈그룹) 안내 기준. 무료 셔틀버스(빈버스)는 2026년 유료 전환 보도가 있어 표에서 뺌",
+    ),
+    foods: [
+      { name: "해산물 바비큐", note: "즈엉동 야시장에서 골라 굽는 성게·새우·조개" },
+      { name: "분꾸어이", note: "직접 양념을 섞어 먹는 푸꾸옥 향토 쌀국수" },
+      { name: "고이까 찌", note: "생청어 무침을 라이스페이퍼에 싸 먹는 별미" },
+    ],
+    highlights: [
+      { name: "혼텀 케이블카", note: "바다 위를 건너 혼텀섬까지 가는 케이블카" },
+      { name: "사오 비치", note: "고운 백사장과 맑은 바다의 남동부 해변" },
+      { name: "즈엉동 야시장", note: "해산물과 길거리 음식이 모인 야시장" },
+      { name: "선셋 타운", note: "섬 남쪽에서 노을을 보는 명소" },
+    ],
+    scores: { food: 4, shopping: 2, sightseeing: 3, nature: 5, relaxation: 5, mobility: 2 },
+  },
+  chiangmai: {
+    intro:
+      "치앙마이는 태국 북부 산간 분지에 자리한 란나 왕국의 옛 수도입니다. 해자로 둘러싸인 구시가지에 오래된 사원이 모여 있고, 도이수텝 산 위 사원에서는 도시가 한눈에 내려다보입니다. 물가가 저렴하고 분위기가 느긋해 오래 머무는 여행자도 많습니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 6시간", CNX, "KAYAK 직항 평균 6시간 3분"),
+    costs: {
+      flight: estimate(
+        { min: 360_000, max: 530_000 },
+        CNX,
+        "KAYAK '일반적인 금액' 363,173~531,578원 반올림",
+      ),
+      stay: estimate(
+        { min: 70_000, max: 165_000 },
+        ref1109("Trip.com 치앙마이 3성급·4성급 호텔 평균 요금", "https://us.trip.com/hotels/star3/city/th/chiang-mai.html"),
+        `3성급 $101 ~ 4성급 주말 $243의 절반. HotelsCombined 4성급 평균(306,127원)과도 비슷함. ${FX_SEA_1109}`,
+      ),
+      food: estimate(
+        { min: 10_000, max: 20_000 },
+        ref1109("Numbeo 치앙마이 생활비", "https://www.numbeo.com/cost-of-living/in/Chiang-Mai?displayCurrency=KRW"),
+        `${SEA_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 10_000 },
+        ref1109("Numbeo 치앙마이 교통비 · 태국관광청 왓 프라탓 도이수텝 안내", "https://www.tourismthailand.org/Attraction/wat-phra-that-doi-suthep"),
+        `대중교통 4회 ~ 여기에 택시 10km 1회+도이수텝 외국인 입장료 30밧. 입장료는 관광청 페이지 검색 요약 기준. ${FX_SEA_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [30.0, 15.7, 11.3], [32.9, 16.8, 9.6], [35.4, 20.1, 20.4], [36.7, 23.4, 54.3],
+        [34.7, 24.2, 167.5], [33.2, 24.5, 118.2], [32.1, 24.3, 148.6], [31.6, 24.0, 223.3],
+        [32.0, 23.7, 207.2], [31.7, 22.6, 123.8], [30.8, 19.9, 40.9], [29.2, 16.9, 14.1],
+      ],
+      wmo1109("치앙마이 관측소", "Region-2-WMO-Normals-9120/Thailand/CSV/ChiangMai_48327.csv"),
+    ),
+    bestMonths: [11, 12, 1, 2],
+    seasonNote: "11~2월은 비가 적고 아침 최저 16~20℃로 선선해 여행하기 가장 좋습니다. 3~4월은 낮 최고 35℃ 이상으로 덥고, 5~10월은 우기입니다.",
+    transport: estimate(
+      [
+        { route: "치앙마이 공항 → 님만해민·구시가지", mode: "공항 셔틀버스 A1 (40밧)", time: "경유 정류장에 따라 다름" },
+        { route: "치앙마이 공항 → 나이트바자", mode: "공항 셔틀버스 A2 (40밧)", time: "경유 정류장에 따라 다름" },
+        { route: "치앙마이 공항 → 시내", mode: "공항 택시·차량 호출 (약 150밧)", time: "약 10~20분" },
+      ],
+      ref1109("치앙마이 국제공항 공식 교통 안내 (태국공항공사)", "https://chiangmai.airportthai.co.th/service/transportation/detail/145"),
+      "셔틀버스 노선·요금은 공항 공식 안내, 택시 요금과 소요 시간은 여행 안내서 기준",
+    ),
+    foods: [
+      { name: "카오소이", note: "코코넛 커리 국물에 달걀면을 넣은 북부 국수" },
+      { name: "싸이우아", note: "허브와 향신료를 넣어 구운 북부식 소시지" },
+      { name: "깽항레", note: "돼지고기를 생강·타마린드로 졸인 커리" },
+    ],
+    highlights: [
+      { name: "왓 프라탓 도이수텝", note: "산 위 황금 불탑과 시내 전망" },
+      { name: "구시가지·타패 게이트", note: "해자와 성벽 안에 옛 사원이 모인 중심가" },
+      { name: "선데이 워킹 스트리트", note: "일요일 저녁 구시가지에 열리는 야시장" },
+      { name: "님만해민", note: "카페와 편집숍이 모인 거리" },
+    ],
+    scores: { food: 5, shopping: 3, sightseeing: 4, nature: 4, relaxation: 5, mobility: 3 },
+  },
+  phuket: {
+    intro:
+      "푸껫(푸켓)은 안다만해에 접한 태국 최대의 섬이자 대표 해변 휴양지입니다. 빠통·까따·까론 등 서해안 해변을 따라 리조트가 늘어서 있고, 배를 타고 피피섬과 팡아만으로 섬 투어를 떠나기 좋습니다. 12~3월 건기가 성수기입니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 6시간 35분", HKT, "KAYAK 직항 평균 6시간 36분"),
+    costs: {
+      flight: estimate(
+        { min: 410_000, max: 650_000 },
+        HKT,
+        "KAYAK '일반적인 금액' 405,120~651,673원 반올림",
+      ),
+      stay: estimate(
+        { min: 70_000, max: 110_000 },
+        ref1109("HotelsCombined 푸껫 4성급·빠통 호텔 평균 요금", "https://www.hotelscombined.co.kr/Place/Phuket-City-4-Star-Hotels.4sr.23911.ksp"),
+        "빠통 전체 호텔 당일 평균 141,966원 ~ 푸껫 4성급 평균 221,268원의 절반. 3성급 평균은 출처에 없음. Trip.com 등급별 평균은 이보다 2~3배 높게 나와 참고하지 않음",
+      ),
+      food: estimate(
+        { min: 25_000, max: 40_000 },
+        ref1109("Numbeo 푸껫 생활비", "https://www.numbeo.com/cost-of-living/in/Phuket?displayCurrency=KRW"),
+        `${SEA_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 10_000, max: 25_000 },
+        ref1109("Numbeo 푸껫 교통비 · 피피섬 국립공원 입장료 안내(Thai National Parks)", "https://www.thainationalparks.com/hat-noppharat-thara-mu-ko-phi-phi-national-park"),
+        `대중교통 4회 ~ 여기에 피피섬 국립공원 외국인 성인 입장료 200~400밧. 공식 요금표를 찾지 못해 안내 사이트·보도 기준이며, 섬 투어 보트 요금은 별도. ${FX_SEA_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [32.1, 22.9, 66.2], [33.2, 23.1, 32.0], [33.6, 23.7, 117.2], [33.5, 24.2, 143.7],
+        [32.4, 24.6, 277.5], [31.8, 24.6, 314.0], [31.5, 24.6, 260.4], [31.3, 24.7, 378.2],
+        [30.9, 24.1, 399.2], [31.0, 23.7, 370.5], [31.4, 23.5, 219.0], [31.3, 23.1, 86.4],
+      ],
+      wmo1109("푸껫 공항 관측소", "Region-2-WMO-Normals-9120/Thailand/CSV/PhuketAirport_48565.csv"),
+    ),
+    bestMonths: [12, 1, 2, 3],
+    seasonNote: "12~3월은 비가 적은 건기라 해변 여행에 가장 좋습니다. 5~10월은 월 260~400mm의 비가 내리는 우기로 바다가 거칠어질 수 있습니다.",
+    transport: estimate(
+      [
+        { route: "푸껫 공항 → 빠통·까론·까따", mode: "스마트버스 (100밧)", time: "약 1시간" },
+        { route: "푸껫 공항 → 푸껫타운", mode: "공항버스 8411 (약 100밧)", time: "약 1시간 30분" },
+        { route: "푸껫 공항 → 빠통", mode: "택시 (600~700밧+공항 수수료 100밧)", time: "약 50~60분" },
+      ],
+      ref1109("푸껫 국제공항 공식 교통 안내 (태국공항공사) · Phuket 101", "https://phuket.airportthai.co.th/service/transportation/detail/1175"),
+      "버스 노선과 스마트버스 요금은 공항 공식 안내, 소요 시간과 택시 요금은 여행 안내서 기준",
+    ),
+    foods: [
+      { name: "똠얌꿍", note: "새우를 넣은 맵고 새콤한 태국식 수프" },
+      { name: "미 홋끼엔", note: "푸껫 화교식 해산물 볶음면" },
+      { name: "해산물 바비큐", note: "해변과 시장에서 먹는 생선·새우 구이" },
+    ],
+    highlights: [
+      { name: "피피섬", note: "보트 투어로 가는 국립공원 섬" },
+      { name: "빠통 비치", note: "방라로드 나이트라이프로 유명한 번화가 해변" },
+      { name: "빅 부다", note: "섬 남부 언덕 위의 대형 불상과 전망" },
+      { name: "푸껫 올드타운", note: "시노-포르투갈풍 건물이 늘어선 구시가지" },
+    ],
+    scores: { food: 4, shopping: 3, sightseeing: 3, nature: 5, relaxation: 5, mobility: 2 },
+  },
+  kotakinabalu: {
+    intro:
+      "코타키나발루는 보르네오섬 북서쪽, 말레이시아 사바주의 주도입니다. 앞바다 툰쿠 압둘 라만 해양공원에서 섬 호핑과 스노클링을 즐기고, 해 질 무렵에는 바닷가 노을을 보러 갑니다. 동남아 최고봉 중 하나인 키나발루산으로 가는 출발점이기도 합니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 5시간 30분", BKI, "KAYAK 직항 평균 5시간 33분"),
+    costs: {
+      flight: estimate(
+        { min: 310_000, max: 460_000 },
+        BKI,
+        "KAYAK '일반적인 금액' 313,449~460,487원 반올림",
+      ),
+      stay: estimate(
+        { min: 35_000, max: 40_000 },
+        ref1109("HotelsCombined 코타키나발루 연평균 호텔 요금", "https://www.hotelscombined.co.kr/Place/Kota-Kinabalu-4-Star-Hotels.4sr.28359.ksp"),
+        "3성급 69,223원·4성급 80,870원의 절반",
+      ),
+      food: estimate(
+        { min: 20_000, max: 25_000 },
+        ref1109("Numbeo 코타키나발루 생활비", "https://www.numbeo.com/cost-of-living/in/Kota-Kinabalu?displayCurrency=KRW"),
+        `${SEA_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 15_000 },
+        ref1109("Numbeo 코타키나발루 교통비 · 사바 국립공원청 툰쿠 압둘 라만 공원 요금", "https://www.sabahparks.org.my/tunku-abdul-rahman-park"),
+        `택시 5km 1회 ~ 여기에 툰쿠 압둘 라만 해양공원 외국인 성인 RM25. 섬까지 가는 보트 요금은 별도. ${FX_SEA_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [31.3, 23.5, 140.7], [31.4, 23.6, 78.1], [32.1, 23.9, 93.1], [33.0, 24.5, 123.4],
+        [33.1, 24.7, 212.3], [32.6, 24.4, 283.9], [32.3, 24.1, 288.3], [32.4, 24.1, 278.6],
+        [32.2, 24.0, 287.3], [31.8, 24.0, 387.3], [31.9, 24.0, 283.3], [31.7, 23.9, 261.8],
+      ],
+      wmo1109("코타키나발루 관측소", "Region-5-WMO-Normals-9120/Malaysia/CSV/KotaKinabalu_96471.csv"),
+    ),
+    bestMonths: [2, 3, 4],
+    seasonNote: "1년 내내 낮 최고 31~33℃로 덥습니다. 2~4월이 가장 건조하고, 10월은 월 387mm로 비가 가장 많습니다.",
+    transport: estimate(
+      [
+        { route: "코타키나발루 공항 → 시내", mode: "쿠폰 택시 (약 RM30)", time: "약 20분" },
+        { route: "코타키나발루 공항 → 시내", mode: "공항버스 (약 RM5)", time: "약 25~30분" },
+      ],
+      ref1109("Southeast Asia Backpacker 코타키나발루 공항 안내", "https://southeastasiabackpacker.com/airport-kota-kinabalu/"),
+      "공항 공식 페이지에서 요금을 확인하지 못해 여행 안내서 기준. 공항은 시내에서 약 8km",
+    ),
+    foods: [
+      { name: "사바 해산물", note: "워터프런트 식당에서 골라 요리하는 생선·새우·게" },
+      { name: "나시 르막", note: "코코넛 밥에 삼발 소스를 곁들인 아침 식사" },
+      { name: "응아우 미엔", note: "진한 소고기 육수의 사바식 국수" },
+    ],
+    highlights: [
+      { name: "툰쿠 압둘 라만 해양공원", note: "섬 호핑과 스노클링을 하는 앞바다 섬들" },
+      { name: "탄중아루 해변", note: "공항 근처의 노을 명소" },
+      { name: "코타키나발루 시티 모스크", note: "물 위에 떠 있는 듯한 이슬람 사원" },
+      { name: "키나발루 국립공원", note: "키나발루산을 품은 유네스코 세계유산" },
+    ],
+    scores: { food: 4, shopping: 3, sightseeing: 3, nature: 5, relaxation: 5, mobility: 3 },
+  },
+  boracay: {
+    intro:
+      "보라카이는 필리핀 파나이섬 북서쪽 끝의 작은 섬으로, 약 4km 길이의 화이트비치와 석양으로 유명합니다. 인천에서 칼리보 공항까지 직항으로 간 뒤 차량과 배를 갈아타야 섬에 들어갈 수 있습니다. 바다 액티비티와 휴양을 함께 즐기기 좋습니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 4시간 35분", KLO, "KAYAK 인천→칼리보 직항 평균 4시간 35분. 섬까지 육로·배로 2시간 안팎 추가"),
+    costs: {
+      flight: estimate(
+        { min: 310_000, max: 520_000 },
+        KLO,
+        "KAYAK '일반적인 금액' 306,295~521,108원 반올림",
+      ),
+      stay: estimate(
+        { min: 70_000, max: 180_000 },
+        ref1109("Trip.com 보라카이 3성급·4성급 호텔 평균 요금", "https://kr.trip.com/hotels/star3/city/ph/boracay.html"),
+        "3성급 평일 139,200원 ~ 4성급 주말 358,253원의 절반",
+      ),
+      food: estimate(
+        { min: 25_000, max: 35_000 },
+        ref1109("Numbeo 보라카이 생활비", "https://www.numbeo.com/cost-of-living/in/Boracay-Philippines?displayCurrency=KRW"),
+        `${SEA_FOOD}, 원화 표시. 표본이 적은 자료`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 15_000 },
+        ref1109("보라카이 iPass 공식 포털 (환경세·터미널 이용료)", "https://www.boracayipass.ph/ipassApplication"),
+        `트라이시클 4회(₱25~50) ~ 여기에 입도 시 1회 내는 환경세 ₱300·터미널 이용료 ₱150. 트라이시클 요금은 여행 안내서 기준. ${FX_SEA_1109}`,
+      ),
+    },
+    weather: normals(
+      [
+        [28.9, 24.8, 83.6], [29.3, 24.8, 63.1], [30.4, 25.2, 62.3], [31.6, 25.9, 65.1],
+        [32.3, 25.9, 142.2], [31.9, 25.5, 283.9], [31.4, 25.2, 274.4], [31.5, 25.2, 197.6],
+        [31.5, 25.1, 219.2], [31.0, 25.2, 305.1], [30.7, 25.6, 212.9], [29.6, 25.2, 227.7],
+      ],
+      wmo1109("로하스시티 관측소 (보라카이에서 동쪽 약 100km, 가장 가까운 평년값 관측소)", "Region-5-WMO-Normals-9120/Philippines/CSV/RoxasCityCapiz_98538.csv"),
+    ),
+    bestMonths: [1, 2, 3, 4],
+    seasonNote: "1~4월은 월 강수량 60~80mm대로 가장 건조하고, 6~10월은 월 200~300mm의 비가 내리는 우기입니다. 기온은 1년 내내 낮 최고 29~32℃입니다.",
+    transport: estimate(
+      [
+        { route: "칼리보 공항 → 카티클란 제티포트", mode: "승합차·버스 (₱180~250)", time: "약 1시간 30분~2시간" },
+        { route: "카티클란 제티포트 → 보라카이 카그반항", mode: "방카 보트", time: "약 10~15분" },
+        { route: "카그반항 → 화이트비치 숙소", mode: "e-트라이시클", time: "약 5~20분" },
+      ],
+      ref1109("My Boracay Guide 카티클란→보라카이 이동 안내", "https://myboracayguide.com/info/how-to-get-from-caticlan-to-boracay-29"),
+      "여행 안내서 기준. 환경세·터미널 이용료는 보라카이 iPass 공식 포털에서 확인",
+    ),
+    foods: [
+      { name: "레촌", note: "통돼지를 숯불에 구운 필리핀 잔치 요리" },
+      { name: "시니강", note: "타마린드로 새콤하게 끓인 국물 요리" },
+      { name: "망고 셰이크", note: "필리핀 망고로 만든 대표 음료" },
+    ],
+    highlights: [
+      { name: "화이트비치", note: "스테이션 1~3으로 나뉜 섬 서쪽의 대표 해변" },
+      { name: "푸카셸 비치", note: "섬 북쪽의 한적한 해변" },
+      { name: "파라우 세일링", note: "전통 돛단배를 타고 보는 석양" },
+      { name: "루호산 전망대", note: "섬에서 가장 높은 곳의 전망대" },
+    ],
+    scores: { food: 3, shopping: 2, sightseeing: 3, nature: 5, relaxation: 5, mobility: 2 },
   },
 } satisfies Record<DestinationImageKey, DestinationDetail>;
 
