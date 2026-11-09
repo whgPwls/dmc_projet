@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { feedAlternates } from "@/lib/site";
-import { destinationSummaries, getArea, getDestinationImage } from "@/data/travel/destinations";
+import { areas, destinationSummaries, getArea, getDestinationImage } from "@/data/travel/destinations";
 import { destinationDetails, estimateTripCost } from "@/data/travel/details";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
@@ -10,7 +10,7 @@ import { DestinationBrowser, type DestinationCard } from "@/components/travel/De
 
 export const metadata: Metadata = {
   title: "해외여행지 둘러보기",
-  description: `일본·중화권·동남아·유럽·미주 ${destinationSummaries.length}개 해외여행지의 1인 예상 경비, 추천 일정, 여행하기 좋은 달을 한눈에 비교하고 여행지별 상세 정보를 확인하세요.`,
+  description: `${areas.join(", ")} ${destinationSummaries.length}개 해외여행지의 1인 예상 경비, 추천 일정, 여행하기 좋은 달을 한눈에 비교하고 여행지별 상세 정보를 확인하세요.`,
   alternates: { canonical: "/travel", types: feedAlternates },
 };
 

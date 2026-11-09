@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { feedAlternates, siteConfig } from "@/lib/site";
+import { destinationSummaries } from "@/data/travel/destinations";
 import { Hero } from "@/components/home/Hero";
 import { ConditionShortcuts } from "@/components/home/ConditionShortcuts";
+import { PopularDestinations } from "@/components/home/PopularDestinations";
 import { FeatureShowcase } from "@/components/home/FeatureShowcase";
 import { TodayChoice } from "@/components/home/TodayChoice";
 
 export const metadata: Metadata = {
-  title: { absolute: `${siteConfig.name} — 예산·기간·인원으로 찾는 해외여행` },
-  description:
-    "예산, 여행 기간, 인원, 여행 목적을 넣으면 조건에 맞는 해외여행지와 1인·전체 예상 경비, 월별 날씨를 보여드립니다. 여행지를 비교하고 내 예산으로 일정을 직접 짜보세요.",
+  title: { absolute: `${siteConfig.name} — 해외여행 경비 계산·여행지 추천` },
+  description: `오사카·다낭·방콕·파리 등 ${destinationSummaries.length}개 해외여행지의 1인 여행 경비와 월별 날씨를 비교하세요. 예산·기간·인원을 넣으면 조건에 맞는 여행지를 추천하고, 내 예산으로 여행 경비를 직접 계산해 볼 수 있습니다.`,
   alternates: { canonical: "/", types: feedAlternates },
 };
 
@@ -17,6 +18,7 @@ export default function Home() {
     <>
       <Hero />
       <ConditionShortcuts />
+      <PopularDestinations />
       <FeatureShowcase />
       <TodayChoice />
     </>
