@@ -321,6 +321,33 @@ export const destinationSummaries: DestinationSummary[] = [
     tagline: "맑은 바다와 마나가하섬, 가까운 휴양지",
     tags: ["마나가하섬", "스노클링", "가족 여행"],
   },
+  {
+    slug: "dubai",
+    name: "두바이",
+    nameEn: "Dubai",
+    country: "아랍에미리트",
+    region: "두바이",
+    tagline: "사막 위에 세운 초고층 도시",
+    tags: ["부르즈 칼리파", "쇼핑", "사막 사파리"],
+  },
+  {
+    slug: "istanbul",
+    name: "이스탄불",
+    nameEn: "Istanbul",
+    country: "튀르키예",
+    region: "마르마라",
+    tagline: "유럽과 아시아가 만나는 보스포루스의 도시",
+    tags: ["아야소피아", "그랜드 바자르", "보스포루스"],
+  },
+  {
+    slug: "ulaanbaatar",
+    name: "울란바토르",
+    nameEn: "Ulaanbaatar",
+    country: "몽골",
+    region: "몽골 중부",
+    tagline: "끝없는 초원과 별이 쏟아지는 밤",
+    tags: ["테를지 국립공원", "게르 숙박", "승마"],
+  },
 ];
 
 export function getDestinationImage(slug: DestinationImageKey) {
@@ -328,7 +355,7 @@ export function getDestinationImage(slug: DestinationImageKey) {
 }
 
 /** 목록 필터용 지역 묶음 */
-export const areas = ["일본", "중화권", "동남아", "유럽", "미주·대양주"] as const;
+export const areas = ["일본", "중화권", "동남아", "유럽", "미주·대양주", "중동·기타"] as const;
 export type Area = (typeof areas)[number];
 
 /** 나라 → 지역. 새 나라를 추가하면 여기에도 한 줄 추가한다 (빠지면 타입 오류 대신 빌드 시 에러로 알린다). */
@@ -354,6 +381,9 @@ const areaByCountry: Record<string, Area> = {
   미국: "미주·대양주",
   호주: "미주·대양주",
   "미국령 북마리아나 제도": "미주·대양주",
+  아랍에미리트: "중동·기타",
+  튀르키예: "중동·기타",
+  몽골: "중동·기타",
 };
 
 export function getArea(d: DestinationSummary): Area {

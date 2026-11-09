@@ -138,6 +138,18 @@ const tripCom = (city: string, slug: string) => ref(`Trip.com ${city} 3성급 �
 const numbeo = (label: string, city: string) => ref(label, `https://www.numbeo.com/cost-of-living/in/${city}`);
 const JP_FOOD = "저가 식당 2끼+패스트푸드 1끼+생수 ~ 저가 식당 2끼+중급 식당 1끼+커피";
 
+/** 2026-11-09 조사분 (중동·기타 권역) */
+const ref1109 = (name: string, url: string): Source => ({ name, url, retrievedAt: "2026-11-09" });
+const kayak1109 = (label: string, url: string) => ref1109(`KAYAK ${label} 노선 페이지`, url);
+const wmo1109 = (station: string, path: string) =>
+  ref1109(`WMO 기후평년값 1991~2020 · ${station} (NOAA NCEI 보관)`, `https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/${path}`);
+const DXB = kayak1109("인천→두바이", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Dubai-DXB");
+const IST = kayak1109("인천→이스탄불", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Istanbul-IST");
+const UBN = ref1109("KAYAK 인천→몽골 항공권 페이지", "https://www.kayak.co.kr/항공권/서울-인천국제공항-ICN/몽골-MN0");
+const FX_AED = "1AED=367.15원 (x-rates.com, 2026-11-09)";
+const FX_TRY = "1TRY=27.12원 (ExchangeRate-API, 2026-11-09)";
+const FX_MNT = "1USD=1,361.40원 (ExchangeRate-API, 2026-11-09) · ₮ 금액은 Numbeo 원화 표시 기준(₮1≈0.375원)";
+
 const jma = (station: string, precNo: number, blockNo: number): Source => ({
   name: `일본 기상청(JMA) 평년값 1991~2020 · ${station} 관측소`,
   url: `https://www.data.jma.go.jp/obd/stats/etrn/view/nml_sfc_ym.php?prec_no=${precNo}&block_no=${blockNo}`,
@@ -2014,6 +2026,184 @@ export const destinationDetails = {
       { name: "그로토", note: "다이버들이 찾는 천연 바다 동굴" },
     ],
     scores: { food: 2, shopping: 3, sightseeing: 2, nature: 5, relaxation: 5, mobility: 2 },
+  },
+  dubai: {
+    intro:
+      "두바이는 세계 최고층 빌딩 부르즈 칼리파와 초대형 쇼핑몰, 사막 사파리가 한 도시에 모인 중동의 허브입니다. 올드 두바이의 수크(전통시장)와 아브라 수상택시에서는 옛 무역항의 분위기도 느낄 수 있습니다. 6~9월은 낮 기온이 40℃를 넘어 겨울철 방문이 많습니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 10시간 25분", DXB, "KAYAK 직항 평균 10시간 24분"),
+    costs: {
+      flight: estimate(
+        { min: 680_000, max: 1_460_000 },
+        DXB,
+        "KAYAK '일반적인 금액' 682,881~1,457,888원 반올림",
+      ),
+      stay: estimate(
+        { min: 70_000, max: 130_000 },
+        ref1109("HotelsCombined 두바이 연평균 호텔 요금", "https://www.hotelscombined.co.kr/Place/Dubai.htm"),
+        "4성급 135,605원·3성급 256,022원의 절반 (출처 표기 그대로이며 4성급이 3성급보다 낮게 나옴)",
+      ),
+      food: estimate(
+        { min: 60_000, max: 100_000 },
+        ref1109("Numbeo 두바이 생활비", "https://www.numbeo.com/cost-of-living/in/Dubai?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 10_000, max: 75_000 },
+        ref1109("Numbeo 두바이 교통비 · 두바이 관광청 부르즈 칼리파 앳 더 톱 예매 페이지", "https://experiences.visitdubai.com/at-the-top-burj-khalifa-get-your-tickets"),
+        `대중교통 4회(1회 약 1,927원) ~ 여기에 부르즈 칼리파 앳 더 톱 124·125층 비혼잡 시간대 AED 189부터. ${FX_AED}`,
+      ),
+    },
+    weather: normals(
+      [
+        [24.4, 15.3, 20.8], [26.1, 16.4, 9.9], [28.9, 18.6, 21.7], [33.7, 22.3, 3.3],
+        [38.2, 26.1, 0.1], [40.3, 28.6, 0.0], [41.5, 31.2, 1.1], [41.9, 31.5, 0.0],
+        [39.5, 28.9, 0.0], [35.9, 25.4, 1.5], [30.7, 21.1, 5.9], [26.5, 17.3, 14.8],
+      ],
+      wmo1109("두바이 국제공항 관측소", "Region-2-WMO-Normals-9120/UAE/CSV/DubaiIntlAirport_41194.csv"),
+    ),
+    bestMonths: [11, 12, 1, 2, 3],
+    seasonNote: "11~3월은 낮 최고 24~31℃로 쾌적하지만, 6~9월은 낮 최고 40℃ 안팎으로 더워 야외 활동이 어렵습니다. 비는 거의 오지 않습니다.",
+    transport: estimate(
+      [
+        { route: "두바이 공항 1·3터미널 → 시내 중심", mode: "메트로 레드라인", time: "약 15~20분" },
+        { route: "두바이 공항 → 시내", mode: "택시 (기본요금 AED 25 + 거리 요금)", time: "교통 상황에 따라 다름" },
+      ],
+      ref1109("위키보이지 두바이 · 두바이 공항 공식 교통 안내", "https://dubaiairports.ae/transport/metro"),
+      "노선·택시 기본요금은 두바이 공항 공식 안내, 메트로 소요 시간은 여행 안내서(위키보이지) 기준",
+    ),
+    foods: [
+      { name: "샤와르마", note: "얇게 썬 구운 고기를 빵에 싸 먹는 길거리 음식" },
+      { name: "알 마크부스", note: "향신료 밥에 고기나 생선을 올린 에미리트 전통 요리" },
+      { name: "루카이맛", note: "대추야자 시럽을 뿌린 튀김 경단 디저트" },
+    ],
+    highlights: [
+      { name: "부르즈 칼리파", note: "124·125층 전망대에서 보는 도시와 사막" },
+      { name: "두바이 몰·두바이 분수", note: "초대형 쇼핑몰과 저녁 분수 쇼" },
+      { name: "알 파히디 역사지구", note: "바람탑 가옥과 아브라 수상택시, 금·향신료 수크" },
+      { name: "사막 사파리", note: "사륜구동 듄 드라이브와 사막 캠프 저녁" },
+    ],
+    scores: { food: 4, shopping: 5, sightseeing: 4, nature: 3, relaxation: 4, mobility: 4 },
+  },
+  istanbul: {
+    intro:
+      "이스탄불은 보스포루스 해협을 사이에 두고 유럽과 아시아에 걸쳐 있는 튀르키예(터키) 최대 도시입니다. 비잔틴과 오스만 제국의 수도였던 만큼 아야소피아, 톱카프 궁전, 블루 모스크가 구시가지에 모여 있습니다. 그랜드 바자르 구경과 해협을 건너는 페리, 케밥과 바클라바도 빼놓을 수 없습니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightTime: estimate("약 12시간", IST, "KAYAK 직항 평균 12시간 1분"),
+    costs: {
+      flight: estimate(
+        { min: 750_000, max: 1_210_000 },
+        IST,
+        "KAYAK '일반적인 금액' 747,778~1,213,104원 반올림",
+      ),
+      stay: estimate(
+        { min: 80_000, max: 130_000 },
+        ref1109("Trip.com 이스탄불 호텔 평균 요금", "https://kr.trip.com/hotels/istanbul-hotels-list-532/"),
+        "3성급 평일 164,014원 ~ 4성급 주말 258,776원의 절반",
+      ),
+      food: estimate(
+        { min: 55_000, max: 75_000 },
+        ref1109("Numbeo 이스탄불 생활비", "https://www.numbeo.com/cost-of-living/in/Istanbul?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 80_000 },
+        ref1109("Numbeo 이스탄불 교통비 · 톱카프 궁전 입장료 보도(TRHaber, 2026-06-17)", "https://www.trhaber.com.tr/fatih/topkapi-sarayi-nda-muzekart-gecerli-mi-2026-giris-ucreti-ne-kadar-h974444.html"),
+        `대중교통 4회(1회 약 1,209원) ~ 여기에 톱카프 궁전 외국인 2,750TL (하렘 별도). 공식 요금표를 확인하지 못해 언론 보도 기준. ${FX_TRY}`,
+      ),
+    },
+    weather: normals(
+      [
+        [9.2, 3.7, 74.4], [9.8, 3.7, 77.1], [12.4, 5.3, 60.5], [17.1, 8.6, 47.2],
+        [22.2, 13.4, 33.1], [26.9, 17.9, 31.0], [29.5, 20.5, 19.4], [29.7, 21.1, 22.9],
+        [25.8, 17.4, 42.5], [20.8, 13.6, 75.1], [15.8, 9.3, 70.4], [11.1, 5.7, 87.7],
+      ],
+      wmo1109("이스탄불 플로리아 관측소", "Region-6-WMO-Normals-9120/Turkiye/CSV/Florya_17636.csv"),
+    ),
+    bestMonths: [4, 5, 6, 9, 10],
+    seasonNote: "4~6월과 9~10월은 낮 최고 17~27℃로 걷기 좋고, 7~8월은 30℃ 가까이 덥습니다. 11~2월은 쌀쌀하고 비가 잦습니다.",
+    transport: estimate(
+      [
+        { route: "이스탄불 공항 → 가이레테페", mode: "M11 메트로 (M2로 갈아타 탁심)", time: "약 30분" },
+        { route: "이스탄불 공항 → 악사라이", mode: "하바이스트 공항버스", time: "약 90분" },
+      ],
+      ref1109("이스탄불 공항 공식 대중교통 안내 · M11 개통 보도(yasemin.com) · 위키보이지 이스탄불", "https://www.istairport.com/en/airport/airport-transportation/urban-transportation/public-transportation?locale=en"),
+      "노선은 공항 공식 안내, 소요 시간은 M11 개통 당시 발표(2024-01-30)와 여행 안내서 기준. 술탄아흐메트는 직행 노선이 없어 트램 등으로 환승",
+    ),
+    foods: [
+      { name: "케밥", note: "되네르·이스켄데르 등 구운 고기 요리" },
+      { name: "바클라바", note: "견과류와 시럽을 넣은 겹겹의 페이스트리" },
+      { name: "발릭 에크멕", note: "에미뇌뉘 선착장의 고등어 샌드위치" },
+    ],
+    highlights: [
+      { name: "아야소피아", note: "비잔틴 건축의 걸작, 지금은 모스크" },
+      { name: "톱카프 궁전", note: "오스만 술탄의 궁전과 하렘" },
+      { name: "그랜드 바자르", note: "수천 개 상점이 모인 지붕 덮인 시장" },
+      { name: "보스포루스 페리", note: "유럽·아시아 해안을 함께 보는 뱃길" },
+    ],
+    scores: { food: 5, shopping: 5, sightseeing: 5, nature: 3, relaxation: 3, mobility: 4 },
+  },
+  ulaanbaatar: {
+    intro:
+      "울란바토르는 몽골의 수도로, 테를지 국립공원과 고비 사막 같은 대자연 투어의 출발점입니다. 시내에서는 간단 사원과 수흐바타르 광장을 둘러보고, 교외로 나가면 게르 숙박과 승마, 쏟아지는 별을 즐길 수 있습니다. 여행하기 좋은 시기는 짧은 여름입니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 3시간 40분", UBN, "KAYAK 몽골행 직항 평균 3시간 41분"),
+    costs: {
+      flight: estimate(
+        { min: 500_000, max: 585_000 },
+        UBN,
+        "울란바토르 노선 페이지에 '일반적인 금액'이 없어 몽골행 페이지의 시간대별 평균 왕복 500,301원(오전)~583,975원(밤) 사용. 7~8월 성수기 평균 570,686~582,743원",
+      ),
+      stay: estimate(
+        { min: 60_000, max: 80_000 },
+        ref1109("Trip.com 울란바토르 3성급·4성급 호텔 평균 요금", "https://www.trip.com/hotels/star3/city/mn/ulaanbaatar.html"),
+        `3성급 $87 ~ 4성급 주말 $119의 절반. ${FX_MNT}`,
+      ),
+      food: estimate(
+        { min: 25_000, max: 40_000 },
+        ref1109("Numbeo 울란바토르 생활비", "https://www.numbeo.com/cost-of-living/in/Ulaanbaatar?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 10_000 },
+        ref1109("Numbeo 울란바토르 교통비 · 칭기스칸 기마상 입장료 안내", "https://genghiskhanstatue.com/"),
+        `대중교통 4회(₮1,000)+택시 3km 1회 ~ 여기에 칭기스칸 기마상 ₮20,000. 입장료는 비공식 안내 사이트 기준. 테를지·고비 투어 비용은 포함하지 않음. ${FX_MNT}`,
+      ),
+    },
+    weather: normals(
+      [
+        [-15.5, -25.6, 2.1], [-9.4, -21.7, 2.8], [-0.2, -12.6, 4.6], [10.4, -3.3, 8.4],
+        [17.8, 3.5, 21.7], [23.1, 10.3, 47.2], [25.2, 13.5, 74.5], [23.0, 11.1, 65.4],
+        [17.2, 4.1, 27.9], [7.7, -4.5, 8.6], [-4.8, -15.1, 6.3], [-13.7, -22.9, 3.5],
+      ],
+      ref1109("위키백과 울란바토르 기후표 (Pogoda.ru.net 1991~2020 평년값 인용)", "https://en.wikipedia.org/wiki/Ulaanbaatar"),
+      "estimate",
+    ),
+    bestMonths: [6, 7, 8],
+    seasonNote: "6~8월은 낮 최고 23~25℃로 초원 여행에 좋지만 비가 이때 몰립니다. 11~3월은 최저 영하 15~25℃의 혹한입니다.",
+    transport: estimate(
+      [
+        { route: "칭기스칸 공항 → 수흐바타르 광장", mode: "공항버스 X19 (₮15,000)", time: "약 1시간" },
+        { route: "칭기스칸 공항 → 시내 중심", mode: "공항 공식 택시 (₮120,000)", time: "약 30~40분" },
+      ],
+      ref1109("울란바토르 공항 공식 택시·대중교통 안내", "https://en.ulaanbaatar-airport.mn/vip-taxi"),
+      "택시 요금은 공항 공식 안내, 버스 노선·요금과 소요 시간은 2026년 5월 여행자 후기 기준. 공항은 시내에서 약 50km",
+    ),
+    foods: [
+      { name: "허르헉", note: "달군 돌로 익히는 유목민식 양고기 요리" },
+      { name: "보즈", note: "양고기 소를 넣은 몽골식 찐만두" },
+      { name: "수테차", note: "우유와 소금을 넣은 몽골식 밀크티" },
+    ],
+    highlights: [
+      { name: "테를지 국립공원", note: "거북바위와 게르 캠프, 승마 체험" },
+      { name: "칭기스칸 기마상", note: "높이 40m 기마상과 전망대" },
+      { name: "간단 사원", note: "몽골 최대의 티베트 불교 사원" },
+      { name: "수흐바타르 광장", note: "정부청사와 칭기스칸 좌상이 있는 도심 광장" },
+    ],
+    scores: { food: 2, shopping: 2, sightseeing: 3, nature: 5, relaxation: 3, mobility: 2 },
   },
 } satisfies Record<DestinationImageKey, DestinationDetail>;
 

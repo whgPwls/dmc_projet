@@ -414,6 +414,42 @@ export const destinationImages = {
       license: "CC BY-SA 4.0",
     },
   },
+  dubai: {
+    src: "/images/destinations/dubai.jpg",
+    alt: "비즈니스 베이 수로 너머로 보이는 부르즈 칼리파와 두바이 야경",
+    width: 1280,
+    height: 853,
+    credit: {
+      author: "Robert Bock",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Dubai_skyline_unsplash.jpg",
+      license: "CC0",
+    },
+  },
+  istanbul: {
+    src: "/images/destinations/istanbul.jpg",
+    alt: "맑은 하늘 아래 네 개의 첨탑이 선 아야소피아",
+    width: 1280,
+    height: 854,
+    credit: {
+      author: "Arild Vågen",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Mars_2013.jpg",
+      license: "CC BY-SA 3.0",
+    },
+  },
+  ulaanbaatar: {
+    src: "/images/destinations/ulaanbaatar.jpg",
+    alt: "테를지 국립공원 거북바위 앞 초원의 게르 캠프",
+    width: 1280,
+    height: 960,
+    credit: {
+      author: "Chinneeb",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Tourist_ger_camp_in_Terelj.jpg",
+      license: "CC BY 4.0",
+    },
+  },
 } satisfies Record<string, ImageAsset>;
 
 export type DestinationImageKey = keyof typeof destinationImages;
