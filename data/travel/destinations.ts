@@ -524,6 +524,42 @@ export const destinationSummaries: DestinationSummary[] = [
     tagline: "미술관과 타파스, 밤이 활기찬 수도",
     tags: ["프라도 미술관", "왕궁", "톨레도 근교"],
   },
+  {
+    slug: "maldives",
+    name: "몰디브",
+    nameEn: "Maldives",
+    country: "몰디브",
+    region: "말레·북말레 환초",
+    tagline: "에메랄드빛 섬의 휴식",
+    tags: ["허니문", "수상 빌라", "스노클링"],
+  },
+  {
+    slug: "cairo",
+    name: "카이로",
+    nameEn: "Cairo",
+    country: "이집트",
+    region: "카이로·기자",
+    tagline: "피라미드 앞에 서다",
+    tags: ["피라미드", "고대 문명", "나일강"],
+  },
+  {
+    slug: "abudhabi",
+    name: "아부다비",
+    nameEn: "Abu Dhabi",
+    country: "아랍에미리트",
+    region: "아부다비",
+    tagline: "하얀 모스크와 예술의 수도",
+    tags: ["그랜드 모스크", "루브르 아부다비", "야스 섬"],
+  },
+  {
+    slug: "doha",
+    name: "도하",
+    nameEn: "Doha",
+    country: "카타르",
+    region: "도하",
+    tagline: "박물관과 수크의 걸프 수도",
+    tags: ["이슬람 예술 박물관", "수크 와키프", "사막 투어"],
+  },
 ];
 
 export function getDestinationImage(slug: DestinationImageKey) {
@@ -564,6 +600,9 @@ const areaByCountry: Record<string, Area> = {
   아랍에미리트: "중동·기타",
   튀르키예: "중동·기타",
   몽골: "중동·기타",
+  몰디브: "중동·기타",
+  이집트: "중동·기타",
+  카타르: "중동·기타",
 };
 
 export function getArea(d: DestinationSummary): Area {

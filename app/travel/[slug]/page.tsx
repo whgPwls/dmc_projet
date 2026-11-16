@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/seo";
 import { groupCost } from "@/lib/recommend";
 import { josaEun, josaWa, manwon, nightsLabel, wonRange } from "@/lib/format";
 import { destinationSummaries, getArea, getDestinationImage, type DestinationSummary } from "@/data/travel/destinations";
-import { destinationDetails, estimateTripCost, getDestination, isIndexable, type Destination } from "@/data/travel/details";
+import { destinationDetails, estimateTripCost, flightBasis, getDestination, isIndexable, type Destination } from "@/data/travel/details";
 import { scoreCriteria, SCORE_DISCLAIMER } from "@/data/score-criteria";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
@@ -55,23 +55,32 @@ function buildDescription(d: Destination): string {
     isSample
       ? `${d.name} ${nights} 여행 경비 구성(항공·숙박·식비·교통)과 월별 날씨를 정리했습니다.`
       : `${d.name} ${nights} 1인 예상 경비는 항공·숙박·식비·교통을 더해 약 ${wonRange(total)}입니다.`,
-    `여행하기 좋은 달은 ${monthList(d.bestMonths)}${
-      d.flightTime.status === "sample" ? "" : `, 인천${d.arrivalAirport ? `→${d.arrivalAirport}` : ""} 직항 ${d.flightTime.value}`
-    }.`,
+    `여행하기 좋은 달은 ${monthList(d.bestMonths)}${d.flightTime.status === "sample" ? "" : `, ${flightPhrase(d)}`}.`,
     `${foods}${sight ? `, ${sight}` : ""} 등 음식·볼거리와 공항에서 시내 가는 법까지 확인하세요.`,
   ];
   return parts.join(" ");
 }
 
+/** 설명문용 비행 문구: "인천 직항 약 2시간", "인천→간사이공항 직항 …", "인천에서 두바이 경유 …", "인천에서 콜롬보 경유 벨라나 국제공항까지 …" */
+function flightPhrase(d: Destination): string {
+  const t = d.flightTime.value;
+  if (d.flightVia) return `인천에서 ${d.flightVia} 경유${d.arrivalAirport ? ` ${d.arrivalAirport}까지` : ""} ${t}`;
+  return `인천${d.arrivalAirport ? `→${d.arrivalAirport}` : ""} 직항 ${t}`;
+}
+
+/** "중동·기타" 안에서 서로 가까운 중동 나라 (관련 여행지에서 같은 권역으로 본다) */
+const MIDDLE_EAST = new Set(["아랍에미리트", "카타르", "이집트", "튀르키예"]);
+
 /**
  * 관련 여행지 점수. 페이지에 보이는 데이터로 설명할 수 있는 기준만 쓴다.
  * 같은 나라 4 · 같은 권역 2 · 여행 특성 지표(1~5)가 비슷할수록 최대 2 · 1인 경비 중간값 차이 25% 이내 1 (50% 이내 0.5)
- * "중동·기타"는 여러 지역을 묶은 분류라 같은 권역으로 치지 않는다.
+ * "중동·기타"는 여러 지역을 묶은 분류라 같은 권역으로 치지 않고, 그 안의 중동 나라끼리만 "중동 권역"으로 묶는다.
  */
 function relatedScore(d: Destination, o: DestinationSummary): { score: number; reason: string } {
   const od = destinationDetails[o.slug];
   const sameCountry = o.country === d.country;
-  const sameArea = getArea(o) === getArea(d) && getArea(d) !== "중동·기타";
+  const sameMiddleEast = MIDDLE_EAST.has(d.country) && MIDDLE_EAST.has(o.country);
+  const sameArea = (getArea(o) === getArea(d) && getArea(d) !== "중동·기타") || sameMiddleEast;
   const axes = scoreCriteria.map((c) => c.axis);
   const traitGap = axes.reduce((sum, a) => sum + Math.abs(d.scores[a] - od.scores[a]), 0) / axes.length; // 0~4
   const mid = (r: { min: number; max: number }) => (r.min + r.max) / 2;
@@ -81,7 +90,7 @@ function relatedScore(d: Destination, o: DestinationSummary): { score: number; r
   const score =
     (sameCountry ? 4 : 0) + (sameArea ? 2 : 0) + Math.max(0, 2 - traitGap) + (costGap <= 0.25 ? 1 : costGap <= 0.5 ? 0.5 : 0);
   const reason = [
-    sameCountry ? `같은 ${d.country}` : sameArea ? `같은 ${getArea(d)} 권역` : "",
+    sameCountry ? `같은 ${d.country}` : sameArea ? `같은 ${sameMiddleEast ? "중동" : getArea(d)} 권역` : "",
     traitGap <= 0.5 ? "비슷한 여행 특성" : "",
     costGap <= 0.25 ? "비슷한 1인 경비" : "",
   ]
@@ -111,8 +120,8 @@ function buildFaqs(d: Destination) {
     {
       q: `인천에서 ${d.name}까지 비행시간은 얼마나 걸리나요?`,
       a: d.arrivalAirport
-        ? `${josaEun(d.name)} ${d.arrivalAirport}을 이용하며, 인천에서 ${d.arrivalAirport}까지 직항 기준 ${d.flightTime.value} 걸립니다. 공항에서 ${d.name}까지 가는 방법은 위 공항 교통 질문과 '공항에서 시내까지'에 정리했습니다.${d.flightTime.status === "sample" ? sampleNote : ""}`
-        : `인천에서 ${d.name}까지 직항 기준 ${d.flightTime.value} 걸립니다.${d.flightTime.status === "sample" ? sampleNote : ""}`,
+        ? `${josaEun(d.name)} ${d.arrivalAirport}을 이용하며, 인천에서 ${d.arrivalAirport}까지 ${flightBasis(d)} 기준 ${d.flightTime.value} 걸립니다.${d.flightVia ? " 인천에서 바로 가는 직항편은 없습니다." : ""} 공항에서 ${d.name}까지 가는 방법은 위 공항 교통 질문과 '공항에서 시내까지'에 정리했습니다.${d.flightTime.status === "sample" ? sampleNote : ""}`
+        : `인천에서 ${d.name}까지 ${flightBasis(d)} 기준 ${d.flightTime.value} 걸립니다.${d.flightVia ? " 인천에서 바로 가는 직항편은 없습니다." : ""}${d.flightTime.status === "sample" ? sampleNote : ""}`,
     },
     ...destinationFaqs(d),
   ];
@@ -258,7 +267,11 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
                 <dt className="text-[12px] text-muted">비행시간</dt>
                 <dd className="mt-1 text-[18px] font-bold tracking-[-0.03em]">
                   {d.flightTime.value.replace("약 ", "")}
-                  {d.arrivalAirport && <span className="block text-[12px] font-medium tracking-normal text-muted">{d.arrivalAirport}까지</span>}
+                  {(d.arrivalAirport || d.flightVia) && (
+                    <span className="block text-[12px] font-medium tracking-normal text-muted">
+                      {[d.flightVia && `${d.flightVia} 경유`, d.arrivalAirport && `${d.arrivalAirport}까지`].filter(Boolean).join(" · ")}
+                    </span>
+                  )}
                 </dd>
               </div>
               <div>
@@ -334,7 +347,7 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
 
         <Section id="transport" no="03" title="공항에서 시내까지">
           <p className="text-[15px] leading-7 text-muted">
-            인천 출발 직항 기준{d.arrivalAirport ? ` ${d.arrivalAirport}까지` : ""} 비행시간은{" "}
+            인천 출발 {flightBasis(d)} 기준{d.arrivalAirport ? ` ${d.arrivalAirport}까지` : ""} 비행시간은{" "}
             <strong className="font-semibold text-ink">{d.flightTime.value}</strong>입니다.
             {d.arrivalAirport && ` ${d.name}에 가려면 ${d.arrivalAirport}에서 아래 방법으로 이동합니다.`}
           </p>

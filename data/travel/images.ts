@@ -666,6 +666,54 @@ export const destinationImages = {
       license: "CC BY-SA 3.0",
     },
   },
+  maldives: {
+    src: "/images/destinations/maldives.jpg",
+    alt: "하늘에서 내려다본 몰디브 산호초 위의 작은 섬과 흰 모래사장, 야자수, 잔교로 이어진 수상 빌라들과 청록빛 바다",
+    width: 1280,
+    height: 853,
+    credit: {
+      author: "Dr. Ondřej Havelka (cestovatel) (User:HistoriaSalutis)",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Aerial_shot,_Maldives.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
+  cairo: {
+    src: "/images/destinations/cairo.jpg",
+    alt: "맑은 하늘 아래 모래 사막 위에 서 있는 기자의 세 피라미드와 앞쪽의 작은 피라미드들, 왼쪽 아래의 낙타와 사람들",
+    width: 1280,
+    height: 851,
+    credit: {
+      author: "Ricardo Liberato",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg",
+      license: "CC BY-SA 2.0",
+    },
+  },
+  abudhabi: {
+    src: "/images/destinations/abudhabi.jpg",
+    alt: "야자수가 양옆으로 늘어선 산책로 끝에 보이는 셰이크 자이드 그랜드 모스크의 흰 첨탑과 돔",
+    width: 1280,
+    height: 960,
+    credit: {
+      author: "Guilhem Vellut",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Sheikh_Zayed_Grand_Mosque_@_Abu_Dhabi_(15856602738).jpg",
+      license: "CC BY 2.0",
+    },
+  },
+  doha: {
+    src: "/images/destinations/doha.jpg",
+    alt: "이슬람 예술 박물관의 아치 회랑 너머로 보이는 도하 웨스트베이 고층 빌딩 야경과 물에 비친 불빛",
+    width: 1280,
+    height: 997,
+    credit: {
+      author: "Marek Śliwecki",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Doha_-_Museum_of_Islamic_Art.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
 } satisfies Record<string, ImageAsset>;
 
 export type DestinationImageKey = keyof typeof destinationImages;

@@ -36,6 +36,11 @@ export type DestinationDetail = {
    * 이때 flightTime은 이 공항까지의 시간이며, 화면에 "○○ 공항까지"로 표시된다. 공항 교통(transport)의 출발지와 같게 쓴다.
    */
   arrivalAirport?: string;
+  /**
+   * 인천 출발 직항이 없을 때 대표 경유지 (예: "두바이"). 있으면 flightTime은 1회 경유를 포함한 총 소요시간이며
+   * 화면에 "직항" 대신 "○○ 경유"로 표시된다 (flightBasis).
+   */
+  flightVia?: string;
   costs: DestinationCosts;
   /** 1월~12월 순서, 12개. 공식 평년값을 확보하기 전에는 비워둔다 (화면에 "준비 중" 표시). */
   weather?: Sourced<MonthlyWeather[]>;
@@ -182,6 +187,13 @@ const LIS = kayak1109("인천→리스본", "https://www.kayak.co.kr/flight-rout
 const MAD = kayak1109("인천→마드리드", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Madrid-Barajas-MAD");
 /** 유럽 2차 조사분 환율 */
 const FX_EU_1109 = "1EUR=1,517.02원 (유럽중앙은행 기준환율, 2026-11-06) · 1CHF=1,644.48원·1HUF=4.15원 (x-rates.com, 2026-11-09) · 1USD=1,361.40원 (ExchangeRate-API, 2026-11-09)";
+
+/** 2026-11-16 조사분 (중동·기타 권역 추가) */
+const ref1116 = (name: string, url: string): Source => ({ name, url, retrievedAt: "2026-11-16" });
+const FX_MALDIVES = "1USD=1,362원 (FRED DEXKOUS, 2026-11-06 1,361.89원), 1USD=15.42MVR (몰디브 통화청 MMA 기준 중간환율, 2026-10-31) → 1MVR≈88.3원";
+const FX_CAIRO = "1USD=1,336원, 1USD=53.74EGP(1EGP≈24.9원) (ExchangeRate-API open.er-api.com, 2026-11-16 00:02 UTC 기준)";
+const FX_ABUDHABI = "1AED=363.69원 · 1USD=1,335.64원 (x-rates.com, 2026-11-16)";
+const FX_DOHA = "1USD=1,335.64원, 1QAR=366.96원 (x-rates.com, 2026-11-16 11:27 UTC)";
 
 const jma = (station: string, precNo: number, blockNo: number): Source => ({
   name: `일본 기상청(JMA) 평년값 1991~2020 · ${station} 관측소`,
@@ -3320,6 +3332,240 @@ export const destinationDetails = {
     ],
     scores: { food: 5, shopping: 4, sightseeing: 5, nature: 2, relaxation: 3, mobility: 5 },
   },
+  maldives: {
+    intro:
+      "인도양 위에 흩어진 산호섬들로 이루어진 몰디브는 '1섬 1리조트'로 대표되는 세계적인 휴양지입니다. 투명한 라군 위 수상 빌라에서 머물며 바로 앞 산호초에서 스노클링과 다이빙을 즐길 수 있습니다. 관문인 말레에 들러 작은 수도의 모스크와 어시장을 둘러보는 것도 색다른 경험입니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    arrivalAirport: "벨라나 국제공항",
+    flightVia: "콜롬보",
+    flightTime: estimate("약 11시간 50분", ref1116("KAYAK 인천→말레 노선 페이지", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Male-MLE"), "KAYAK에 '현재 인천국제공항 - 말레 사이에는 직항편이 없습니다'로 명시. 경유지별 편도 최단 평균은 콜롬보(CMB) 경유 11시간 53분(약 11시간 50분으로 반올림). 1회 경유편은 쿠알라룸푸르·싱가포르 경유가 각 35%로 가장 흔함(싱가포르 경유 평균 15시간 30분)."),
+    costs: {
+      flight: estimate(
+        { min: 890_000, max: 1_300_000 },
+        ref1116("KAYAK 인천→말레 노선 페이지", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Male-MLE"),
+        "KAYAK 왕복 '일반적인 금액' 894,709~1,301,311원을 1만 원 단위로 반올림(경유편 기준).",
+      ),
+      stay: estimate(
+        { min: 620_000, max: 770_000 },
+        ref1116("HotelsCombined 몰디브 숙소 평균 요금", "https://www.hotelscombined.co.kr/Place/Maldives.htm"),
+        `몰디브 여행의 대표 형태를 리조트 숙박으로 보고, 리조트가 대부분인 몰디브 전체 평균 요금을 사용. 가장 저렴한 요일(토) 평균 1,236,693원과 가장 비싼 요일(금) 평균 1,542,468원의 각 절반(2인 1실 1인 몫)을 1만 원 단위로 반올림. 식사·리조트 이동 교통비는 미포함. 환율: ${FX_MALDIVES}`,
+      ),
+      food: estimate(
+        { min: 30_000, max: 45_000 },
+        ref1116("livingcost.org 말레 물가", "https://livingcost.org/cost/maldives/male"),
+        `Numbeo 말레 페이지가 접속 한도로 열리지 않아 livingcost.org(2026-06-21 갱신) 값 사용. 최소=점심 메뉴 6.01달러×3+카푸치노 3.24달러+물 1L 0.38달러=21.65달러, 최대=점심 메뉴 6.01달러×2+레스토랑 2인 저녁 38.50달러의 절반+카푸치노 3.24달러=34.51달러. 1USD=1,362원으로 환산 후 5천 원 단위 반올림(29,487원→30,000원, 47,003원→45,000원). 말레·로컬섬 식당 기준이며 리조트 식사는 훨씬 비쌈. 환율: ${FX_MALDIVES}`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 10_000 },
+        ref1116("livingcost.org 말레 물가 / Holidify 국립박물관 입장료", "https://livingcost.org/cost/maldives/male"),
+        `최소=말레 대중교통 1회권 0.65달러×4회=2.60달러(약 3,541원)를 5천 원 단위로 올림. 최대=여기에 말레 국립박물관 성인 입장료 MVR 100(1MVR≈88.3원, 약 8,833원)을 더한 약 12,374원을 5천 원 단위 반올림. 입장료 출처: https://www.holidify.com/places/maldives/national-museum-maldives-sightseeing-10928.html . 리조트 왕복 이동(스피드보트·수상비행기)은 별도이며 공항 교통 안내에 요금을 적었습니다. 환율: ${FX_MALDIVES}`,
+      ),
+    },
+    weather: normals(
+      [[30.6, 26.0, 86.8], [31.0, 26.3, 37.9], [31.6, 26.8, 48.6], [31.9, 27.1, 127.2], [31.5, 26.6, 238.2], [31.1, 26.4, 146.1], [30.8, 25.9, 198.1], [30.7, 25.9, 193.2], [30.5, 25.7, 213.7], [30.5, 25.7, 245.4], [30.4, 25.5, 235.6], [30.4, 25.6, 212.2]],
+      ref1116("WMO 기후평년값 1991~2020 · Hulhule (훌훌레, 벨라나 국제공항, WMO 43555) (NOAA NCEI 보관)", "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-2-WMO-Normals-9120/Maldives/CSV/Hulhule_43555.csv"),
+      "verified",
+      "1991~2020",
+    ),
+    bestMonths: [1, 2, 3],
+    seasonNote: "일 년 내내 최고기온 30~32도의 열대 기후로, 월 강수량이 40~90mm 안팎으로 적은 1~3월 건기가 가장 쾌적하고 5~12월은 비가 잦은 우기입니다.",
+    transport: estimate(
+      [
+        { route: "벨라나 국제공항 → 말레 시내", mode: "공항 페리 (MVR 15, 현금)", time: "약 10분" },
+        { route: "벨라나 국제공항 → 말레 시내", mode: "택시 (시나말레 대교 경유, 말레 택시라인 기준 MVR 70) 또는 R3 버스 (MVR 10)", time: "약 15분" },
+        { route: "벨라나 국제공항 → 리조트 섬", mode: "리조트 스피드보트 (공유 왕복 1인 약 100~200달러) 또는 수상비행기 (공유 왕복 1인 약 290~700달러)", time: "스피드보트 약 15~90분 / 수상비행기 약 15~45분" },
+      ],
+      ref1116("A Social Nomad 말레 공항 교통 안내", "https://asocialnomad.com/maldives/male-airport-to-male-city/"),
+      "페리·R3 버스 요금과 페리 소요 시간은 A Social Nomad(2026-01-19 갱신). 택시 공항 요금 MVR 70은 The Standard 기사(2026-04-19, https://standard.mv/mtcc-rolls-out-online-booking-platform-as-male-taxi-line-introduces-fares/), 택시 소요 시간 약 15분은 여행 가이드 기준. 리조트 이동 요금·시간은 amaldives.com 2026년 가이드(https://amaldives.com/blog/maldives-transfer-guide, 2026-05-12) 기준이며 리조트별로 크게 다름.",
+    ),
+    foods: [
+      { name: "가루디야", note: "참치를 끓인 맑은 생선 수프" },
+      { name: "마스후니", note: "참치·코코넛·양파 무침 아침식" },
+      { name: "비스 키미야", note: "참치·양배추 속 튀김 간식" },
+    ],
+    highlights: [
+      { name: "수상 빌라 리조트", note: "라군 위 객실에서 즐기는 휴식" },
+      { name: "하우스 리프 스노클링", note: "리조트 앞 산호초와 열대어 관찰" },
+      { name: "수상비행기 환초 비행", note: "하늘에서 보는 산호섬 풍경" },
+      { name: "말레 시내 산책", note: "금요 모스크·어시장·국립박물관" },
+    ],
+    scores: { food: 3, shopping: 1, sightseeing: 2, nature: 5, relaxation: 5, mobility: 2 },
+  },
+  cairo: {
+    intro:
+      "나일강을 끼고 펼쳐진 이집트의 수도 카이로는 수천 년 역사가 한 도시에 겹겹이 쌓인 곳입니다. 도심에서 조금만 벗어나면 기자의 대피라미드와 스핑크스가 사막 위에 모습을 드러내고, 이슬람 카이로의 골목과 시장에서는 오래된 일상의 활기를 느낄 수 있습니다. 고대 이집트 유물을 모은 박물관까지 더하면, 짧은 일정으로도 인류 문명의 시작을 눈으로 확인하는 여행이 됩니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightVia: "두바이",
+    flightTime: estimate("약 17시간 30분", ref1116("KAYAK 인천→카이로 노선 페이지", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Cairo-CAI"), "KAYAK 페이지에 '현재 인천국제공항 - 카이로 사이에는 직항편이 없습니다'라고 명시. 1회 경유 최단 평균 소요시간은 두바이(DXB) 경유 약 17시간 30분(뮌헨 약 17시간 57분, 도하 약 18시간 7분). 경유 비중은 아부다비 27%, 상하이 푸둥 21%, 두바이 19%, 도하 16% 순."),
+    costs: {
+      flight: estimate(
+        { min: 800_000, max: 1_150_000 },
+        ref1116("KAYAK 인천→카이로 노선 페이지", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Cairo-CAI"),
+        "KAYAK 왕복 '일반적인 금액' 803,607~1,149,542원을 1만 원 단위로 반올림. 직항 없음(1회 이상 경유).",
+      ),
+      stay: estimate(
+        { min: 90_000, max: 155_000 },
+        ref1116("HotelsCombined 카이로 숙소 요금", "https://www.hotelscombined.co.kr/Place/Cairo.htm"),
+        `최저: 가장 저렴한 달(5월) 1박 평균 176,596원의 절반(88,298원)을 5천 원 단위로 반올림. 최고: 카이로 지역 숙소 평균 요금 311,316원/박의 절반(155,658원)을 5천 원 단위로 반올림. 2인 1실 기준 1인 몫. 환율: ${FX_CAIRO}`,
+      ),
+      food: estimate(
+        { min: 20_000, max: 35_000 },
+        ref1116("Wise 카이로 생활비(2026)", "https://wise.com/us/cost-of-living/egypt/cairo"),
+        `Numbeo는 접속 차단(429)으로 열람 불가해 같은 형식의 Wise 2026 생활비 자료(USD) 사용, 1USD=1,336원 환산. 최소: 저렴한 식당 식사 $4.66×3 + 카푸치노 $1.78 + 생수 1.5L $0.20 ≈ 21,300원 → 2만 원. 최대: 저렴한 식당 $4.66×2 + 중급 식당 2인 3코스 $27.98의 절반 + 카푸치노 + 생수 ≈ 33,800원 → 3만 5천 원(5천 원 단위 반올림). 환율: ${FX_CAIRO}`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 20_000 },
+        ref1116("이집트 관광유물부 기자 고원 입장료", "https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau"),
+        `최소: 카이로 메트로 23개역 이내 요금 15EGP×4회(60EGP≈1,500원, 2026년 3월 27일 개정 요금, Egyptian Streets https://egyptianstreets.com/2026/03/27/egypt-raises-train-and-metro-ticket-prices-starting-today/) + 피라미드 등 메트로가 닿지 않는 곳을 위한 약 10km 택시 1회(Wise 기본요금 $0.37+km당 $0.21×10 ≈ $2.47≈3,300원) ≈ 4,800원 → 5천 원. 최대: 여기에 기자 고원 외국인 성인 입장료 700EGP(≈17,400원, 1EGP≈24.9원)를 더한 약 22,200원을 5천 원 단위로 반올림해 2만 원. 피라미드 내부 입장은 별도(대피라미드 1,000EGP). 환율: ${FX_CAIRO}`,
+      ),
+    },
+    weather: normals(
+      [[18.9, 10.1, 4.8], [20.5, 11.0, 3.8], [23.8, 13.2, 6.3], [28.1, 15.9, 1.3], [32.2, 19.3, 0.2], [34.6, 22.2, 0], [35.0, 23.8, 0], [34.9, 24.3, 0], [33.4, 22.7, 0], [30.0, 20.0, 0.7], [24.9, 15.6, 4.3], [20.5, 11.7, 3.4]],
+      ref1116("WMO 기후평년값 1991~2020 · CAIRO (A.P.) (WMO 62366, 카이로 국제공항) (NOAA NCEI 보관)", "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-1-WMO-Normals-9120/Egypt/CSV/CairoAP_62366.csv"),
+      "verified",
+      "1991~2020",
+    ),
+    bestMonths: [11, 12, 1, 2, 3],
+    seasonNote: "11~3월은 낮 최고 19~25℃로 선선해 야외 유적 관람에 좋고, 6~9월은 낮 최고 35℃ 안팎의 무더위가 이어지며 연 강수량은 25mm 정도로 비가 거의 내리지 않습니다.",
+    transport: estimate(
+      [
+        { route: "공항 → 다운타운(타흐리르 광장)", mode: "우버·카림 등 차량 호출(약 200~320EGP) 또는 미터 택시(약 80~150EGP)", time: "약 30~50분" },
+        { route: "공항 → 기자 피라미드", mode: "우버(약 300~500EGP) 또는 미터 택시(약 150~250EGP)", time: "약 45~75분" },
+        { route: "공항 → 다운타운", mode: "공항 셔틀 + 시내버스(약 5~15EGP)", time: "약 50~75분 이상" },
+      ],
+      ref1116("AirConnect 카이로 공항 택시 요금 안내(2026년 초 기준)", "https://airconnect.live/en/airports/cairo-airport-taxi-cost"),
+      "택시·우버 요금과 시간은 AirConnect(2026년 초 기준), 버스 요금·시간은 Wego 블로그(2026년 7월 16일 갱신, https://blog.wego.com/cairo-airport-transfer/) 기준. 공항과 직결된 메트로는 없음. 비공식 여행 정보라 앱 견적 확인 권장.",
+    ),
+    foods: [
+      { name: "코샤리", note: "쌀·면·렌틸콩에 토마토소스" },
+      { name: "풀 메담마스", note: "푹 삶은 잠두콩 아침 요리" },
+      { name: "타메이야", note: "잠두콩으로 만든 이집트식 팔라펠" },
+    ],
+    highlights: [
+      { name: "기자 피라미드와 스핑크스", note: "사막 위 고대 7대 불가사의" },
+      { name: "대이집트 박물관(GEM)", note: "투탕카멘 유물을 모은 대형 박물관" },
+      { name: "칸 엘 칼릴리 시장", note: "이슬람 카이로의 오래된 시장 골목" },
+      { name: "나일강 펠루카", note: "돛단배로 즐기는 해 질 녘 나일강" },
+    ],
+    scores: { food: 3, shopping: 3, sightseeing: 5, nature: 2, relaxation: 2, mobility: 2 },
+  },
+  abudhabi: {
+    intro:
+      "아부다비는 아랍에미리트의 수도로, 순백의 대리석 돔이 늘어선 셰이크 자이드 그랜드 모스크가 도시를 대표합니다. 사디야트 섬에는 바다 위에 떠 있는 듯한 돔 지붕의 루브르 아부다비가, 야스 섬에는 테마파크와 F1 서킷이 모여 있어 문화와 레저를 함께 즐길 수 있습니다. 두바이보다 차분한 분위기 속에서 해변과 코니시 산책을 여유롭게 누리기 좋습니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 10시간 15분", ref1116("KAYAK 인천→아부다비 노선 페이지", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Abu-Dhabi-AUH"), "KAYAK '평균 소요 시간은 10시간 15분' (에티하드항공 직항)"),
+    costs: {
+      flight: estimate(
+        { min: 820_000, max: 1_300_000 },
+        ref1116("KAYAK 인천→아부다비 노선 페이지", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Abu-Dhabi-AUH"),
+        "KAYAK 왕복 '일반적인 금액' 819,655~1,303,540원을 만 원 단위 반올림 (직항만은 861,997~1,321,696원)",
+      ),
+      stay: estimate(
+        { min: 80_000, max: 135_000 },
+        ref1116("HotelsCombined 아부다비 호텔 요금", "https://www.hotelscombined.co.kr/Place/Abu_Dhabi.htm"),
+        `알 와흐다 지역 보통 1박 158,525원(지역 페이지)의 절반 ~ 4성급 1박 보통 269,443원(HotelsCombined 홀리데이 인 아부다비 페이지 https://www.hotelscombined.co.kr/Hotel/Holiday_Inn_Abu_Dhabi.htm)의 절반, 5,000원 단위 반올림 환율: ${FX_ABUDHABI}`,
+      ),
+      food: estimate(
+        { min: 40_000, max: 75_000 },
+        ref1116("Livingcost 아부다비 생활비", "https://livingcost.org/cost/united-arab-emirates/abu-dhabi"),
+        `저가 식당 3끼+커피 ~ 저가 식당 2끼+중급 식당 1끼+커피. 점심 메뉴 $8.11, 2인 저녁 $67.90(1인 $33.95), 카푸치노 $5.69 → $30.02~$55.86 원화 환산 후 5,000원 단위 반올림 (Numbeo 접속 차단으로 대체 출처, 2026-06-21 갱신) 환율: ${FX_ABUDHABI}`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 30_000 },
+        ref1116("위키보이지 자이드 국제공항 · 루브르 아부다비 입장료(트립위스)", "https://en.wikivoyage.org/wiki/Zayed_International_Airport"),
+        `버스 4회(기본요금 AED 2+km당 AED 0.05, 1회 약 AED 2.5 가정 → AED 10≈3,637원) ~ 여기에 루브르 아부다비 성인 입장권 AED 70(https://tripwis.com/louvre-museum-in-abu-dhabi/, 2026-03 갱신) 추가. 5,000원 단위 반올림. 셰이크 자이드 그랜드 모스크는 2026년 9월부터 외국인 관광객 AED 10 유료(공식 FAQ https://szgmc.gov.ae/en/FAQs). 1AED=363.69원 환율: ${FX_ABUDHABI}`,
+      ),
+    },
+    weather: normals(
+      [[24.5, 13.8, 12.5], [26.5, 15.0, 8.1], [29.7, 17.5, 12.9], [35.0, 21.1, 5.2], [39.6, 24.6, 0.3], [41.4, 27.0, 0.0], [42.5, 29.7, 0.7], [43.4, 30.2, 0.1], [40.9, 27.4, 0.0], [36.6, 23.7, 0.2], [31.0, 19.6, 2.4], [26.5, 15.7, 7.8]],
+      ref1116("WMO 기후평년값 1991~2020 · 아부다비 국제공항 관측소 (WMO 41217) (NOAA NCEI 보관)", "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-2-WMO-Normals-9120/UAE/CSV/AbuDhabiIntlAirport_41217.csv"),
+      "verified",
+      "1991~2020",
+    ),
+    bestMonths: [11, 12, 1, 2, 3],
+    seasonNote: "11~3월은 낮 최고 24~31℃로 야외 관광하기 좋지만, 5~9월은 낮 최고 40℃를 넘는 혹서기이며 연 강수량은 50mm 남짓으로 비가 거의 오지 않습니다.",
+    transport: estimate(
+      [
+        { route: "자이드 국제공항 → 알 자히야(시내 중심)", mode: "A1 공항버스 (AED 4, 하필라트 교통카드 필요)", time: "약 50분" },
+        { route: "자이드 국제공항 → 시내 중심", mode: "미터 택시 (기본 AED 25 + km당 AED 1.6~1.69, 시내까지 약 AED 60~80)", time: "약 30~40분" },
+        { route: "자이드 국제공항 → 야스 섬", mode: "택시·차량 호출 (약 AED 30~50)", time: "약 10~15분" },
+      ],
+      ref1116("위키보이지 자이드 국제공항 · 아부다비 관광청 교통 안내", "https://en.wikivoyage.org/wiki/Zayed_International_Airport"),
+      "A1 요금·택시 요금·소요 시간은 위키보이지, 야스 섬 택시 요금·시간은 아부다비 관광청(https://visitabudhabi.ae/en/plan-your-trip/island-transportation-abu-dhabi), A1 소요 시간은 Rome2Rio(https://www.rome2rio.com/s/Zayed-International-Airport-Terminal-A/Al-Zahiyah) 기준",
+    ),
+    foods: [
+      { name: "하리스", note: "밀과 고기를 오래 끓인 전통 죽" },
+      { name: "살로나", note: "채소와 고기를 넣은 향신료 스튜" },
+      { name: "발랄리트", note: "달콤한 국수에 오믈렛을 얹은 아침" },
+    ],
+    highlights: [
+      { name: "셰이크 자이드 그랜드 모스크", note: "흰 대리석 돔과 화려한 내부 장식의 대모스크" },
+      { name: "루브르 아부다비", note: "사디야트 섬의 빛이 쏟아지는 돔 미술관" },
+      { name: "야스 섬", note: "페라리 월드 등 테마파크와 F1 서킷" },
+      { name: "카스르 알 와탄", note: "내부를 둘러볼 수 있는 대통령궁" },
+    ],
+    scores: { food: 3, shopping: 4, sightseeing: 4, nature: 3, relaxation: 4, mobility: 3 },
+  },
+  doha: {
+    intro:
+      "도하는 걸프만을 따라 초승달처럼 휘어진 코니시 해안 산책로를 중심으로 펼쳐진 카타르의 수도입니다. 이오 밍 페이가 설계한 이슬람 예술 박물관과 사막 장미를 닮은 카타르 국립박물관 같은 건축물이 볼거리이고, 저녁이면 수크 와키프의 골목에서 향신료와 매 시장 같은 전통 풍경을 만날 수 있습니다. 시내에서 차로 조금만 벗어나면 모래언덕이 바다와 맞닿는 남부 내해(코르 알 우다이드) 사막 투어도 즐길 수 있습니다.",
+    recommendedNights: 3,
+    minNights: 2,
+    flightTime: estimate("약 10시간 30분", ref1116("KAYAK 인천→도하 노선 페이지", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Doha-Hamad-Intl-DOH"), "KAYAK 기준 카타르항공 직항 평균 10시간 30분(주 약 8회 운항). 1회 경유 최단은 아부다비 경유 14시간 7분"),
+    costs: {
+      flight: estimate(
+        { min: 900_000, max: 1_300_000 },
+        ref1116("KAYAK 인천→도하 노선 페이지", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Doha-Hamad-Intl-DOH"),
+        "KAYAK '일반적인 금액' 904,213~1,298,294원을 1만 원 단위로 반올림 (직항 평균 왕복 1,121,843원)",
+      ),
+      stay: estimate(
+        { min: 60_000, max: 135_000 },
+        ref1116("HotelsCombined 도하 호텔 요금", "https://www.hotelscombined.co.kr/Place/Doha.htm"),
+        `가장 저렴한 달(8월) 평균 118,831원 ~ 도하 숙소 전체 평균 267,837원/박의 절반(2인 1실 기준 1인 몫), 5천 원 단위 반올림. 등급별 평균은 페이지에 없음 환율: ${FX_DOHA}`,
+      ),
+      food: estimate(
+        { min: 50_000, max: 85_000 },
+        ref1116("Livingcost 도하 생활비", "https://livingcost.org/cost/qatar/doha"),
+        `저가 식당 3끼+커피·생수 ~ 저가 식당 2끼+중급 식당 1끼+커피. 점심 메뉴 $10.1, 2인 저녁 $74.8(1인 $37.4), 카푸치노 $5.59, 생수 1L $0.35 → $36.24~$63.19 원화 환산 후 5,000원 단위 반올림 (Numbeo 접속 차단으로 대체 출처, 2026-06-21 갱신) 환율: ${FX_DOHA}`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 15_000 },
+        ref1116("카타르 리빙 도하 메트로 안내 · 카타르 국립박물관 입장료 안내", "https://www.qatarliving.com/en/article/doha-metro-guide-getting-around-cool-summer"),
+        `도하 메트로 스탠더드 1일 최대 요금(데이패스) QAR 6≈2,202원 ~ 여기에 카타르 국립박물관 비거주자 성인 QAR 25(카타르 리빙 2026.10.7 기사)를 더한 QAR 31≈11,376원, 각각 5천 원 단위 올림. 1QAR=366.96원(x-rates, 2026-11-16) 환율: ${FX_DOHA}`,
+      ),
+    },
+    weather: normals(
+      [[23, 15, 10], [24, 15, 10], [28, 18, 11], [33, 23, 6], [39, 28, 3], [42, 30, 0], [42, 32, 2], [41, 31, 2], [39, 29, 2], [36, 26, 6], [30, 22, 17], [25, 17, 12]],
+      ref1116("Climate-Zone 도하 기후 (NOAA 일별 관측 기반 1991~2020 평년값)", "https://www.climate-zone.com/climate/qa/doha/"),
+      "estimate",
+      "1991~2020",
+    ),
+    bestMonths: [11, 12, 1, 2, 3],
+    seasonNote: "11~3월은 낮 최고 23~30℃로 야외 활동하기 좋지만, 5~9월은 낮 최고 39~42℃의 무더위가 이어지고 비는 겨울철에 조금 내리는 정도입니다.",
+    transport: estimate(
+      [
+        { route: "하마드 국제공항 1터미널역 → 므셰이레브(시내 중심)", mode: "도하 메트로 레드라인 (스탠더드 QAR 2, 골드클럽 QAR 10)", time: "약 25~35분" },
+        { route: "하마드 국제공항 → 수크 와키프·므셰이레브·웨스트베이", mode: "카르와 택시 (공항 기본요금 QAR 25, 시내까지 약 QAR 35~70)", time: "약 15~25분 (교통 상황에 따라 다름)" },
+      ],
+      ref1116("카타르 리빙 하마드 공항 교통 안내 · Nomado 도하 교통 가이드", "https://www.qatarliving.com/en/article/airport-transport-qatar-hamad-airport"),
+      "노선·요금은 카타르 리빙(2026.7.29) 기준, 소요 시간은 Nomado 가이드(https://www.nomadotravel.app/en/guides/getting-around-doha) 기준. 택시 요금은 두 출처의 추정치(QAR 35~60, 40~70)를 합친 범위",
+    ),
+    foods: [
+      { name: "하리스", note: "밀과 고기를 오래 끓인 걸쭉한 죽" },
+      { name: "타리드", note: "얇은 빵을 고기·채소 스튜에 적신 요리" },
+      { name: "발랄리트", note: "달콤한 국수 위에 달걀부침을 올린 아침" },
+    ],
+    highlights: [
+      { name: "이슬람 예술 박물관", note: "아치 너머로 웨스트베이 야경이 보이는 박물관" },
+      { name: "수크 와키프", note: "향신료·매 시장이 있는 전통 시장 골목" },
+      { name: "카타르 국립박물관", note: "사막 장미를 본뜬 건물과 카타르 역사 전시" },
+      { name: "내해(코르 알 우다이드) 사막 투어", note: "모래언덕이 바다와 만나는 남부 사막 드라이브" },
+    ],
+    scores: { food: 3, shopping: 4, sightseeing: 4, nature: 3, relaxation: 4, mobility: 4 },
+  },
 } satisfies Record<DestinationImageKey, DestinationDetail>;
 
 export const costLabels: Record<CostKey, { label: string; unit: string }> = {
@@ -3368,4 +3614,9 @@ export function getLastUpdated(d: DestinationDetail): string | undefined {
   if (d.weather) sourced.push(d.weather);
   const dates = sourced.flatMap((s) => (s.source ? [s.source.retrievedAt] : []));
   return dates.length ? dates.sort().at(-1) : undefined;
+}
+
+/** 비행시간 기준 문구: 직항이면 "직항", 직항이 없으면 "○○ 경유" (flightVia) */
+export function flightBasis(d: Pick<DestinationDetail, "flightVia">): string {
+  return d.flightVia ? `${d.flightVia} 경유` : "직항";
 }

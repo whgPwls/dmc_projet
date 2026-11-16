@@ -193,7 +193,11 @@ export default async function ComparePage({ searchParams }: PageProps<"/travel/c
               {rows.map(({ d }) => (
                 <span key={d.slug}>
                   {d.flightTime.value}
-                  {d.arrivalAirport && <span className="block text-[12px] text-muted">{d.arrivalAirport}까지</span>}
+                  {(d.arrivalAirport || d.flightVia) && (
+                    <span className="block text-[12px] text-muted">
+                      {[d.flightVia && `${d.flightVia} 경유`, d.arrivalAirport && `${d.arrivalAirport}까지`].filter(Boolean).join(" · ")}
+                    </span>
+                  )}
                 </span>
               ))}
             </div>

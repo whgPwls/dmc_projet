@@ -9,7 +9,7 @@ import { getIndexableDestinations, getLastUpdated } from "@/data/travel/details"
  * lastModified는 페이지 내용이 실제로 바뀐 날짜다. 검색엔진은 이 값으로 다시 수집할지 정하므로
  * 페이지 문구나 그 페이지에 보이는 데이터(여행지 추가 등)를 바꾸면 날짜도 함께 고친다.
  */
-const TRAVEL_DATA_UPDATED = "2026-11-09"; // 여행지 추가·수정 시 갱신 (목록·조건 찾기·비교·시뮬레이션에 반영됨)
+const TRAVEL_DATA_UPDATED = "2026-11-16"; // 여행지 추가·수정 시 갱신 (목록·조건 찾기·비교·시뮬레이션에 반영됨)
 const TRAVEL_PAGES_UPDATED = "2026-11-16"; // 여행 페이지 제목·문구 개편 (목록·조건 찾기·비교·시뮬레이션)
 /** 여행지 상세 페이지 틀(제목·설명·관련 여행지 등)을 바꾼 날. 데이터 조사일보다 늦으면 이 날짜를 쓴다. */
 const DESTINATION_PAGE_UPDATED = "2026-11-16";
