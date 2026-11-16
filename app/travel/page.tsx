@@ -4,6 +4,7 @@ import { siteConfig } from "@/lib/site";
 import Link from "next/link";
 import { destinationSummaries, getArea, getDestinationImage } from "@/data/travel/destinations";
 import { destinationDetails, estimateTripCost } from "@/data/travel/details";
+import { travelAdvisories } from "@/data/travel/advisories";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -47,6 +48,7 @@ export default function TravelPage() {
       total,
       isSample,
       bestMonths: d.bestMonths,
+      advisory: travelAdvisories[s.slug],
       img: { src: img.src, alt: img.alt },
     };
   });

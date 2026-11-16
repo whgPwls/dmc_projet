@@ -36,7 +36,7 @@ const focusWords: Record<string, Focus> = {
 };
 
 /** 조건 단어 뒤에 붙는 조사·접미사 */
-const trimSuffix = (w: string) => w.replace(/(이랑|랑|과|와|끼리|여행|이|가|은|는|을|를|로|으로)$/u, "");
+const trimSuffix = (w: string) => w.replace(/(이랑|랑|과|와|끼리|여행|에서|에|이|가|은|는|을|를|으로|로)$/u, "");
 
 export function parseConditions(query: string): { conditions: ParsedConditions; rest: string[] } {
   const conditions: ParsedConditions = {};
@@ -63,7 +63,9 @@ export function parseConditions(query: string): { conditions: ParsedConditions; 
     const w = trimSuffix(raw);
     if (companionWords[w] && !conditions.with) conditions.with = companionWords[w];
     else if (focusWords[w] && !conditions.focus) conditions.focus = focusWords[w];
-    else if (w !== "") rest.push(w.toLowerCase());
+    // 검색어는 원래 형태로 둔다. "카이로"·"상하이"처럼 조사처럼 보이는 글자로 끝나는 이름이 잘리지 않도록,
+    // 조사 제거는 원래 단어로 검색 결과가 없을 때만 한다 (resolveWord).
+    else if (w !== "") rest.push(raw.toLowerCase());
   }
   return { conditions, rest };
 }
@@ -212,8 +214,21 @@ function searchPages(words: string[]): SearchHit[] {
 
 const byScore = (a: SearchHit, b: SearchHit) => b.score - a.score;
 
+/**
+ * 원래 단어로 검색 결과가 하나도 없을 때만 조사를 뗀 형태로 바꾼다 ("오사카로" → "오사카", "도쿄에" → "도쿄").
+ * "카이로"·"상하이"처럼 원래 단어로 결과가 나오면 그대로 둔다.
+ */
+function resolveWord(w: string): string {
+  const hits = searchDestinations([w], {}).length + searchSpend([w]).length + searchPages([w]).length;
+  if (hits > 0) return w;
+  const stem = trimSuffix(w);
+  return stem || w;
+}
+
 export function search(query: string) {
-  const { conditions, rest } = parseConditions(query);
+  const parsed = parseConditions(query);
+  const conditions = parsed.conditions;
+  const rest = parsed.rest.map(resolveWord);
   // "여행", "해외" 같은 단어는 모든 여행지에 해당하므로 여행지 검색에서는 빼고 조건 검색으로 넘긴다
   const generic = new Set(["여행", "해외", "해외여행", "여행지", "추천", "어디"]);
   const destWords = rest.filter((w) => !generic.has(w));

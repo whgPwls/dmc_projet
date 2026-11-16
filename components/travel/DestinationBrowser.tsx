@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import type { TravelAdvisory } from "@/data/travel/advisories";
+import { AdvisoryBadge } from "@/components/travel/Advisory";
 import Image from "next/image";
 import Link from "next/link";
 import { manwon, nightsLabel } from "@/lib/format";
@@ -20,6 +22,7 @@ export type DestinationCard = {
   isSample: boolean;
   bestMonths: number[];
   img: { src: string; alt: string };
+  advisory: TravelAdvisory;
 };
 
 const sorts = [
@@ -92,6 +95,7 @@ export function DestinationBrowser({ cards }: { cards: DestinationCard[] }) {
               </p>
               <p className="mt-1 text-[22px] font-bold tracking-[-0.04em] underline-offset-4 group-hover:underline">{c.name}</p>
               <p className="mt-1 text-[14px] text-muted">{c.tagline}</p>
+              <AdvisoryBadge advisory={c.advisory} className="mt-2" />
               <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3 text-[13px]">
                 <div>
                   <dt className="flex items-center gap-1.5 text-muted">

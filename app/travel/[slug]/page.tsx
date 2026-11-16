@@ -17,6 +17,8 @@ import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import { ScoreDots } from "@/components/ui/ScoreDots";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { AdvisoryBadge, AdvisoryNotice } from "@/components/travel/Advisory";
+import { isRecommendable, travelAdvisories } from "@/data/travel/advisories";
 import { CostBreakdown } from "@/components/travel/CostBreakdown";
 import { MonthlyWeather } from "@/components/travel/MonthlyWeather";
 
@@ -68,19 +70,22 @@ function flightPhrase(d: Destination): string {
   return `인천${d.arrivalAirport ? `→${d.arrivalAirport}` : ""} 직항 ${t}`;
 }
 
-/** "중동·기타" 안에서 서로 가까운 중동 나라 (관련 여행지에서 같은 권역으로 본다) */
-const MIDDLE_EAST = new Set(["아랍에미리트", "카타르", "이집트", "튀르키예"]);
+/** "중동·기타" 안에서 서로 가까운 나라끼리 묶은 하위 권역 (관련 여행지에서 같은 권역으로 본다) */
+const SUB_REGIONS: { name: string; countries: Set<string> }[] = [
+  { name: "중동", countries: new Set(["아랍에미리트", "카타르", "이집트", "튀르키예"]) },
+  { name: "중앙아시아", countries: new Set(["카자흐스탄", "우즈베키스탄", "몽골"]) },
+];
 
 /**
  * 관련 여행지 점수. 페이지에 보이는 데이터로 설명할 수 있는 기준만 쓴다.
  * 같은 나라 4 · 같은 권역 2 · 여행 특성 지표(1~5)가 비슷할수록 최대 2 · 1인 경비 중간값 차이 25% 이내 1 (50% 이내 0.5)
- * "중동·기타"는 여러 지역을 묶은 분류라 같은 권역으로 치지 않고, 그 안의 중동 나라끼리만 "중동 권역"으로 묶는다.
+ * "중동·기타"는 여러 지역을 묶은 분류라 같은 권역으로 치지 않고, 그 안의 하위 권역(중동·중앙아시아)끼리만 묶는다.
  */
 function relatedScore(d: Destination, o: DestinationSummary): { score: number; reason: string } {
   const od = destinationDetails[o.slug];
   const sameCountry = o.country === d.country;
-  const sameMiddleEast = MIDDLE_EAST.has(d.country) && MIDDLE_EAST.has(o.country);
-  const sameArea = (getArea(o) === getArea(d) && getArea(d) !== "중동·기타") || sameMiddleEast;
+  const subRegion = SUB_REGIONS.find((r) => r.countries.has(d.country) && r.countries.has(o.country));
+  const sameArea = (getArea(o) === getArea(d) && getArea(d) !== "중동·기타") || subRegion !== undefined;
   const axes = scoreCriteria.map((c) => c.axis);
   const traitGap = axes.reduce((sum, a) => sum + Math.abs(d.scores[a] - od.scores[a]), 0) / axes.length; // 0~4
   const mid = (r: { min: number; max: number }) => (r.min + r.max) / 2;
@@ -90,7 +95,7 @@ function relatedScore(d: Destination, o: DestinationSummary): { score: number; r
   const score =
     (sameCountry ? 4 : 0) + (sameArea ? 2 : 0) + Math.max(0, 2 - traitGap) + (costGap <= 0.25 ? 1 : costGap <= 0.5 ? 0.5 : 0);
   const reason = [
-    sameCountry ? `같은 ${d.country}` : sameArea ? `같은 ${sameMiddleEast ? "중동" : getArea(d)} 권역` : "",
+    sameCountry ? `같은 ${d.country}` : sameArea ? `같은 ${subRegion?.name ?? getArea(d)} 권역` : "",
     traitGap <= 0.5 ? "비슷한 여행 특성" : "",
     costGap <= 0.25 ? "비슷한 1인 경비" : "",
   ]
@@ -182,7 +187,7 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
   const faqs = buildFaqs(d);
   // 나라·권역·여행 특성·경비가 가까운 순으로 3곳 (relatedScore)
   const others = destinationSummaries
-    .filter((o) => o.slug !== d.slug)
+    .filter((o) => o.slug !== d.slug && isRecommendable(o.slug))
     .map((o) => ({ ...o, ...relatedScore(d, o) }))
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
@@ -249,6 +254,7 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
             </h1>
             <p className="mt-6 max-w-xl text-[16px] leading-7 text-muted sm:text-[17px] sm:leading-8">{d.intro}</p>
             <p className="mt-5 text-[13px] text-ink/70">{d.tags.join(" · ")}</p>
+            <AdvisoryNotice advisory={travelAdvisories[d.slug]} name={d.name} className="mt-4" />
 
             <dl className="mt-8 grid grid-cols-2 gap-y-5 border-t border-ink pt-5 sm:grid-cols-4">
               <div>
@@ -444,6 +450,7 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
                     </p>
                     <p className="mt-1 text-[14px] text-muted">{o.tagline}</p>
                     {o.reason && <p className="mt-2 text-[12px] font-medium text-ink/70">{o.reason}</p>}
+                    <AdvisoryBadge advisory={travelAdvisories[o.slug]} className="mt-2" />
                   </Link>
                 </li>
               );

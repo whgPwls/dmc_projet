@@ -3,6 +3,7 @@ import { groupMultiplier } from "./trip-cost";
 import { heroQuery } from "@/data/home";
 import type { ScoreAxis } from "@/data/score-criteria";
 import { destinationSummaries } from "@/data/travel/destinations";
+import { isRecommendable } from "@/data/travel/advisories";
 import { destinationDetails, type CostKey, type Destination, getDestination } from "@/data/travel/details";
 
 /**
@@ -90,7 +91,9 @@ export function budgetFit(total: Range, budget: number): { fit: BudgetFit; ratio
  */
 export function recommend(q: RecommendQuery) {
   const axis = companionAxis[q.with];
+  // 외교부 여행경보 2단계 이상·특별여행주의보 지역은 추천하지 않는다 (data/travel/advisories.ts)
   const scored = destinationSummaries
+    .filter((s) => isRecommendable(s.slug))
     .map((s) => {
       const d = getDestination(s.slug)!;
       const cost = groupCost(d, q.nights, q.people);

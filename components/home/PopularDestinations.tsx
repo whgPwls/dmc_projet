@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { destinationSummaries } from "@/data/travel/destinations";
+import { isRecommendable } from "@/data/travel/advisories";
 import { destinationDetails, estimateTripCost } from "@/data/travel/details";
 import type { DestinationImageKey } from "@/data/travel/images";
 import { manwon, nightsLabel } from "@/lib/format";
@@ -24,10 +25,15 @@ const popular: DestinationImageKey[] = [
   "guam",
   "hongkong",
   "paris",
+  // 위 여행지가 여행경보로 추천에서 빠지면 아래 순서로 채운다
+  "singapore",
+  "kyoto",
+  "okinawa",
 ];
+const POPULAR_COUNT = 12;
 
 export function PopularDestinations() {
-  const items = popular.map((slug) => {
+  const items = popular.filter(isRecommendable).slice(0, POPULAR_COUNT).map((slug) => {
     const s = destinationSummaries.find((d) => d.slug === slug)!;
     const d = destinationDetails[slug];
     const { total } = estimateTripCost(d.costs, d.recommendedNights);

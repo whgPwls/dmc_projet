@@ -3,6 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { manwon, nightsLabel, topic, wonRange } from "@/lib/format";
 import { destinationSummaries } from "@/data/travel/destinations";
+import { isRecommendable } from "@/data/travel/advisories";
 import { destinationDetails, estimateTripCost } from "@/data/travel/details";
 import {
   hobbyOptions,
@@ -39,6 +40,7 @@ const td = "px-4 py-3";
 
 function TravelTable() {
   const rows = destinationSummaries
+    .filter((s) => isRecommendable(s.slug))
     .map((s) => {
       const d = destinationDetails[s.slug];
       const { total, isSample } = estimateTripCost(d.costs, d.recommendedNights);

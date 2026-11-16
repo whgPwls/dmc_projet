@@ -714,6 +714,54 @@ export const destinationImages = {
       license: "CC BY-SA 4.0",
     },
   },
+  almaty: {
+    src: "/images/destinations/almaty.jpg",
+    alt: "높은 고개에서 내려다본 청록빛 빅 알마티 호수와 그 뒤로 겹겹이 이어진 눈 덮인 산봉우리",
+    width: 1280,
+    height: 853,
+    credit: {
+      author: "BitLord~ruwiki",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Big_Almaty_Lake_from_pass.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
+  tashkent: {
+    src: "/images/destinations/tashkent.jpg",
+    alt: "맑은 하늘 아래 세 마드라사가 광장을 둘러싼 사마르칸트 레기스탄 광장",
+    width: 1280,
+    height: 570,
+    credit: {
+      author: "Bernard Gagnon",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Registan_01.jpg",
+      license: "CC0",
+    },
+  },
+  xian: {
+    src: "/images/destinations/xian.jpg",
+    alt: "시안 병마용 1호갱에 늘어선 진나라 토용 병사들의 얼굴",
+    width: 1280,
+    height: 853,
+    credit: {
+      author: "Gary Lee Todd, Ph.D.",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Qin_Terracotta_Army,_Pit_1_09.jpg",
+      license: "CC0 1.0",
+    },
+  },
+  sanya: {
+    src: "/images/destinations/sanya.jpg",
+    alt: "야자수가 늘어선 야룽베이 해변의 흰 모래사장과 선베드, 그 너머로 보이는 청록빛 바다와 산자락",
+    width: 1280,
+    height: 867,
+    credit: {
+      author: "Tanya Dedyukhina",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Yalong_bay_-_panoramio_(19).jpg",
+      license: "CC BY 3.0",
+    },
+  },
 } satisfies Record<string, ImageAsset>;
 
 export type DestinationImageKey = keyof typeof destinationImages;

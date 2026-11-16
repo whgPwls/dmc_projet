@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
+import { AdvisoryBadge } from "@/components/travel/Advisory";
+import { ADVISORY_CHECKED_AT, isRecommendable, travelAdvisories } from "@/data/travel/advisories";
 import Image from "next/image";
 import Link from "next/link";
 import { heroQuery } from "@/data/home";
 import { scoreLabel } from "@/data/score-criteria";
-import { getDestinationImage } from "@/data/travel/destinations";
-import { manwon, nightsLabel } from "@/lib/format";
+import { destinationSummaries, getDestinationImage } from "@/data/travel/destinations";
+import { josaEun, manwon, nightsLabel } from "@/lib/format";
 import {
   WEIGHTS,
   isGoodMonth,
@@ -73,6 +75,7 @@ function ResultCard({ r, rank, month, focusLabel, budget }: { r: RecommendResult
           </Link>
         </h3>
         <p className="mt-1 text-[14px] text-muted">{r.d.tagline}</p>
+        <AdvisoryBadge advisory={travelAdvisories[r.d.slug]} className="mt-2" />
 
         <p className="mt-4 flex flex-wrap gap-2">
           <span className={`inline-flex rounded-full px-2.5 py-1 text-[12px] font-semibold ${fit.className}`}>{fit.label}</span>
@@ -135,6 +138,7 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
   const initial = { people: String(q.people), budget: String(q.budget), nights: String(q.nights), with: q.with, focus: q.focus };
   const focusLabel = optionLabel(heroQuery.focus, q.focus);
   const total = matches.length + others.length;
+  const excluded = destinationSummaries.filter((s) => !isRecommendable(s.slug));
   const compareIds = (matches.length > 0 ? matches : others).slice(0, 3).map((r) => r.d.slug);
 
   return (
@@ -152,6 +156,12 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
           (1인 약 {won(q.budget / q.people)}) · <strong className="font-semibold text-ink">{focusLabel}</strong> 여행 기준으로{" "}
           {total}곳 중 <strong className="font-semibold text-ink">{matches.length}곳</strong>이 조건에 맞아요.
         </p>
+        {excluded.length > 0 && (
+          <p className="mt-3 text-[13px] leading-6 text-muted">
+            외교부 여행경보 2단계 이상인 {josaEun(excluded.map((s) => s.name).join("·"))} 추천에서 제외했습니다 ({ADVISORY_CHECKED_AT} 확인). 여행지
+            정보는 각 상세 페이지에서 경보와 함께 볼 수 있습니다.
+          </p>
+        )}
       </header>
 
       <div className="mt-10">

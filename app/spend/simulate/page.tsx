@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { hasQuery, pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { destinationSummaries } from "@/data/travel/destinations";
+import { isRecommendable } from "@/data/travel/advisories";
 import { destinationDetails, estimateTripCost } from "@/data/travel/details";
 import { hasSpendSample, spendGuides, type SpendKey } from "@/data/spend";
 import { Container } from "@/components/ui/Container";
@@ -26,7 +27,8 @@ export default async function SpendSimulatePage({ searchParams }: PageProps<"/sp
   const pick = spendGuides.find((g) => g.key === sp.pick)?.key as SpendKey | undefined;
 
   let travelSample = false;
-  const travel: SimTravel[] = destinationSummaries.map((s) => {
+  // 외교부 여행경보 2단계 이상 지역은 "갈 수 있는 여행지"에 넣지 않는다
+  const travel: SimTravel[] = destinationSummaries.filter((s) => isRecommendable(s.slug)).map((s) => {
     const d = destinationDetails[s.slug];
     const cost = estimateTripCost(d.costs, d.recommendedNights);
     travelSample ||= cost.isSample;

@@ -560,6 +560,42 @@ export const destinationSummaries: DestinationSummary[] = [
     tagline: "박물관과 수크의 걸프 수도",
     tags: ["이슬람 예술 박물관", "수크 와키프", "사막 투어"],
   },
+  {
+    slug: "almaty",
+    name: "알마티",
+    nameEn: "Almaty",
+    country: "카자흐스탄",
+    region: "카자흐스탄 남동부",
+    tagline: "톈산 설산 아래 도시",
+    tags: ["설산 트레킹", "호수·협곡", "중앙아시아 미식"],
+  },
+  {
+    slug: "tashkent",
+    name: "타슈켄트·사마르칸트",
+    nameEn: "Tashkent & Samarkand",
+    country: "우즈베키스탄",
+    region: "타슈켄트·사마르칸트",
+    tagline: "푸른 돔의 실크로드",
+    tags: ["실크로드", "이슬람 건축", "고속열차"],
+  },
+  {
+    slug: "xian",
+    name: "시안",
+    nameEn: "Xi'an",
+    country: "중국",
+    region: "산시성",
+    tagline: "병마용과 성벽의 고도",
+    tags: ["병마용", "성벽 자전거", "실크로드 미식"],
+  },
+  {
+    slug: "sanya",
+    name: "싼야",
+    nameEn: "Sanya",
+    country: "중국",
+    region: "하이난",
+    tagline: "하이난 남단의 열대 해변",
+    tags: ["휴양", "해변", "면세쇼핑"],
+  },
 ];
 
 export function getDestinationImage(slug: DestinationImageKey) {
@@ -603,6 +639,9 @@ const areaByCountry: Record<string, Area> = {
   몰디브: "중동·기타",
   이집트: "중동·기타",
   카타르: "중동·기타",
+  카자흐스탄: "중동·기타",
+  우즈베키스탄: "중동·기타",
+  네팔: "중동·기타",
 };
 
 export function getArea(d: DestinationSummary): Area {

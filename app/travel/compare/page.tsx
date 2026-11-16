@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { hasQuery, pageMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 import Form from "next/form";
+import { AdvisoryBadge } from "@/components/travel/Advisory";
+import { travelAdvisories } from "@/data/travel/advisories";
 import Image from "next/image";
 import Link from "next/link";
 import { heroQuery } from "@/data/home";
@@ -154,6 +156,7 @@ export default async function ComparePage({ searchParams }: PageProps<"/travel/c
                       {d.nameEn} · {d.country}
                     </p>
                     <p className="mt-1 text-[22px] font-bold tracking-[-0.04em] underline-offset-4 group-hover:underline">{d.name}</p>
+                    <AdvisoryBadge advisory={travelAdvisories[d.slug]} className="mt-2" />
                   </Link>
                 );
               })}

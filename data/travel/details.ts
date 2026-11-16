@@ -195,6 +195,11 @@ const FX_CAIRO = "1USD=1,336원, 1USD=53.74EGP(1EGP≈24.9원) (ExchangeRate-API
 const FX_ABUDHABI = "1AED=363.69원 · 1USD=1,335.64원 (x-rates.com, 2026-11-16)";
 const FX_DOHA = "1USD=1,335.64원, 1QAR=366.96원 (x-rates.com, 2026-11-16 11:27 UTC)";
 
+const FX_ALMATY = "1USD=1,335원, 1USD=445텡게(1텡게≈3.0원) (X-Rates, 2026-11-16)";
+const FX_TASHKENT = "1USD=1,336원, 1USD=11,919숨 (ExchangeRate-API open.er-api.com, 2026-11-16)";
+const FX_XIAN = "1USD=1,335.37원, 1USD=6.6684위안(1위안≈200.25원) (X-Rates, 2026-11-16)";
+const FX_SANYA = "1USD=1,335원, 1CNY=200원 (X-Rates, 2026년 11월 16일)";
+
 const jma = (station: string, precNo: number, blockNo: number): Source => ({
   name: `일본 기상청(JMA) 평년값 1991~2020 · ${station} 관측소`,
   url: `https://www.data.jma.go.jp/obd/stats/etrn/view/nml_sfc_ym.php?prec_no=${precNo}&block_no=${blockNo}`,
@@ -3565,6 +3570,240 @@ export const destinationDetails = {
       { name: "내해(코르 알 우다이드) 사막 투어", note: "모래언덕이 바다와 만나는 남부 사막 드라이브" },
     ],
     scores: { food: 3, shopping: 4, sightseeing: 4, nature: 3, relaxation: 4, mobility: 4 },
+  },
+  almaty: {
+    intro:
+      "만년설을 인 톈산 산맥 자락에 자리한 알마티는 가로수 길과 소련 시대 건축, 활기찬 시장이 어우러진 카자흐스탄의 옛 수도입니다. 시내에서 차로 한 시간 남짓이면 메데우·심불락의 산악 리조트와 청록빛 빅 알마티 호수에 닿고, 조금 더 멀리 차린 협곡까지 당일로 다녀올 수 있습니다. 도시 여행과 대자연을 한 번에 즐기고 싶은 여행자에게 잘 맞는 곳입니다.",
+    recommendedNights: 5,
+    minNights: 3,
+    flightTime: estimate("약 7시간 10분", ref1116("KAYAK 인천→알마티 노선 페이지", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Almaty-ALA"), "KAYAK 노선 페이지에 표시된 아스타나항공 직항편 평균 소요 시간(7시간 10분)입니다. 검색 결과에는 이스타항공 직항편(약 7시간 15분)도 보입니다."),
+    costs: {
+      flight: estimate(
+        { min: 680_000, max: 1_000_000 },
+        ref1116("KAYAK 인천→알마티 노선 페이지", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Almaty-ALA"),
+        "KAYAK에 표시된 왕복 '일반적인 금액' 684,200원~1,004,269원을 1만 원 단위로 반올림했습니다. 가장 저렴한 달은 6월(왕복 중앙값 약 68만 원)로 안내됩니다.",
+      ),
+      stay: estimate(
+        { min: 100_000, max: 130_000 },
+        ref1116("호텔스컴바인 알마티 호텔", "https://www.hotelscombined.co.kr/Place/Almaty.htm"),
+        `호텔스컴바인 기준 알마티 숙소 가장 저렴한 달(6월) 평균 201,120원~전체 평균 260,175원(2026년 11월 12일 업데이트)을 2인 1실 기준으로 보고 절반을 1인 1박 요금으로 계산한 뒤 5천 원 단위로 반올림했습니다. 고급 호텔 비중이 높아 평균이 높게 잡히며, 3성급 이하 숙소를 고르면 더 저렴할 수 있습니다. 환율: ${FX_ALMATY}`,
+      ),
+      food: estimate(
+        { min: 40_000, max: 50_000 },
+        ref1116("Livingcost 알마티 생활비", "https://livingcost.org/cost/kazakhstan/almaty"),
+        `Numbeo 접속이 제한되어 Livingcost(2026년 6월 21일 업데이트) 자료를 사용했습니다. 최소는 점심 메뉴 3회($8.96×3)+카푸치노($2.82)+생수 1L($0.60)=$30.30, 최대는 점심 메뉴 2회+2인 레스토랑 저녁($35.8)의 절반+카푸치노=$38.64입니다. 1달러=1,335원으로 환산해 5천 원 단위로 반올림했습니다. 환율: ${FX_ALMATY}`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 25_000 },
+        ref1116("카즈인폼 심불락 요금 기사", "https://www.inform.kz/ru/shimbulak-vvel-differentsirovannie-tarifi-a9e2ba"),
+        `알마티 시내버스 요금은 1회 120텡게(zakon.kz, 2026년 9월 16일 보도, 현금 결제 불가)로, 하루 4회 탑승 시 480텡게(약 1,400원)이며 최소 표기 단위인 5천 원으로 올려 표시했습니다. 최대는 여기에 메데우~심불락 곤돌라 왕복권(성인 8,000텡게, 2025~2026 시즌)을 더한 약 25,400원을 5천 원 단위로 반올림했습니다. 1텡게=약 3.0원으로 환산했습니다. 환율: ${FX_ALMATY}`,
+      ),
+    },
+    weather: normals(
+      [[0.5, -8.1, 34.7], [2.8, -6.2, 42.6], [10.1, 0.0, 72.4], [17.9, 6.8, 112.4], [22.9, 11.5, 98.7], [27.9, 16.4, 59.0], [30.5, 18.6, 42.9], [29.7, 17.4, 33.5], [24.5, 12.0, 27.8], [16.9, 5.4, 49.8], [8.2, -0.9, 55.3], [2.1, -6.0, 44.3]],
+      ref1116("WMO 기후평년값 1991~2020 · 알마티 OGMS 관측소 (WMO 36870, 해발 약 847m) (NOAA NCEI 보관)", "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-2-WMO-Normals-9120/Kazakhstan/CSV/ALMATYOGMS_36870.csv"),
+      "verified",
+      "1991~2020",
+    ),
+    bestMonths: [5, 6, 9],
+    seasonNote: "평균 최고기온이 20~28도 안팎인 5·6·9월이 산행과 근교 여행에 쾌적하며, 4~5월은 월 강수량이 100mm 안팎으로 가장 많고 12~2월은 평균 최저기온이 영하 6~8도까지 내려갑니다.",
+    transport: estimate(
+      [
+        { route: "공항 → 시내(라임베크 바티르 거리 방면)", mode: "시내버스 92번 (1회 120텡게, 오나이 교통카드·앱 결제)", time: "약 25분(교통 상황에 따라 더 걸림)" },
+        { route: "공항 → 시내 각지", mode: "택시·호출 앱(얀덱스 고 등)", time: "약 20분(약 16km)" },
+      ],
+      ref1116("Rome2rio 알마티 공항→시내", "https://www.rome2rio.com/s/Almaty-Airport-ALA/Almaty"),
+      "소요 시간은 Rome2rio(버스 23분, 택시 17분) 기준이며 출퇴근 시간에는 더 걸립니다. 공항 경유 노선(92번, 야간 3번)은 카자흐스탄 관광 안내 사이트 Welcome.kz(https://welcome.kz/en/info-cities/almaty/airport), 버스 요금은 zakon.kz 보도를 따랐습니다. 외교부는 공항 입구에서 호객하는 무허가 택시를 피하고 앱 택시를 이용할 것을 권고합니다.",
+    ),
+    foods: [
+      { name: "베쉬바르막", note: "삶은 고기와 넓적한 면 요리" },
+      { name: "플로프", note: "고기·당근을 넣은 볶음밥" },
+      { name: "샤슬릭", note: "숯불에 구운 꼬치구이" },
+    ],
+    highlights: [
+      { name: "메데우·심불락", note: "곤돌라로 오르는 설산 산악 리조트" },
+      { name: "빅 알마티 호수", note: "톈산 계곡 속 청록빛 고산 호수" },
+      { name: "차린 협곡", note: "붉은 암벽이 이어지는 당일치기 협곡" },
+      { name: "판필로프 공원·젠코프 성당", note: "목조 정교회 성당이 있는 도심 공원" },
+    ],
+    scores: { food: 3, shopping: 3, sightseeing: 3, nature: 5, relaxation: 3, mobility: 3 },
+  },
+  tashkent: {
+    intro:
+      "우즈베키스탄의 수도 타슈켄트에 머물며 고속열차 아프로시욥을 타고 옛 실크로드 도시 사마르칸트까지 다녀오는 여정입니다. 레기스탄 광장과 샤히 진다의 푸른 타일 건축을 보고, 타슈켄트에서는 시끌벅적한 바자르와 역마다 장식이 다른 지하철을 구경할 수 있습니다. 갓 지은 플로프와 화덕에서 구운 빵처럼 소박하고 든든한 음식도 여행의 즐거움입니다.",
+    recommendedNights: 5,
+    minNights: 3,
+    flightTime: estimate("약 7시간 23분", ref1116("카약 인천-타슈켄트 노선", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Tashkent-TAS"), "카약 노선 페이지에 우즈베키스탄항공 등의 직항편이 안내되어 있으며, 평균 소요 시간 7시간 23분을 그대로 옮겼습니다."),
+    costs: {
+      flight: estimate(
+        { min: 680_000, max: 930_000 },
+        ref1116("카약 인천-타슈켄트 노선", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Tashkent-TAS"),
+        "카약에 나온 왕복 '일반적인 금액' 677,305원~933,672원을 만 원 단위로 반올림했습니다.",
+      ),
+      stay: estimate(
+        { min: 65_000, max: 105_000 },
+        ref1116("호텔스컴바인 타슈켄트", "https://www.hotelscombined.co.kr/Place/Tashkent.htm"),
+        `2인 1실 기준으로 가장 저렴한 달(1월)의 평균 127,026원과 연평균 209,035원을 각각 절반으로 나눠 1인 1박 요금을 구한 뒤 5천 원 단위로 반올림했습니다. 가장 비싼 4월에는 평균이 391,451원까지 오릅니다. 환율: ${FX_TASHKENT}`,
+      ),
+      food: estimate(
+        { min: 25_000, max: 40_000 },
+        ref1116("Livingcost 타슈켄트 물가", "https://livingcost.org/cost/uzbekistan/tashkent"),
+        `Numbeo 접속이 막혀 Livingcost 자료를 썼습니다. 최소는 점심 세트 3끼(각 5.84달러)에 카푸치노(2.39달러)와 생수 1L(0.30달러)를 더한 20.21달러, 최대는 점심 세트 2끼와 2인 레스토랑 저녁(33.70달러)의 절반, 카푸치노를 더한 30.92달러입니다. 원화로 바꾼 뒤 5천 원 단위로 반올림했습니다. 환율: ${FX_TASHKENT}`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 35_000 },
+        ref1116("UzDaily 타슈켄트 대중교통 요금", "https://www.uzdaily.uz/en/tashkent-approves-new-public-transport-fares-from-1-october/"),
+        `2026년 10월 1일부터 지하철 1회 요금은 교통카드 2,500숨, 현금 3,000숨입니다. 최소는 카드로 4회 탄 10,000숨(약 1,100원)인데, 5천 원 단위로 반올림하면 0원이 되어 5천 원으로 올려 잡았습니다. 최대는 여기에 아프로시욥 고속열차 타슈켄트→사마르칸트 편도 이코노미석 311,000숨(2026년 2월 인상 요금, kun.uz 보도)을 더한 321,000숨(약 35,980원)을 5천 원 단위로 반올림했습니다. 왕복이면 열차 요금이 두 배가 됩니다. 환율: ${FX_TASHKENT}`,
+      ),
+    },
+    weather: normals(
+      [[7.3, -1.2, 54.9], [9.7, 0.2, 72.1], [16.2, 5.5, 66.4], [22.3, 10.1, 63.3], [28.1, 14.3, 41.1], [33.6, 18.5, 16.8], [36.0, 20.1, 3.4], [34.8, 18.4, 2.1], [29.6, 13.4, 4.6], [22.2, 8.3, 23.7], [14.2, 3.7, 51.2], [8.7, -0.1, 58.4]],
+      ref1116("WMO 기후평년값 1991~2020 · 타슈켄트 (WMO 38457) (NOAA NCEI 보관)", "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-2-WMO-Normals-9120/Uzbekistan/CSV/Tashkent_38457.csv"),
+      "verified",
+      "1991~2020",
+    ),
+    bestMonths: [4, 5, 9, 10],
+    seasonNote: "4~5월과 9~10월은 낮 최고기온이 22~30도 안팎으로 걷기 좋고, 7~8월은 비가 거의 없지만 낮 기온이 35도 안팎까지 올라 한낮 관광이 힘듭니다.",
+    transport: estimate(
+      [
+        { route: "타슈켄트 공항 → 시내 중심", mode: "얀덱스 고(Yandex Go) 등 차량 호출 앱, 약 40,000~70,000숨", time: "약 20~40분" },
+        { route: "타슈켄트 공항 → 시내(지하철역 환승)", mode: "시내버스 67번·40번 등, 1회 2,000~3,000숨 수준", time: "약 40~60분" },
+        { route: "타슈켄트 공항 → 시내 중심", mode: "공항 택시(사전 흥정 필요), 약 80,000~150,000숨", time: "약 20~40분" },
+        { route: "타슈켄트역 → 사마르칸트역", mode: "아프로시욥 고속열차, 이코노미석 편도 311,000숨", time: "약 2시간 18분~2시간 30분" },
+      ],
+      ref1116("AirConnect 타슈켄트 공항 교통 안내", "https://airconnect.live/en/airports/tashkent-airport-transport-guide"),
+      "공항-시내 요금과 시간은 AirConnect 안내(2026년 7월 갱신)를, 버스 노선은 Cestee 안내(https://www.cestee.com/airport/tashkent-tas/transport)를 참고했습니다. 2026년 10월부터 시내버스 요금은 교통카드 2,500숨, 현금 3,000숨입니다. 아프로시욥 소요 시간은 Advantour 시간표(https://www.advantour.com/uzbekistan/trains/afrosiyob.htm), 요금은 kun.uz 보도(https://kun.uz/en/news/2026/01/16/uzbekistan-railways-raises-train-fares-again-from-february-1) 기준입니다.",
+    ),
+    foods: [
+      { name: "플로프(오시)", note: "고기·당근을 넣고 지은 기름진 볶음밥" },
+      { name: "삼사", note: "화덕에 구운 고기 파이" },
+      { name: "샤슬릭", note: "숯불에 구운 양고기 꼬치" },
+    ],
+    highlights: [
+      { name: "레기스탄 광장", note: "사마르칸트의 세 마드라사가 둘러싼 광장" },
+      { name: "샤히 진다 영묘군", note: "푸른 타일 영묘가 이어진 사마르칸트의 길" },
+      { name: "초르수 바자르", note: "타슈켄트의 둥근 지붕 전통 시장" },
+      { name: "타슈켄트 지하철", note: "역마다 장식이 다른 지하철" },
+    ],
+    scores: { food: 4, shopping: 2, sightseeing: 5, nature: 2, relaxation: 2, mobility: 3 },
+  },
+  xian: {
+    intro:
+      "시안은 진시황의 병마용과 당나라 장안성의 흔적이 남아 있는 중국 고대 왕조의 수도입니다. 도심을 네모나게 감싼 명대 성벽 위를 자전거로 달리고, 해가 지면 회족 거리의 노점에서 양고기 꼬치와 국수를 맛보며 실크로드의 출발점다운 분위기를 느낄 수 있습니다. 대안탑과 종루 같은 랜드마크가 도심 가까이 모여 있어 역사 유적과 먹거리를 함께 즐기기 좋은 도시입니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    arrivalAirport: "시안 셴양 국제공항",
+    flightTime: estimate("약 3시간 28분", ref1116("KAYAK 인천→시안 노선 페이지", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Xian-Xianyang-XIY"), "KAYAK 페이지 기준 인천-시안 셴양 직항 평균 소요시간 3시간 28분. 대한항공·중국동방항공·아시아나항공이 주 약 19회(하루 2~3편) 직항을 운항합니다."),
+    costs: {
+      flight: estimate(
+        { min: 390_000, max: 560_000 },
+        ref1116("KAYAK 인천→시안 노선 페이지", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Xian-Xianyang-XIY"),
+        "KAYAK 왕복 '일반적인 금액'(최근 12개월 검색 기준) 386,582~556,271원을 1만 원 단위로 반올림했습니다.",
+      ),
+      stay: estimate(
+        { min: 55_000, max: 75_000 },
+        ref1116("HotelsCombined 시안 숙소 요금", "https://www.hotelscombined.co.kr/Place/Xian.htm"),
+        `최저: 가장 저렴한 달(12월) 1박 평균 107,947원의 절반(53,974원)을 5천 원 단위로 반올림. 최고: 시안 지역 숙소 평균 요금 150,656원/박의 절반(75,328원)을 5천 원 단위로 반올림. 2인 1실 기준 1인 몫이며, 가장 비싼 달(5월)은 평균 337,680원까지 오릅니다. 환율: ${FX_XIAN}`,
+      ),
+      food: estimate(
+        { min: 15_000, max: 20_000 },
+        ref1116("Livingcost 시안 생활비", "https://livingcost.org/cost/china/xi-an"),
+        `Numbeo는 접속 차단(429)으로 열람하지 못해 Livingcost 자료를 사용했습니다. 최저: 점심 메뉴 3끼(2.94달러×3)+카푸치노 2.09달러+물 1L 0.37달러=11.28달러(약 15,063원). 최고: 점심 메뉴 2끼(5.88달러)+레스토랑 2인 저녁 17.7달러의 절반(8.85달러)+카푸치노 2.09달러=16.82달러(약 22,461원). 각각 5천 원 단위로 반올림했습니다. 환율: ${FX_XIAN}`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 25_000 },
+        ref1116("진시황제릉박물원 공식 매표 안내", "https://www.bmy.com.cn/jingtai/bmyweb/ticketing.html"),
+        `시안 지하철은 거리 비례제로 6km 이내 2위안, 이후 구간별로 1위안씩 오릅니다(서우후 보도 2025.9.26, https://m.sohu.com/a/938853287_681384/). 최저: 시내 지하철 4회(회당 2~4위안, 8~16위안≈1,600~3,200원)를 최소 단위인 5천 원으로 올렸습니다. 최고: 지하철 16위안+병마용(진시황제릉박물원) 성인 입장료 120위안=136위안(약 27,234원)을 5천 원 단위로 반올림했습니다. 환율: ${FX_XIAN}`,
+      ),
+    },
+    weather: normals(
+      [[4.9, -3.1, 5.5], [9.2, 0.3, 9.0], [16.6, 6.1, 18.5], [23.0, 11.6, 35.4], [27.6, 16.4, 58.7], [32.1, 21.0, 64.6], [32.8, 23.4, 84.9], [30.9, 22.2, 90.9], [25.4, 17.3, 97.3], [19.7, 11.5, 52.5], [12.9, 4.8, 21.9], [6.8, -1.5, 2.9]],
+      ref1116("WMO 기후평년값 1991~2020 · 징허(Jinghe, WMO 57131, 시안시 북부) (NOAA NCEI 보관)", "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-2-WMO-Normals-9120/China/CSV/JINGHE_57131.csv"),
+      "verified",
+      "1991~2020",
+    ),
+    bestMonths: [4, 5, 10],
+    seasonNote: "평균 최고기온이 20도 안팎인 4~5월과 10월이 걷기 좋고, 6~8월은 30도를 넘는 더위가, 7~9월은 비가 잦은 편입니다.",
+    transport: estimate(
+      [
+        { route: "시안 셴양 국제공항 → 베이커잔(14호선) → 종루(2호선 환승)", mode: "지하철 14호선+2호선, 7~10위안", time: "약 60~70분" },
+        { route: "시안 셴양 국제공항 → 종루·시안역·남문", mode: "공항버스, 25위안", time: "약 60~90분" },
+        { route: "시안 셴양 국제공항 → 시내 중심", mode: "택시, 약 120~150위안", time: "약 40~60분" },
+      ],
+      ref1116("Trip.com 시안 공항→시내 교통 안내", "https://my.trip.com/guide/transport/xian-airport-to-city.html"),
+      "공항은 시안 도심에서 약 40km 떨어진 셴양시에 있습니다. 지하철은 06:00~23:00 운행, 공항버스는 20~30분 간격으로 운행하며 택시는 공식 승차장에서 24시간 이용할 수 있습니다(Trip.com 안내 기준).",
+    ),
+    foods: [
+      { name: "뱡뱡면", note: "넓적한 수타면에 고추기름 듬뿍" },
+      { name: "양러우파오모", note: "빵을 뜯어 넣은 양고기 탕" },
+      { name: "러우자모", note: "고기를 끼운 중국식 버거" },
+    ],
+    highlights: [
+      { name: "병마용", note: "진시황릉을 지키는 흙 병사 군단" },
+      { name: "시안 성벽", note: "성벽 위를 자전거로 한 바퀴" },
+      { name: "회족 거리", note: "양꼬치·국수 노점이 늘어선 먹자골목" },
+      { name: "대안탑", note: "당나라 현장법사와 인연 깊은 불탑" },
+    ],
+    scores: { food: 5, shopping: 3, sightseeing: 5, nature: 2, relaxation: 2, mobility: 3 },
+  },
+  sanya: {
+    intro:
+      "하이난섬 남쪽 끝에 자리한 싼야는 야룽베이, 싼야베이, 하이탕베이 같은 해변을 따라 리조트가 늘어선 열대 휴양지입니다. 낮에는 해변과 리조트 수영장에서 쉬고, 하이탕베이의 대형 면세점에서 쇼핑을 즐기거나 난산 문화관광구와 톈야하이자오에 들러 볼 수 있습니다. 바쁜 관광보다 느긋한 휴식을 원하는 여행에 잘 어울립니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightVia: "지난",
+    flightTime: estimate("약 6시간 45분", ref1116("카약 인천-싼야 노선", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Sanya-SYX"), "카약 노선 페이지에 '현재 인천국제공항 - 싼야 사이에는 직항편이 없습니다'라고 안내되어 있습니다. 가장 짧은 일정은 산둥항공 편 6시간 45분(인천→싼야)인데, 이 편은 같은 편명으로 지난을 거쳐 가는 경유편입니다. 소요 시간은 지난 기착 시간을 포함한 값입니다."),
+    costs: {
+      flight: estimate(
+        { min: 290_000, max: 400_000 },
+        ref1116("카약 인천-싼야 노선", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Sanya-SYX"),
+        "카약에 표시된 왕복 '일반적인 금액' 292,971원~401,399원을 만 원 단위로 반올림했습니다. 같은 페이지 기준으로 가장 저렴한 달은 6월이고 가장 비싼 달은 2월입니다(2026년 11월 16일 확인).",
+      ),
+      stay: estimate(
+        { min: 115_000, max: 155_000 },
+        ref1116("호텔스컴바인 싼야 숙소", "https://www.hotelscombined.co.kr/Place/Sanya.htm"),
+        `2인 1실 기준 1박 요금의 절반을 1인 숙박비로 잡았습니다. 최저값은 가장 저렴한 달(11월) 평균 230,932원, 최고값은 연중 전체 평균 310,486원을 각각 반으로 나눈 뒤 5천 원 단위로 반올림했습니다(요금 데이터 2026년 11월 12일 업데이트). 지역별 평균은 싼야베이 약 152,352원, 야룽베이 약 194,613원, 하이탕베이 약 537,398원으로 차이가 크니, 하이탕베이 고급 리조트에 묵는다면 예산을 더 넉넉히 잡으세요. 환율: ${FX_SANYA}`,
+      ),
+      food: estimate(
+        { min: 15_000, max: 25_000 },
+        ref1116("Livingcost 싼야 생활비", "https://livingcost.org/cost/china/sanya"),
+        `Numbeo 접속이 제한되어 Livingcost의 싼야 물가(달러 표기)를 썼습니다. 최저값은 저렴한 식사 3끼(2.58달러×3)+카푸치노(1.85달러)+생수 1L(0.40달러)=9.99달러, 최고값은 저렴한 식사 2끼+2인 레스토랑 저녁(22달러)의 절반+카푸치노=18.01달러입니다. 1달러=1,335원으로 환산하고 5천 원 단위로 반올림했습니다. 환율: ${FX_SANYA}`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 30_000 },
+        ref1116("Livingcost 싼야 생활비", "https://livingcost.org/cost/china/sanya"),
+        `최저값은 시내버스 2회(1회 1.18달러, Livingcost 기준)=2.36달러(약 3,150원)입니다. 최고값은 여기에 난산 문화관광구 성수기(11월~4월) 성인 입장료 124위안(약 24,830원, China Educational Tours 안내 기준)을 더했습니다. 1달러=1,335원, 1위안=200원으로 환산하고 5천 원 단위로 반올림했습니다. 공항이나 리조트 사이를 택시로 이동하면 비용이 더 듭니다. 환율: ${FX_SANYA}`,
+      ),
+    },
+    weather: normals(
+      [[26.6, 19.6, 6.2], [27.3, 20.6, 13.5], [29.1, 22.8, 20.9], [31.1, 25.0, 50.7], [32.4, 26.5, 131.0], [32.5, 26.5, 181.7], [32.0, 26.9, 211.7], [31.9, 26.2, 227.1], [31.7, 25.4, 248.5], [30.9, 24.2, 235.9], [29.6, 22.7, 74.3], [27.3, 20.4, 16.0]],
+      ref1116("위키백과 싼야 기후표 (중국 기상청 1991~2020 평년값 인용, 해발 6m 관측소)", "https://en.wikipedia.org/wiki/Sanya"),
+      "estimate",
+      "1991~2020",
+    ),
+    bestMonths: [11, 12, 1, 2, 3, 4],
+    seasonNote: "11월부터 이듬해 4월까지는 낮 최고 27~31℃에 월 강수량이 6~75mm 안팎으로 건조하고, 7~10월은 월 210~250mm의 비가 집중되는 우기입니다.",
+    transport: estimate(
+      [
+        { route: "공항 → 싼야베이·시내", mode: "택시·차량 호출 30~50위안", time: "약 20~30분" },
+        { route: "공항 → 야룽베이", mode: "공항버스(15~25위안) 또는 택시(60~80위안)", time: "버스 약 50~60분, 택시 약 35분" },
+        { route: "공항 → 하이탕베이", mode: "공항버스 2호선(하이탕베이 면세점·아틀란티스 경유, 15~25위안)", time: "약 50~60분" },
+      ],
+      ref1116("트립닷컴 싼야 공항 가이드", "https://uk.trip.com/guide/china/sanya-airport.html"),
+      "2026년 8월 기준 안내입니다. 공항버스는 하루 운행 편수가 많지 않으니 시간표를 미리 확인하세요. 택시는 밤 11시 이후 20~30% 할증이 붙습니다. 공항에서 고속철로 싼야역까지 약 7~10분(약 7위안) 걸립니다.",
+    ),
+    foods: [
+      { name: "원창계", note: "하이난 4대 명물로 꼽히는 백숙 닭요리" },
+      { name: "하이난 해산물", note: "제일시장 등에서 골라 바로 조리" },
+      { name: "칭부량", note: "코코넛 밀크에 곡물·과일 넣은 빙수" },
+    ],
+    highlights: [
+      { name: "야룽베이", note: "고운 모래와 맑은 바다로 유명한 대표 해변" },
+      { name: "하이탕베이 면세점", note: "리조트 단지 곁의 대형 면세 쇼핑몰" },
+      { name: "난산 문화관광구", note: "바다 위 거대한 해상 관음상이 있는 불교 문화 단지" },
+      { name: "톈야하이자오", note: "'하늘 끝 바다 끝'이라 불리는 바위 해안" },
+    ],
+    scores: { food: 3, shopping: 4, sightseeing: 3, nature: 4, relaxation: 5, mobility: 2 },
   },
 } satisfies Record<DestinationImageKey, DestinationDetail>;
 

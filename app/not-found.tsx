@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { destinationSummaries } from "@/data/travel/destinations";
+import { isRecommendable } from "@/data/travel/advisories";
 import { Container } from "@/components/ui/Container";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 /** 없는 주소로 들어왔을 때 보여주는 화면. 여행지 목록으로 다시 이어지게 한다. */
 export default function NotFound() {
-  const picks = destinationSummaries.slice(0, 8);
+  const picks = destinationSummaries.filter((s) => isRecommendable(s.slug)).slice(0, 8);
   return (
     <Container className="flex flex-1 flex-col justify-center py-24">
       <p className="text-[13px] font-semibold tracking-[0.18em] text-muted uppercase">404</p>
