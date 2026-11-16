@@ -28,9 +28,18 @@ export function topic(word: string): string {
   return `${word}${hasFinal ? "은" : "는"}`;
 }
 
+/** 마지막 글자에 받침이 있는지 (한글이 아니면 false) */
+function hasBatchim(word: string): boolean {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  return code >= 0 && code <= 11171 && code % 28 !== 0;
+}
+
 /** 이름 뒤에 '와/과'를 붙인다. 마지막 글자에 받침이 있으면 '과' (예: 오사카와, 런던과). */
 export function josaWa(word: string): string {
-  const code = word.charCodeAt(word.length - 1) - 0xac00;
-  const hasBatchim = code >= 0 && code <= 11171 && code % 28 !== 0;
-  return `${word}${hasBatchim ? "과" : "와"}`;
+  return `${word}${hasBatchim(word) ? "과" : "와"}`;
+}
+
+/** 이름 뒤에 '은/는'을 붙인다 (예: 오사카는, 런던은). */
+export function josaEun(word: string): string {
+  return `${word}${hasBatchim(word) ? "은" : "는"}`;
 }

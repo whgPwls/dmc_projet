@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
-
-/** 홈 기능 소개용 미니 시뮬레이터. 금액은 화면 예시용 샘플 값이다. */
+/**
+ * 홈 기능 소개용 미니 시뮬레이터. 금액은 기능을 보여주기 위한 고정 예시이며 여행지 데이터가 아니다.
+ * 데이터 상태 배지(샘플·추정·출처 확인)는 실제 데이터에만 쓰므로, 여기서는 별도의 '화면 예시' 표시를 쓴다.
+ * (/about/data의 값 개수에도 포함되지 않는다)
+ */
 const BUDGET = 1_000_000;
 const FIXED = [
   { label: "항공", amount: 280_000, tone: "bg-ink" },
@@ -29,7 +31,13 @@ export function SimMock() {
     <div className="rounded-card border border-line bg-surface p-5">
       <div className="flex items-center justify-between">
         <p className="text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">예산 ₩1,000,000</p>
-        <DataStatusBadge status="sample" />
+        <span
+          title="기능을 보여주는 예시 화면입니다. 금액은 실제 여행지 가격이 아닙니다."
+          className="inline-flex items-center rounded-full bg-subtle px-2 py-0.5 text-[11px] font-semibold tracking-wide text-muted"
+        >
+          화면 예시
+          <span className="sr-only"> — 기능을 보여주는 예시 화면입니다. 금액은 실제 여행지 가격이 아닙니다.</span>
+        </span>
       </div>
 
       <fieldset className="mt-4">

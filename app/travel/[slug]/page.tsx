@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { absoluteUrl } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
-import { josaWa, manwon, nightsLabel, wonRange } from "@/lib/format";
+import { groupCost } from "@/lib/recommend";
+import { josaEun, josaWa, manwon, nightsLabel, wonRange } from "@/lib/format";
 import { destinationSummaries, getArea, getDestinationImage, type DestinationSummary } from "@/data/travel/destinations";
 import { destinationDetails, estimateTripCost, getDestination, isIndexable, type Destination } from "@/data/travel/details";
 import { scoreCriteria, SCORE_DISCLAIMER } from "@/data/score-criteria";
@@ -54,7 +55,9 @@ function buildDescription(d: Destination): string {
     isSample
       ? `${d.name} ${nights} 여행 경비 구성(항공·숙박·식비·교통)과 월별 날씨를 정리했습니다.`
       : `${d.name} ${nights} 1인 예상 경비는 항공·숙박·식비·교통을 더해 약 ${wonRange(total)}입니다.`,
-    `여행하기 좋은 달은 ${monthList(d.bestMonths)}${d.flightTime.status === "sample" ? "" : `, 인천 직항 ${d.flightTime.value}`}.`,
+    `여행하기 좋은 달은 ${monthList(d.bestMonths)}${
+      d.flightTime.status === "sample" ? "" : `, 인천${d.arrivalAirport ? `→${d.arrivalAirport}` : ""} 직항 ${d.flightTime.value}`
+    }.`,
     `${foods}${sight ? `, ${sight}` : ""} 등 음식·볼거리와 공항에서 시내 가는 법까지 확인하세요.`,
   ];
   return parts.join(" ");
@@ -99,7 +102,7 @@ function buildFaqs(d: Destination) {
     },
     {
       q: `${d.name} 여행하기 좋은 달은 언제인가요?`,
-      a: `${monthList(d.bestMonths)}이 비교적 여행하기 좋습니다. ${d.seasonNote}`,
+      a: `${josaEun(d.name)} ${monthList(d.bestMonths)}이 비교적 여행하기 좋습니다. ${d.seasonNote}`,
     },
     {
       q: `${d.name} 공항에서 시내까지 어떻게 가나요?`,
@@ -107,9 +110,48 @@ function buildFaqs(d: Destination) {
     },
     {
       q: `인천에서 ${d.name}까지 비행시간은 얼마나 걸리나요?`,
-      a: `직항 기준 ${d.flightTime.value} 걸립니다.${d.flightTime.status === "sample" ? sampleNote : ""}`,
+      a: d.arrivalAirport
+        ? `${josaEun(d.name)} ${d.arrivalAirport}을 이용하며, 인천에서 ${d.arrivalAirport}까지 직항 기준 ${d.flightTime.value} 걸립니다. 공항에서 ${d.name}까지 가는 방법은 위 공항 교통 질문과 '공항에서 시내까지'에 정리했습니다.${d.flightTime.status === "sample" ? sampleNote : ""}`
+        : `인천에서 ${d.name}까지 직항 기준 ${d.flightTime.value} 걸립니다.${d.flightTime.status === "sample" ? sampleNote : ""}`,
+    },
+    ...destinationFaqs(d),
+  ];
+}
+
+/**
+ * 여행지 데이터로 답이 정해지는 질문. 답에 여행지별 음식·볼거리 설명, 인원별 경비 계산, 기상청 평년값이 들어가
+ * 55곳의 답이 모두 다르다. 데이터가 없으면(예: 날씨 평년값 미확보) 그 질문은 넣지 않는다.
+ */
+function destinationFaqs(d: Destination) {
+  const sampleNote = " (현재 표시된 값은 샘플입니다.)";
+  const nights = nightsLabel(d.recommendedNights);
+  const duo = groupCost(d, d.recommendedNights, 2);
+  const solo = groupCost(d, d.recommendedNights, 1);
+  const faqs = [
+    {
+      q: `${d.name}에서 꼭 먹어볼 음식은 무엇인가요?`,
+      a: `대표 음식으로는 ${d.foods.map((f) => `${f.name}(${f.note})`).join(", ")} 등이 있습니다.`,
+    },
+    {
+      q: `${d.name}에서 가볼 만한 곳은 어디인가요?`,
+      a: `${d.highlights.map((h) => `${h.name}(${h.note})`).join(", ")} 등이 대표적인 볼거리입니다.`,
+    },
+    {
+      q: `${d.name} ${nights} 둘이 가면 경비는 얼마인가요?`,
+      a: `두 명이 방 1개를 함께 쓰면 일행 전체 약 ${wonRange(duo.total)}, 1인당 약 ${wonRange(duo.perPerson)}입니다. 혼자 가면 방값을 모두 부담해 약 ${wonRange(solo.total)}이 듭니다.${duo.isSample ? sampleNote : ""}`,
     },
   ];
+  if (d.weather && d.weather.status !== "sample") {
+    const months = d.weather.value.map((w, i) => ({ ...w, month: i + 1 }));
+    const wettest = months.reduce((a, b) => (b.precipMm > a.precipMm ? b : a));
+    const hottest = months.reduce((a, b) => (b.high > a.high ? b : a));
+    const coldest = months.reduce((a, b) => (b.low < a.low ? b : a));
+    faqs.push({
+      q: `${josaEun(d.name)} 비가 많이 오는 달과 덥고 추운 달이 언제인가요?`,
+      a: `월 강수량이 가장 많은 달은 ${wettest.month}월(약 ${Math.round(wettest.precipMm)}mm)입니다. 가장 더운 ${hottest.month}월은 평균 최고기온 ${hottest.high}°C, 가장 추운 ${coldest.month}월은 평균 최저기온 ${coldest.low}°C입니다. (출처: ${d.weather.source.name})`,
+    });
+  }
+  return faqs;
 }
 
 const toc = [
@@ -214,7 +256,10 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
               </div>
               <div>
                 <dt className="text-[12px] text-muted">비행시간</dt>
-                <dd className="mt-1 text-[18px] font-bold tracking-[-0.03em]">{d.flightTime.value.replace("약 ", "")}</dd>
+                <dd className="mt-1 text-[18px] font-bold tracking-[-0.03em]">
+                  {d.flightTime.value.replace("약 ", "")}
+                  {d.arrivalAirport && <span className="block text-[12px] font-medium tracking-normal text-muted">{d.arrivalAirport}까지</span>}
+                </dd>
               </div>
               <div>
                 <dt className="text-[12px] text-muted">좋은 시기</dt>
@@ -289,7 +334,9 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
 
         <Section id="transport" no="03" title="공항에서 시내까지">
           <p className="text-[15px] leading-7 text-muted">
-            인천 출발 직항 기준 비행시간은 <strong className="font-semibold text-ink">{d.flightTime.value}</strong>입니다.
+            인천 출발 직항 기준{d.arrivalAirport ? ` ${d.arrivalAirport}까지` : ""} 비행시간은{" "}
+            <strong className="font-semibold text-ink">{d.flightTime.value}</strong>입니다.
+            {d.arrivalAirport && ` ${d.name}에 가려면 ${d.arrivalAirport}에서 아래 방법으로 이동합니다.`}
           </p>
           <ul className="mt-6 divide-y divide-line rounded-card border border-line bg-surface">
             {d.transport.value.map((t) => (

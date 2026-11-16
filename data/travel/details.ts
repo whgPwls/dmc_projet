@@ -31,6 +31,11 @@ export type DestinationDetail = {
   /** 조건 검색에서 이보다 짧은 일정이면 "일정이 짧음"으로 분류한다 (장거리·휴양지) */
   minNights: number;
   flightTime: Sourced<string>;
+  /**
+   * 도시 이름과 다른 공항으로 도착할 때 그 공항 이름 (예: 인터라켄 → "취리히 공항").
+   * 이때 flightTime은 이 공항까지의 시간이며, 화면에 "○○ 공항까지"로 표시된다. 공항 교통(transport)의 출발지와 같게 쓴다.
+   */
+  arrivalAirport?: string;
   costs: DestinationCosts;
   /** 1월~12월 순서, 12개. 공식 평년값을 확보하기 전에는 비워둔다 (화면에 "준비 중" 표시). */
   weather?: Sourced<MonthlyWeather[]>;
@@ -697,6 +702,7 @@ export const destinationDetails = {
       "나트랑은 도심을 따라 긴 해변이 펼쳐지고 앞바다에 섬이 흩어져 있는 베트남 남중부의 휴양 도시입니다. 리조트에서 쉬다가 섬 호핑 투어나 머드 스파를 즐기는 일정이 많습니다.",
     recommendedNights: 4,
     minNights: 3,
+    arrivalAirport: "깜라인공항",
     flightTime: verified(
       "약 5시간 40분",
       keSchedule("KE467", "https://info.flightmapper.net/route/Korean_Air_KE_ICN_CXR"),
@@ -1006,6 +1012,7 @@ export const destinationDetails = {
       "교토는 천 년 넘게 일본의 수도였던 도시로, 기요미즈데라·후시미 이나리·금각사 같은 사찰과 신사가 도시 곳곳에 있습니다. 기온의 옛 거리와 아라시야마 대나무숲처럼 걸으며 보는 곳이 많습니다. 공항이 없어 간사이공항에서 기차로 들어가며, 오사카·나라와 함께 묶는 일정도 많습니다.",
     recommendedNights: 3,
     minNights: 2,
+    arrivalAirport: "간사이공항",
     flightTime: estimate("약 1시간 50분", KIX, "공항이 없어 인천→간사이공항 기준. KAYAK 직항 평균 1시간 51분"),
     costs: {
       flight: estimate(
@@ -2482,6 +2489,7 @@ export const destinationDetails = {
       "보라카이는 필리핀 파나이섬 북서쪽 끝의 작은 섬으로, 약 4km 길이의 화이트비치와 석양으로 유명합니다. 인천에서 칼리보 공항까지 직항으로 간 뒤 차량과 배를 갈아타야 섬에 들어갈 수 있습니다. 바다 액티비티와 휴양을 함께 즐기기 좋습니다.",
     recommendedNights: 4,
     minNights: 3,
+    arrivalAirport: "칼리보 공항",
     flightTime: estimate("약 4시간 35분", KLO, "KAYAK 인천→칼리보 직항 평균 4시간 35분. 섬까지 육로·배로 2시간 안팎 추가"),
     costs: {
       flight: estimate(
@@ -2778,6 +2786,7 @@ export const destinationDetails = {
       "벳푸·유후인은 규슈 오이타현의 대표 온천 여행지입니다. 김이 피어오르는 벳푸의 '지옥 순례'와 유후다케 아래 조용한 온천 마을 유후인을 함께 둘러볼 수 있고, 오이타 공항에서 버스로 1시간 안팎이라 짧은 일정으로도 료칸 숙박을 즐기기 좋습니다.",
     recommendedNights: 2,
     minNights: 1,
+    arrivalAirport: "오이타 공항",
     flightTime: estimate("약 1시간 50분", OIT, "KAYAK 인천→오이타 직항 평균 1시간 48분"),
     costs: {
       flight: estimate(
@@ -3078,6 +3087,7 @@ export const destinationDetails = {
       "인터라켄은 툰 호수와 브리엔츠 호수 사이에 자리한 스위스 알프스의 관문입니다. 해발 3,454m 융프라우요흐까지 산악열차로 오를 수 있고, 폭포가 쏟아지는 라우터브루넨 계곡과 호수 유람선도 가깝습니다. 스위스 물가가 높아 교통 패스와 할인을 잘 조합하는 것이 중요합니다.",
     recommendedNights: 5,
     minNights: 4,
+    arrivalAirport: "취리히 공항",
     flightTime: estimate("약 13시간 15분", ZRH, "노선 페이지의 평균 소요시간 문구가 비어 있어, 같은 페이지 직항편 목록(13시간 10~20분) 기준. 취리히에서 기차로 2시간 반 안팎 추가"),
     costs: {
       flight: estimate(

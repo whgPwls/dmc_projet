@@ -3,7 +3,7 @@ import { absoluteUrl } from "@/lib/site";
 import { getIndexableDestinations, getLastUpdated } from "@/data/travel/details";
 
 /**
- * 색인 대상 페이지 목록. noindex 페이지(검색 결과, 샘플 경비의 여행지 상세)는 넣지 않는다.
+ * 색인 대상 페이지 목록. noindex 페이지(검색 결과, 조건 찾기, 샘플 경비의 여행지 상세)는 넣지 않는다.
  * 여행지 상세는 비용·날씨가 샘플이 아니게 되면 자동으로 추가된다 (isIndexable).
  *
  * lastModified는 페이지 내용이 실제로 바뀐 날짜다. 검색엔진은 이 값으로 다시 수집할지 정하므로
@@ -19,7 +19,6 @@ const latest = (...dates: (string | undefined)[]) => dates.filter((x): x is stri
 const staticPaths: { path: string; priority: number; lastModified?: string }[] = [
   { path: "/", priority: 1, lastModified: "2026-11-16" },
   { path: "/travel", priority: 0.9, lastModified: latest(TRAVEL_DATA_UPDATED, TRAVEL_PAGES_UPDATED) },
-  { path: "/travel/recommend", priority: 0.8, lastModified: latest(TRAVEL_DATA_UPDATED, TRAVEL_PAGES_UPDATED) },
   { path: "/travel/compare", priority: 0.7, lastModified: latest(TRAVEL_DATA_UPDATED, TRAVEL_PAGES_UPDATED) },
   { path: "/travel/simulate", priority: 0.7, lastModified: latest(TRAVEL_DATA_UPDATED, TRAVEL_PAGES_UPDATED) },
   { path: "/spend", priority: 0.8, lastModified: "2026-11-02" },

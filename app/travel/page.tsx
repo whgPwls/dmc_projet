@@ -53,7 +53,7 @@ export default function TravelPage() {
 
   return (
     <Container className="pt-16 pb-24 lg:pt-24">
-      <PageHeader eyebrow="Travel" title="해외여행지 추천과 여행 경비 비교">
+      <PageHeader eyebrow="Travel" title={`해외여행지 추천 ${destinationSummaries.length}곳`}>
         <p>
           {cards.length}개 해외여행지를 같은 기준으로 정리했습니다. 추천 일정의 1인 예상 경비와 여행하기 좋은 달을 비교하고, 마음에 드는 곳을
           눌러 경비 구성·월별 날씨·공항 교통·대표 음식을 확인하세요.

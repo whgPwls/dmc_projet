@@ -9,6 +9,7 @@ import { scoreCriteria, SCORE_DISCLAIMER } from "@/data/score-criteria";
 import { destinationSummaries, getDestinationImage } from "@/data/travel/destinations";
 import { costLabels, estimateTripCost, getDestination, type CostKey, type Destination } from "@/data/travel/details";
 import { manwon, nightsLabel, wonRange } from "@/lib/format";
+import { groupMultiplier } from "@/lib/trip-cost";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
@@ -42,6 +43,16 @@ function parseIds(raw: string | string[] | undefined): Destination[] {
 
 function parseNights(raw: string | string[] | undefined): number | undefined {
   return heroQuery.nights.options.some((o) => o.value === raw) ? Number(raw) : undefined;
+}
+
+/** 일행 전체 비용 범위 (조건 찾기·시뮬레이션과 같은 배수 규칙, lib/trip-cost.ts) */
+function groupTotal(d: Destination, nights: number, people: number) {
+  const m = groupMultiplier(nights, people);
+  const keys = Object.keys(d.costs) as (keyof typeof d.costs)[];
+  return {
+    min: keys.reduce((sum, k) => sum + d.costs[k].value.min * m[k], 0),
+    max: keys.reduce((sum, k) => sum + d.costs[k].value.max * m[k], 0),
+  };
 }
 
 const monthList = (months: number[]) => `${[...months].sort((a, b) => a - b).join("·")}월`;
@@ -179,7 +190,10 @@ export default async function ComparePage({ searchParams }: PageProps<"/travel/c
             <div className={rowClass}>
               <span className={headClass}>비행시간</span>
               {rows.map(({ d }) => (
-                <span key={d.slug}>{d.flightTime.value}</span>
+                <span key={d.slug}>
+                  {d.flightTime.value}
+                  {d.arrivalAirport && <span className="block text-[12px] text-muted">{d.arrivalAirport}까지</span>}
+                </span>
               ))}
             </div>
             <div className={rowClass}>
@@ -247,6 +261,85 @@ export default async function ComparePage({ searchParams }: PageProps<"/travel/c
             데이터 출처와 기준
           </Link>
         </p>
+      </section>
+
+      <section aria-labelledby="basis-title" className="mt-20 border-t border-line pt-14">
+        <h2 id="basis-title" className="text-[26px] font-bold tracking-[-0.035em]">
+          해외여행 경비 비교 기준
+        </h2>
+        <div className="doc mt-6 max-w-3xl">
+          <h3 className="pt-4 text-[17px] font-bold tracking-[-0.02em] text-ink first:pt-0">무엇을 더해서 비교하나요</h3>
+          <p>
+            모든 여행지를 같은 네 항목 — 인천 출발 왕복 항공권, 숙박, 식비, 현지 교통·관광 — 으로 나눠 1인 기준으로 더합니다. 일정을 고르지
+            않으면 여행지마다 추천 일정으로, 일정을 고르면 모든 여행지를 같은 일정으로 계산합니다. 금액은 하나의 값이 아니라 출처에서 확인한
+            범위(최소~최대)로 보여드립니다.
+          </p>
+          <h3 className="pt-4 text-[17px] font-bold tracking-[-0.02em] text-ink first:pt-0">항공권과 숙박비는 어떻게 계산하나요</h3>
+          <ul>
+            <li>
+              <strong>항공권</strong>: 왕복 1인 요금 범위를 한 번 더합니다. 일정이 길어져도 항공권 금액은 그대로입니다.
+            </li>
+            <li>
+              <strong>숙박</strong>: 숙박 데이터는 2인 1실 요금의 1인 몫이며, 박 수만큼 곱합니다.
+            </li>
+            <li>
+              <strong>식비·현지 교통</strong>: 하루 비용에 여행 일수(박 수 + 1)를 곱합니다.
+            </li>
+          </ul>
+          <h3 className="pt-4 text-[17px] font-bold tracking-[-0.02em] text-ink first:pt-0">혼자 갈 때와 둘이 갈 때 1인 비용은 왜 다른가요</h3>
+          <p>
+            숙박은 방 단위로 계산합니다. 둘이 가면 방 하나를 나눠 쓰지만, 혼자 가면 방 하나 값을 모두 부담하므로 1인 경비가 숙박비만큼
+            올라갑니다. 지금 비교 중인 여행지로 계산하면 다음과 같습니다.
+          </p>
+        </div>
+        <div className="mt-6 max-w-3xl overflow-x-auto">
+          <table className="w-full min-w-[480px] text-left text-[14px]">
+            <thead>
+              <tr className="border-b border-ink text-[13px] text-muted">
+                <th scope="col" className="py-3 pr-4 font-semibold">여행지 · 일정</th>
+                <th scope="col" className="py-3 pr-4 font-semibold">혼자 갈 때 (1인)</th>
+                <th scope="col" className="py-3 pr-4 font-semibold">둘이 갈 때 1인당</th>
+                <th scope="col" className="py-3 font-semibold">둘이 갈 때 합계</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {rows.map(({ d, nights }) => {
+                const solo = groupTotal(d, nights, 1);
+                const duo = groupTotal(d, nights, 2);
+                return (
+                  <tr key={d.slug}>
+                    <th scope="row" className="py-3 pr-4 font-semibold">
+                      {d.name} <span className="font-normal text-muted">· {nightsLabel(nights)}</span>
+                    </th>
+                    <td className="py-3 pr-4 tabular-nums">{wonRange(solo)}</td>
+                    <td className="py-3 pr-4 tabular-nums">{wonRange({ min: duo.min / 2, max: duo.max / 2 })}</td>
+                    <td className="py-3 tabular-nums">{wonRange(duo)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {anySample && (
+            <p className="mt-3 text-[12px] text-muted">
+              <DataStatusBadge status="sample" /> 표시가 있는 여행지의 경비는 실제 가격이 아닌 예시 값입니다.
+            </p>
+          )}
+        </div>
+        <div className="doc mt-8 max-w-3xl">
+          <h3 className="pt-4 text-[17px] font-bold tracking-[-0.02em] text-ink first:pt-0">비교할 때 주의할 점</h3>
+          <ul>
+            <li>예상 경비는 조사일 기준의 범위입니다. 성수기·연휴, 예약 시점, 환율에 따라 실제 금액은 범위를 벗어날 수 있습니다.</li>
+            <li>쇼핑, 여행자 보험, 유심·로밍 같은 개인 지출은 포함하지 않으니 여유 예산을 따로 잡아두세요.</li>
+            <li>
+              일정이 다른 여행지끼리는 총액만으로 비교하기 어렵습니다. 위에서 같은 일정을 골라 비교하거나,{" "}
+              <Link href="/travel/simulate">여행 경비 시뮬레이션</Link>에서 인원과 숙소 수준을 바꿔 계산해 보세요.
+            </li>
+            <li>
+              항목별 출처와 조사일은 각 여행지 상세 페이지의 경비 표에서, 산정 방법은 <Link href="/about/data">데이터 출처와 기준</Link>에서 확인할 수
+              있습니다.
+            </li>
+          </ul>
+        </div>
       </section>
     </Container>
   );

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { hasQuery, pageMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,17 +21,19 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
 import { QueryBuilder } from "@/components/home/QueryBuilder";
 
-/** 조건을 넣은 결과(?people=…&budget=…)는 조합마다 URL이 생기므로 색인하지 않고, 기본 페이지만 색인한다. */
-export async function generateMetadata({ searchParams }: PageProps<"/travel/recommend">): Promise<Metadata> {
-  return pageMetadata({
-    title: `예산별 해외여행 추천 | 여행 기간·인원별 여행지 찾기 - ${siteConfig.name}`,
-    absoluteTitle: true,
-    description:
-      "예산, 여행 기간, 인원, 동행, 여행 목적을 넣으면 조건에 맞는 해외여행지를 일치도 순으로 보여주고 1인·전체 예상 경비와 예산 대비 남는 금액을 계산합니다.",
-    path: "/travel/recommend",
-    noindex: hasQuery(await searchParams),
-  });
-}
+/**
+ * 조건 찾기는 입력값에 따라 결과만 바뀌는 검색 도구이므로 기본 페이지와 조건별 결과(?people=…&budget=…) 모두 색인하지 않는다
+ * (noindex, follow — 결과에 있는 여행지 링크는 따라간다). sitemap에도 넣지 않는다.
+ * 검색 노출이 필요하면 고유 설명이 있는 별도 랜딩 페이지를 만든다.
+ */
+export const metadata: Metadata = pageMetadata({
+  title: `예산별 해외여행 추천 | 여행 기간·인원별 여행지 찾기 - ${siteConfig.name}`,
+  absoluteTitle: true,
+  description:
+    "예산, 여행 기간, 인원, 동행, 여행 목적을 넣으면 조건에 맞는 해외여행지를 일치도 순으로 보여주고 1인·전체 예상 경비와 예산 대비 남는 금액을 계산합니다.",
+  path: "/travel/recommend",
+  noindex: true,
+});
 
 const fitStyle: Record<BudgetFit, { label: string; className: string }> = {
   within: { label: "예산 안", className: "bg-status-verified-bg text-status-verified" },

@@ -65,16 +65,16 @@ const methods: { title: string; body: string }[] = [
   },
 ];
 
-/** 화면에 표시되는 출처 붙은 값 전체 (샘플 개수를 세는 데 쓴다) */
-const allSourced: Sourced<unknown>[] = [
-  ...Object.values(destinationDetails).flatMap((d) => [
-    d.flightTime,
-    d.transport,
-    ...Object.values(d.costs),
-    ...(d.weather ? [d.weather] : []),
-  ]),
-  ...Object.values(spendSourced).flat(),
-];
+/** 화면에 표시되는 출처 붙은 값 전체 (샘플 개수를 세는 데 쓴다). 개수는 데이터에서 직접 센다. */
+const travelSourced: Sourced<unknown>[] = Object.values(destinationDetails).flatMap((d) => [
+  d.flightTime,
+  d.transport,
+  ...Object.values(d.costs),
+  ...(d.weather ? [d.weather] : []),
+]);
+const spendSourcedList: Sourced<unknown>[] = Object.values(spendSourced).flat();
+const allSourced: Sourced<unknown>[] = [...travelSourced, ...spendSourcedList];
+const destinationCount = Object.keys(destinationDetails).length;
 const sampleCount = allSourced.filter((x) => x.status === "sample").length;
 const lastRetrieved = allSourced.flatMap((x) => (x.source ? [x.source.retrievedAt] : [])).sort().at(-1);
 
@@ -98,7 +98,8 @@ export default function AboutDataPage() {
           ))}
         </ul>
         <p className="mt-5 rounded-ui bg-subtle px-5 py-4 text-[14px] leading-6">
-          <strong className="font-semibold">현재 상태:</strong> 화면에 표시되는 값 {allSourced.length}개 중{" "}
+          <strong className="font-semibold">현재 상태:</strong> 여행지 {destinationCount}곳의 경비·비행시간·공항 교통·날씨 값{" "}
+          {travelSourced.length}개와 소비 비교 값 {spendSourcedList.length}개, 모두 {allSourced.length}개 중{" "}
           {sampleCount > 0 ? (
             <>
               <strong className="font-semibold">{sampleCount}개</strong>가 아직 샘플이고 나머지는 출처와 조사일이 붙어 있습니다.
@@ -108,6 +109,10 @@ export default function AboutDataPage() {
           )}
           {lastRetrieved && ` 가장 최근 조사일은 ${lastRetrieved}입니다.`} 가격은 시점에 따라 달라지므로 예약·구매 전에는 판매처에서 최신
           가격을 확인하세요.
+        </p>
+        <p className="mt-3 text-[13px] leading-6 text-muted">
+          홈 화면의 기능 소개 미리보기(비교·일치도·시뮬레이션)는 사용법을 보여주는 ‘화면 예시’로, 금액과 비율이 실제 데이터가 아니며 위
+          개수에도 포함되지 않습니다.
         </p>
       </Section>
 
