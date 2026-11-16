@@ -51,26 +51,6 @@ export const categories: Category[] = [
     ],
     status: "live",
   },
-  {
-    slug: "living",
-    name: "자취",
-    nameEn: "Living",
-    href: "/living",
-    icon: "living",
-    summary: "월세·관리비·생활비 구성을 비교합니다.",
-    actions: [],
-    status: "planned",
-  },
-  {
-    slug: "electronics",
-    name: "전자제품",
-    nameEn: "Electronics",
-    href: "/electronics",
-    icon: "electronics",
-    summary: "용도와 예산에 맞는 제품군을 비교합니다.",
-    actions: [],
-    status: "planned",
-  },
 ];
 
 export const liveCategories = categories.filter((c) => c.status === "live");

@@ -550,7 +550,8 @@ export const destinationDetails = {
       ),
       local: estimate(
         { min: 10_000, max: 20_000 },
-        ref("Numbeo 칭다오 교통비 · 칭다오맥주박물관 요금(新浪 기사)", "https://travel.sina.cn/2026-07-13/detail-inihqzxm4287234.d.html?vt=4"),
+        // TODO: 맥주박물관 입장료 출처 다시 확인 필요 (기존 新浪 기사 링크가 삭제됨, 2026-11-16)
+        ref("Numbeo 칭다오 교통비", "https://www.numbeo.com/cost-of-living/in/Qingdao"),
         `지하철 4~6회 + 맥주박물관 입장(+택시 1회). ${FX}`,
       ),
     },
@@ -787,7 +788,7 @@ export const destinationDetails = {
         { route: "막탄세부공항 → 막탄 리조트 지역", mode: "택시·그랩", time: "약 15~20분" },
         { route: "막탄세부공항 → 세부 시티", mode: "택시·그랩", time: "약 40분" },
       ],
-      ref("막탄-세부 국제공항(MCIA) 공식 안내", "https://beta.mactancebuairport.com/passengers/airport-facilities/"),
+      ref("막탄-세부 국제공항(MCIA) 공식 안내", "https://mactancebuairport.com/"),
       "공항 공식 사이트가 점검 중이라 검색에 남은 공식 안내 문구 기준. 교통 상황에 따라 달라짐",
     ),
     foods: [

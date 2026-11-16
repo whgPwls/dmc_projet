@@ -6,6 +6,7 @@ import { manwon, nightsLabel } from "@/lib/format";
 import { groupMultiplier } from "@/lib/trip-cost";
 import type { Range } from "@/lib/types/common";
 import { costLabels, type CostKey } from "@/data/travel/details";
+import { BudgetInput } from "@/components/ui/BudgetInput";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
 
 export type SimDestination = {
@@ -94,14 +95,11 @@ export function TripSimulator({ destinations, initial }: { destinations: SimDest
           </label>
           <label className="text-[13px] font-semibold sm:col-span-2">
             일행 전체 예산 (만원)
-            <input
-              type="number"
-              inputMode="numeric"
-              min={0}
-              step={10}
-              value={budget / 10_000}
-              onChange={(e) => setBudget(Math.max(0, Number(e.target.value) || 0) * 10_000)}
-              className={selectClass}
+            <BudgetInput
+              value={budget}
+              onChange={setBudget}
+              className="mt-1.5"
+              inputClassName="block h-11 rounded-ui border border-line bg-surface px-3 text-[15px] font-normal"
             />
           </label>
         </fieldset>

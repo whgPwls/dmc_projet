@@ -32,6 +32,7 @@ export function QueryBuilder({
             label={f.label}
             options={f.options}
             defaultValue={initial?.[f.name] ?? f.defaultValue}
+            allowCustomAmount={f.name === "budget"}
           />
         ))}
         <button

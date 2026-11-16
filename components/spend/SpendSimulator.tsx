@@ -14,6 +14,7 @@ import {
   type SpendKey,
 } from "@/data/spend";
 import { CategoryIcon } from "@/components/ui/icons";
+import { BudgetInput } from "@/components/ui/BudgetInput";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
 
 export type SimTravel = { slug: string; name: string; nights: number; total: Range };
@@ -188,15 +189,12 @@ export function SpendSimulator({
           내 예산 (만원)
         </label>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <input
+          <BudgetInput
             id="spend-budget"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            step={10}
-            value={budget / 10_000}
-            onChange={(e) => setBudget(Math.max(0, Number(e.target.value) || 0) * 10_000)}
-            className="h-12 w-40 rounded-ui border border-line bg-surface px-3 text-[20px] font-bold tabular-nums"
+            value={budget}
+            onChange={setBudget}
+            className="w-44"
+            inputClassName="h-12 rounded-ui border border-line bg-surface px-3 text-[20px] font-bold"
           />
           <div role="group" aria-label="예산 빠른 선택" className="flex flex-wrap gap-2">
             {PRESETS.map((p) => (

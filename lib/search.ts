@@ -80,7 +80,8 @@ export function recommendHref(c: ParsedConditions): string {
     people: people ? nearest(heroQuery.people.options, people) : heroQuery.people.defaultValue,
     with: c.with ?? heroQuery.companion.defaultValue,
     nights: c.nights ? nearest(heroQuery.nights.options, c.nights) : heroQuery.nights.defaultValue,
-    budget: c.budget ? nearest(heroQuery.budget.options, c.budget) : heroQuery.budget.defaultValue,
+    // 예산은 직접 입력한 금액도 받으므로 검색어의 금액을 그대로 쓴다
+    budget: c.budget && c.budget >= 10_000 && c.budget <= 1_000_000_000 ? String(Math.round(c.budget)) : heroQuery.budget.defaultValue,
     focus: c.focus ?? heroQuery.focus.defaultValue,
   });
   return `/travel/recommend?${params}`;

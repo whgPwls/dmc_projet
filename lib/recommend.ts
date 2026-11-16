@@ -41,10 +41,16 @@ function pick<T extends string>(field: { defaultValue: T; options: readonly { va
   return field.options.find((o) => o.value === v)?.value ?? field.defaultValue;
 }
 
+/** 총예산은 선택지 외에 직접 입력한 금액도 받는다 (1만원 ~ 10억원, 원 단위 정수). */
+function parseBudget(raw: unknown): number {
+  const n = Number(typeof raw === "string" ? raw : undefined);
+  return Number.isInteger(n) && n >= 10_000 && n <= 1_000_000_000 ? n : Number(heroQuery.budget.defaultValue);
+}
+
 export function parseRecommendQuery(sp: SearchParams): RecommendQuery {
   return {
     people: Number(pick(heroQuery.people, sp.people)),
-    budget: Number(pick(heroQuery.budget, sp.budget)),
+    budget: parseBudget(sp.budget),
     nights: Number(pick(heroQuery.nights, sp.nights)),
     with: pick(heroQuery.companion, sp.with),
     focus: pick(heroQuery.focus, sp.focus),

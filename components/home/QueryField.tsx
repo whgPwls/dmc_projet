@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
+import { cleanManwon } from "@/components/ui/BudgetInput";
 
 type Option = { value: string; label: string };
 
@@ -9,17 +10,20 @@ type Option = { value: string; label: string };
  * 검색 바의 한 칸. 네이티브 select 목록은 스타일을 바꿀 수 없어 listbox 패턴으로 직접 구현한다.
  * 값은 hidden input으로 폼에 실린다 (JS가 없으면 기본값으로 제출된다).
  * 키보드: ↑↓/Enter/Space로 열기 · ↑↓ Home End로 이동 · Enter/Space로 선택 · Esc로 닫기
+ * allowCustomAmount: 목록 아래에 만원 단위 직접 입력칸을 둔다 (값은 원 단위 문자열).
  */
 export function QueryField({
   name,
   label,
   options,
   defaultValue,
+  allowCustomAmount = false,
 }: {
   name: string;
   label: string;
   options: readonly Option[];
   defaultValue: string;
+  allowCustomAmount?: boolean;
 }) {
   const id = useId();
   const [value, setValue] = useState(defaultValue);
@@ -28,9 +32,12 @@ export function QueryField({
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const [customDraft, setCustomDraft] = useState("");
 
-  const selectedIndex = Math.max(0, options.findIndex((o) => o.value === value));
-  const selected = options[selectedIndex];
+  const matchIndex = options.findIndex((o) => o.value === value);
+  const isCustom = allowCustomAmount && matchIndex === -1;
+  const selectedIndex = isCustom ? -1 : Math.max(0, matchIndex);
+  const selectedLabel = isCustom ? `${Math.round(Number(value) / 10_000).toLocaleString("ko-KR")}만원` : options[selectedIndex].label;
 
   useEffect(() => {
     if (!open) return;
@@ -47,7 +54,8 @@ export function QueryField({
   }, [open, active, id]);
 
   function openList() {
-    setActive(selectedIndex);
+    setActive(Math.max(0, selectedIndex));
+    setCustomDraft(isCustom ? String(Math.round(Number(value) / 10_000)) : "");
     setOpen(true);
   }
 
@@ -59,6 +67,24 @@ export function QueryField({
   function choose(i: number) {
     setValue(options[i].value);
     close();
+  }
+
+  function applyCustom() {
+    const manwon = Number(cleanManwon(customDraft) || 0);
+    if (manwon <= 0) return;
+    setValue(String(manwon * 10_000));
+    close();
+  }
+
+  function onCustomKeyDown(e: React.KeyboardEvent) {
+    // 바깥 검색 폼이 제출되지 않도록 Enter를 여기서 처리한다
+    if (e.key === "Enter") {
+      e.preventDefault();
+      applyCustom();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      close();
+    }
   }
 
   function onButtonKeyDown(e: React.KeyboardEvent) {
@@ -113,7 +139,7 @@ export function QueryField({
           {label}
         </span>
         <span id={`${id}-value`} className="mt-1 block truncate text-[17px] font-bold tracking-[-0.02em] text-ink">
-          {selected.label}
+          {selectedLabel}
         </span>
         <ChevronDown
           aria-hidden
@@ -123,36 +149,71 @@ export function QueryField({
       </button>
 
       {open && (
-        <ul
-          ref={listRef}
-          id={`${id}-list`}
-          role="listbox"
-          tabIndex={-1}
-          aria-labelledby={`${id}-label`}
-          aria-activedescendant={`${id}-opt-${active}`}
-          onKeyDown={onListKeyDown}
-          className="pop-in absolute top-full left-0 z-30 mt-2 max-h-80 w-max max-w-[calc(100vw-2.5rem)] min-w-full overflow-y-auto rounded-card border border-line bg-surface p-1.5 shadow-float outline-none"
-        >
-          {options.map((o, i) => {
-            const isSelected = i === selectedIndex;
-            return (
-              <li
-                key={o.value}
-                id={`${id}-opt-${i}`}
-                role="option"
-                aria-selected={isSelected}
-                onPointerEnter={() => setActive(i)}
-                onClick={() => choose(i)}
-                className={`flex cursor-pointer items-center justify-between gap-6 rounded-ui px-3 py-2.5 text-[15px] transition-colors ${
-                  i === active ? "bg-subtle" : ""
-                } ${isSelected ? "font-semibold text-ink" : "text-ink/80"}`}
-              >
-                {o.label}
-                <Check aria-hidden size={16} strokeWidth={2.5} className={isSelected ? "text-accent-ink" : "invisible"} />
-              </li>
-            );
-          })}
-        </ul>
+        <div className="pop-in absolute top-full left-0 z-30 mt-2 w-max max-w-[calc(100vw-2.5rem)] min-w-full rounded-card border border-line bg-surface p-1.5 shadow-float">
+          <ul
+            ref={listRef}
+            id={`${id}-list`}
+            role="listbox"
+            tabIndex={-1}
+            aria-labelledby={`${id}-label`}
+            aria-activedescendant={`${id}-opt-${active}`}
+            onKeyDown={onListKeyDown}
+            className="max-h-80 overflow-y-auto outline-none"
+          >
+            {options.map((o, i) => {
+              const isSelected = i === selectedIndex;
+              return (
+                <li
+                  key={o.value}
+                  id={`${id}-opt-${i}`}
+                  role="option"
+                  aria-selected={isSelected}
+                  onPointerEnter={() => setActive(i)}
+                  onClick={() => choose(i)}
+                  className={`flex cursor-pointer items-center justify-between gap-6 rounded-ui px-3 py-2.5 text-[15px] transition-colors ${
+                    i === active ? "bg-subtle" : ""
+                  } ${isSelected ? "font-semibold text-ink" : "text-ink/80"}`}
+                >
+                  {o.label}
+                  <Check aria-hidden size={16} strokeWidth={2.5} className={isSelected ? "text-accent-ink" : "invisible"} />
+                </li>
+              );
+            })}
+          </ul>
+          {allowCustomAmount && (
+            <div className="mt-1 border-t border-line px-1.5 pt-2.5 pb-1">
+              <label htmlFor={`${id}-custom`} className="block px-1.5 text-[12px] font-medium text-muted">
+                직접 입력
+              </label>
+              <div className="mt-1.5 flex items-center gap-1.5">
+                <div className="relative">
+                  <input
+                    id={`${id}-custom`}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="예: 250"
+                    value={customDraft ? Number(customDraft).toLocaleString("ko-KR") : ""}
+                    onChange={(e) => setCustomDraft(cleanManwon(e.target.value))}
+                    onKeyDown={onCustomKeyDown}
+                    className="h-10 w-32 rounded-ui border border-line bg-surface pr-11 pl-3 text-[15px] font-semibold tabular-nums"
+                  />
+                  <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[13px] text-muted">
+                    만원
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={applyCustom}
+                  disabled={!Number(customDraft)}
+                  className="h-10 rounded-ui bg-ink px-3.5 text-[14px] font-semibold text-white transition-colors hover:bg-black disabled:bg-line disabled:text-muted"
+                >
+                  적용
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );
