@@ -78,7 +78,8 @@ export default async function ComparePage({ searchParams }: PageProps<"/travel/c
     <Container className="pt-16 pb-24 lg:pt-24">
       <PageHeader eyebrow="Compare" title="해외여행 경비 비교">
         <p>
-          최대 {MAX}곳을 골라 경비와 날씨, 교통, 여행 특성을 한 화면에서 비교하세요. 일정을 정하면 모든 여행지를 같은 일정으로 계산합니다.
+          최대 {MAX}개 여행지를 선택해 항공권, 숙박비, 식비, 교통비와 여행 시기를 한눈에 비교해 보세요. 일정을 정하면 모든 여행지를 같은
+          일정으로 계산합니다.
         </p>
       </PageHeader>
 
