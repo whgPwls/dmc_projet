@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { feedAlternates, siteConfig } from "@/lib/site";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import "./globals.css";
@@ -8,21 +9,25 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
     default: `${siteConfig.name} — ${siteConfig.tagline}`,
-    template: `%s | ${siteConfig.name}`,
+    // lib/seo.ts TITLE_SUFFIX와 같게 유지
+    template: `%s - ${siteConfig.name}`,
   },
   description: siteConfig.description,
-  keywords: ["여행 비용", "여행지 비교", "여행 예산", "여행 시뮬레이션", "소비 비교"],
+  applicationName: siteConfig.name,
+  // 페이지가 openGraph·twitter를 지정하지 않을 때(404 등)의 기본값. 일반 페이지는 lib/seo.ts pageMetadata로 전부 지정한다.
   openGraph: {
     type: "website",
     locale: siteConfig.locale,
     siteName: siteConfig.name,
     title: siteConfig.name,
     description: siteConfig.description,
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.name,
     description: siteConfig.description,
+    images: [DEFAULT_OG_IMAGE.url],
   },
   alternates: {
     types: feedAlternates,

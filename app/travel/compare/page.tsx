@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { hasQuery, pageMetadata } from "@/lib/seo";
+import { siteConfig } from "@/lib/site";
 import Form from "next/form";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,19 +9,25 @@ import { scoreCriteria, SCORE_DISCLAIMER } from "@/data/score-criteria";
 import { destinationSummaries, getDestinationImage } from "@/data/travel/destinations";
 import { costLabels, estimateTripCost, getDestination, type CostKey, type Destination } from "@/data/travel/details";
 import { manwon, nightsLabel, wonRange } from "@/lib/format";
-import { feedAlternates } from "@/lib/site";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ScoreDots } from "@/components/ui/ScoreDots";
 
-export const metadata: Metadata = {
-  title: "해외여행지 비교",
-  description:
-    "해외여행지 최대 3곳을 골라 1인 예상 경비와 항목별 비용, 비행시간, 여행하기 좋은 달, 공항 교통, 여행 특성을 나란히 비교합니다.",
-  alternates: { canonical: "/travel/compare", types: feedAlternates },
-};
+const compareDescription =
+  "최대 3개 해외여행지를 선택해 항공권, 숙박비, 식비, 교통비와 비행시간, 여행하기 좋은 달, 공항 교통을 나란히 비교해 보세요.";
+
+/** 여행지를 고른 비교 결과(?ids=…)는 조합마다 URL이 생기므로 색인하지 않고, 기본 비교 페이지만 색인한다. */
+export async function generateMetadata({ searchParams }: PageProps<"/travel/compare">): Promise<Metadata> {
+  return pageMetadata({
+    title: `해외여행 경비 비교 | 일본·베트남·대만 여행지 비교 - ${siteConfig.name}`,
+    absoluteTitle: true,
+    description: compareDescription,
+    path: "/travel/compare",
+    noindex: hasQuery(await searchParams),
+  });
+}
 
 const MAX = 3;
 const DEFAULT_IDS = ["osaka", "taipei", "danang"];
@@ -57,7 +65,7 @@ export default async function ComparePage({ searchParams }: PageProps<"/travel/c
 
   return (
     <Container className="pt-16 pb-24 lg:pt-24">
-      <PageHeader eyebrow="Compare" title="여행지 나란히 비교하기">
+      <PageHeader eyebrow="Compare" title="해외여행 경비 비교">
         <p>
           최대 {MAX}곳을 골라 경비와 날씨, 교통, 여행 특성을 한 화면에서 비교하세요. 일정을 정하면 모든 여행지를 같은 일정으로 계산합니다.
         </p>

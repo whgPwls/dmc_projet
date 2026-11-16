@@ -27,3 +27,10 @@ export function topic(word: string): string {
   const hasFinal = code >= 0 && code <= 11171 && code % 28 !== 0;
   return `${word}${hasFinal ? "은" : "는"}`;
 }
+
+/** 이름 뒤에 '와/과'를 붙인다. 마지막 글자에 받침이 있으면 '과' (예: 오사카와, 런던과). */
+export function josaWa(word: string): string {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  const hasBatchim = code >= 0 && code <= 11171 && code % 28 !== 0;
+  return `${word}${hasBatchim ? "과" : "와"}`;
+}

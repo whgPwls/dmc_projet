@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { feedAlternates } from "@/lib/site";
 import { manwon, nightsLabel, topic, wonRange } from "@/lib/format";
 import { destinationSummaries } from "@/data/travel/destinations";
 import { destinationDetails, estimateTripCost } from "@/data/travel/details";
@@ -24,12 +24,12 @@ import { SourceList } from "@/components/ui/SourceList";
 import type { Sourced } from "@/lib/types/common";
 import { Section } from "@/components/ui/Section";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "예산별 소비 비교 — 여행·자취·전자제품·취미",
   description:
     "같은 예산으로 여행, 자취, 전자제품, 취미 중 무엇을 할 수 있을까요? 항목별 비용 범위와 비용을 좌우하는 요인, 아끼는 방법을 정리했습니다.",
-  alternates: { canonical: "/spend", types: feedAlternates },
-};
+  path: "/spend",
+});
 
 const BUDGETS = [500_000, 1_000_000, 2_000_000, 3_000_000, 5_000_000];
 

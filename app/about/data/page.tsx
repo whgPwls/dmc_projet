@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { scoreCriteria, scoreLabel } from "@/data/score-criteria";
 import { spendSourced } from "@/data/spend";
 import { destinationDetails } from "@/data/travel/details";
 import { WEIGHTS, companionAxis } from "@/lib/recommend";
-import { feedAlternates } from "@/lib/site";
 import { Container } from "@/components/ui/Container";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import type { DataStatus, Sourced } from "@/lib/types/common";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "데이터 출처와 기준",
   description:
     "WHERE TO?에 표시되는 여행 경비·날씨·소비 가격의 출처와 산정 방법, 데이터 상태 구분, 편집자 참고 지표(1~5)와 조건 일치도 계산 방식을 안내합니다.",
-  alternates: { canonical: "/about/data", types: feedAlternates },
-};
+  path: "/about/data",
+});
 
 const statusRows: { status: DataStatus; body: string }[] = [
   {

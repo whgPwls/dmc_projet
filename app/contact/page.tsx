@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { feedAlternates, siteConfig } from "@/lib/site";
+import { siteConfig } from "@/lib/site";
 import { footerValue } from "@/data/footer";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "문의하기",
   description: `${siteConfig.name} 운영자에게 정보 오류 제보, 데이터 정정 요청, 제휴·광고, 저작권 관련 문의를 보내는 방법을 안내합니다.`,
-  alternates: { canonical: "/contact", types: feedAlternates },
-};
+  path: "/contact",
+});
 
 const topics = [
   { title: "정보 오류 제보", body: "가격·날씨·교통 정보가 실제와 다르거나 오래된 경우. 해당 페이지 주소와 확인한 출처를 함께 보내주시면 빠르게 반영합니다." },

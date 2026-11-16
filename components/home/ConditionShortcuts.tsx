@@ -67,8 +67,8 @@ export function ConditionShortcuts() {
             WHERE TO?는 <strong className="font-semibold text-ink">예산</strong>,{" "}
             <strong className="font-semibold text-ink">여행 기간</strong>,{" "}
             <strong className="font-semibold text-ink">인원</strong>,{" "}
-            <strong className="font-semibold text-ink">여행 목적</strong>으로 해외여행지를 찾고, 1인·전체 경비와 월별 날씨를 비교하는
-            여행 정보 사이트입니다. 모든 숫자에는 출처와 데이터 상태를 함께 표시합니다.
+            <strong className="font-semibold text-ink">여행 목적</strong>에 맞는 해외여행지를 추천하고, 1인·전체 여행 경비와 월별
+            날씨를 비교하는 여행 정보 사이트입니다. 예산별 해외여행 계획을 세울 때 먼저 조건을 넣어보세요. 모든 숫자에는 출처와 데이터 상태를 함께 표시합니다.
           </p>
           <Link href="/about/data" className="group mt-6 inline-flex text-[14px] font-semibold">
             <span className="underline-offset-4 group-hover:underline">데이터 출처와 기준</span>

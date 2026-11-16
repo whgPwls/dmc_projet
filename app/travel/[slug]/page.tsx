@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { feedAlternates, siteConfig, absoluteUrl } from "@/lib/site";
-import { manwon, nightsLabel, wonRange } from "@/lib/format";
+import { absoluteUrl } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
+import { josaWa, manwon, nightsLabel, wonRange } from "@/lib/format";
 import { destinationSummaries, getArea, getDestinationImage, type DestinationSummary } from "@/data/travel/destinations";
-import { estimateTripCost, getDestination, isIndexable, type Destination } from "@/data/travel/details";
+import { destinationDetails, estimateTripCost, getDestination, isIndexable, type Destination } from "@/data/travel/details";
 import { scoreCriteria, SCORE_DISCLAIMER } from "@/data/score-criteria";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
@@ -29,25 +30,61 @@ export async function generateMetadata({ params }: PageProps<"/travel/[slug]">):
   const d = getDestination(slug);
   if (!d) return {};
   const img = getDestinationImage(d.slug);
-  const title = `${d.name} ${nightsLabel(d.recommendedNights)} 여행 경비·날씨·교통`;
-  const description = `${d.name} ${nightsLabel(d.recommendedNights)} 1인 예상 경비, 월별 날씨와 여행하기 좋은 달, 공항에서 시내 가는 법, 대표 음식과 볼거리를 한 페이지에서 확인하세요.`;
-  const path = `/travel/${d.slug}`;
-  return {
-    title,
-    description,
-    alternates: { canonical: path, types: feedAlternates },
-    openGraph: {
-      type: "article",
-      locale: siteConfig.locale,
-      siteName: siteConfig.name,
-      title,
-      description,
-      url: path,
-      images: [{ url: img.src, width: img.width, height: img.height, alt: img.alt }],
-    },
+  return pageMetadata({
+    title: `${d.name} 여행 경비 총정리 | ${nightsLabel(d.recommendedNights)} 예상 비용·날씨·교통`,
+    description: buildDescription(d),
+    path: `/travel/${d.slug}`,
+    type: "article",
+    image: { url: img.src, width: img.width, height: img.height, alt: img.alt },
     // 비용·날씨가 샘플인 동안은 색인하지 않는다 (data/travel/details.ts isIndexable)
-    ...(isIndexable(d) ? {} : { robots: { index: false, follow: true } }),
-  };
+    noindex: !isIndexable(d),
+  });
+}
+
+/**
+ * 여행지별 meta description. 문장 틀이 같아도 숫자·달·음식·볼거리가 여행지 데이터에서 들어가 페이지마다 달라진다.
+ * 샘플 값은 사실처럼 보이지 않도록 description에 넣지 않는다.
+ */
+function buildDescription(d: Destination): string {
+  const nights = nightsLabel(d.recommendedNights);
+  const { total, isSample } = estimateTripCost(d.costs, d.recommendedNights);
+  const foods = d.foods.slice(0, 2).map((f) => f.name).join("·");
+  const sight = d.highlights[0]?.name;
+  const parts = [
+    isSample
+      ? `${d.name} ${nights} 여행 경비 구성(항공·숙박·식비·교통)과 월별 날씨를 정리했습니다.`
+      : `${d.name} ${nights} 1인 예상 경비는 항공·숙박·식비·교통을 더해 약 ${wonRange(total)}입니다.`,
+    `여행하기 좋은 달은 ${monthList(d.bestMonths)}${d.flightTime.status === "sample" ? "" : `, 인천 직항 ${d.flightTime.value}`}.`,
+    `${foods}${sight ? `, ${sight}` : ""} 등 음식·볼거리와 공항에서 시내 가는 법까지 확인하세요.`,
+  ];
+  return parts.join(" ");
+}
+
+/**
+ * 관련 여행지 점수. 페이지에 보이는 데이터로 설명할 수 있는 기준만 쓴다.
+ * 같은 나라 4 · 같은 권역 2 · 여행 특성 지표(1~5)가 비슷할수록 최대 2 · 1인 경비 중간값 차이 25% 이내 1 (50% 이내 0.5)
+ * "중동·기타"는 여러 지역을 묶은 분류라 같은 권역으로 치지 않는다.
+ */
+function relatedScore(d: Destination, o: DestinationSummary): { score: number; reason: string } {
+  const od = destinationDetails[o.slug];
+  const sameCountry = o.country === d.country;
+  const sameArea = getArea(o) === getArea(d) && getArea(d) !== "중동·기타";
+  const axes = scoreCriteria.map((c) => c.axis);
+  const traitGap = axes.reduce((sum, a) => sum + Math.abs(d.scores[a] - od.scores[a]), 0) / axes.length; // 0~4
+  const mid = (r: { min: number; max: number }) => (r.min + r.max) / 2;
+  const dCost = mid(estimateTripCost(d.costs, d.recommendedNights).total);
+  const oCost = mid(estimateTripCost(od.costs, od.recommendedNights).total);
+  const costGap = Math.abs(dCost - oCost) / dCost;
+  const score =
+    (sameCountry ? 4 : 0) + (sameArea ? 2 : 0) + Math.max(0, 2 - traitGap) + (costGap <= 0.25 ? 1 : costGap <= 0.5 ? 0.5 : 0);
+  const reason = [
+    sameCountry ? `같은 ${d.country}` : sameArea ? `같은 ${getArea(d)} 권역` : "",
+    traitGap <= 0.5 ? "비슷한 여행 특성" : "",
+    costGap <= 0.25 ? "비슷한 1인 경비" : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return { score, reason };
 }
 
 const monthList = (months: number[]) => `${[...months].sort((a, b) => a - b).join("·")}월`;
@@ -92,13 +129,11 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
   const img = getDestinationImage(d.slug);
   const { total, isSample } = estimateTripCost(d.costs, d.recommendedNights);
   const faqs = buildFaqs(d);
-  // 같은 나라 → 같은 권역(유럽·동남아 등) → 나머지 순으로 3곳
-  const area = getArea(d);
-  const closeness = (o: DestinationSummary) =>
-    o.country === d.country ? 2 : getArea(o) === area ? 1 : 0;
+  // 나라·권역·여행 특성·경비가 가까운 순으로 3곳 (relatedScore)
   const others = destinationSummaries
     .filter((o) => o.slug !== d.slug)
-    .sort((a, b) => closeness(b) - closeness(a))
+    .map((o) => ({ ...o, ...relatedScore(d, o) }))
+    .sort((a, b) => b.score - a.score)
     .slice(0, 3);
   const path = `/travel/${d.slug}`;
 
@@ -194,7 +229,7 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
                 src={img.src}
                 alt={img.alt}
                 fill
-                priority
+                preload
                 sizes="(min-width: 1024px) 460px, 100vw"
                 className="object-cover"
               />
@@ -229,6 +264,9 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
             <ButtonLink href={`/travel/simulate?dest=${d.slug}`}>내 예산으로 시뮬레이션</ButtonLink>
             <ButtonLink href={`/travel/compare?ids=${[d.slug, ...others.slice(0, 2).map((o) => o.slug)].join(",")}`} variant="ghost">
               다른 여행지와 비교
+            </ButtonLink>
+            <ButtonLink href="/travel/recommend" variant="ghost">
+              조건에 맞는 여행지 찾기
             </ButtonLink>
           </div>
         </Section>
@@ -320,8 +358,9 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
 
         <section aria-labelledby="others-title" className="border-t border-line pt-14">
           <h2 id="others-title" className="text-[26px] font-bold tracking-[-0.035em]">
-            다른 여행지도 둘러보세요
+            {josaWa(d.name)} 비슷한 여행지
           </h2>
+          <p className="mt-2 text-[14px] text-muted">나라·권역, 여행 특성 지표, 1인 예상 경비가 가까운 곳을 골랐습니다.</p>
           <ul className="mt-8 grid gap-6 sm:grid-cols-3">
             {others.map((o) => {
               const oImg = getDestinationImage(o.slug);
@@ -344,6 +383,7 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
                       {o.name}
                     </p>
                     <p className="mt-1 text-[14px] text-muted">{o.tagline}</p>
+                    {o.reason && <p className="mt-2 text-[12px] font-medium text-ink/70">{o.reason}</p>}
                   </Link>
                 </li>
               );

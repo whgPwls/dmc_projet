@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { feedAlternates, siteConfig } from "@/lib/site";
+import { siteConfig } from "@/lib/site";
 import { POLICY_EFFECTIVE_DATE, footerValue } from "@/data/footer";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "개인정보처리방침",
   description: `${siteConfig.name}가 수집하는 개인정보 항목과 이용 목적, 쿠키와 Google 광고, 맞춤형 광고 거부 방법, 개인정보 보호책임자를 안내합니다.`,
-  alternates: { canonical: "/privacy", types: feedAlternates },
-};
+  path: "/privacy",
+});
 
 /** 값이 비어 있으면 자리 표시 문구 */
 const orPending = (v: string) => v || "등록 예정";

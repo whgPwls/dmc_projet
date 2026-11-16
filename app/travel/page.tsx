@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
+import { siteConfig } from "@/lib/site";
 import Link from "next/link";
-import { feedAlternates } from "@/lib/site";
-import { areas, destinationSummaries, getArea, getDestinationImage } from "@/data/travel/destinations";
+import { destinationSummaries, getArea, getDestinationImage } from "@/data/travel/destinations";
 import { destinationDetails, estimateTripCost } from "@/data/travel/details";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { DestinationBrowser, type DestinationCard } from "@/components/travel/DestinationBrowser";
 
-export const metadata: Metadata = {
-  title: "해외여행지 둘러보기",
-  description: `${areas.join(", ")} ${destinationSummaries.length}개 해외여행지의 1인 예상 경비, 추천 일정, 여행하기 좋은 달을 한눈에 비교하고 여행지별 상세 정보를 확인하세요.`,
-  alternates: { canonical: "/travel", types: feedAlternates },
-};
+export const metadata: Metadata = pageMetadata({
+  title: `해외여행지 추천 ${destinationSummaries.length}곳 | 여행 경비·여행 시기 비교 - ${siteConfig.name}`,
+  absoluteTitle: true,
+  description: `일본, 베트남, 태국 등 ${destinationSummaries.length}개 해외여행지의 예상 경비와 추천 여행 시기를 비교해 보세요. 항공권, 숙박, 식비, 교통비를 한눈에 확인할 수 있습니다.`,
+  path: "/travel",
+});
 
 const tips = [
   {
@@ -51,7 +53,7 @@ export default function TravelPage() {
 
   return (
     <Container className="pt-16 pb-24 lg:pt-24">
-      <PageHeader eyebrow="Travel" title="여행지 둘러보기">
+      <PageHeader eyebrow="Travel" title="해외여행지 추천과 여행 경비 비교">
         <p>
           {cards.length}개 해외여행지를 같은 기준으로 정리했습니다. 추천 일정의 1인 예상 경비와 여행하기 좋은 달을 비교하고, 마음에 드는 곳을
           눌러 경비 구성·월별 날씨·공항 교통·대표 음식을 확인하세요.

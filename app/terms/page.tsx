@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { feedAlternates, siteConfig } from "@/lib/site";
+import { siteConfig } from "@/lib/site";
 import { POLICY_EFFECTIVE_DATE, footerValue } from "@/data/footer";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "이용약관",
   description: `${siteConfig.name} 서비스 이용 조건, 제공 정보의 성격과 책임 범위, 광고 게재, 저작권에 관한 약관입니다.`,
-  alternates: { canonical: "/terms", types: feedAlternates },
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   const operator = footerValue("상호") || siteConfig.name;

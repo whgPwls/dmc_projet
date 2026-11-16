@@ -1,22 +1,20 @@
+/** 운영 도메인. canonical·sitemap·OG URL은 항상 이 주소(https + www)로 통일한다. */
+export const PRODUCTION_URL = "https://www.whereto.co.kr";
+
 /**
  * 사이트 기본 정보.
  * base URL 우선순위:
- *   1. NEXT_PUBLIC_SITE_URL (최종 도메인이 정해지면 여기에 설정)
- *   2. Vercel 프로덕션 도메인 (VERCEL_PROJECT_PRODUCTION_URL)
- *   3. Vercel 배포별 URL (VERCEL_URL, 프리뷰 배포)
- *   4. 로컬 개발 주소
+ *   1. NEXT_PUBLIC_SITE_URL (환경변수로 바꿔야 할 때)
+ *   2. 개발 서버(next dev)에서는 로컬 주소
+ *   3. 그 외(빌드·프리뷰·운영)에는 운영 도메인
+ * 정적 페이지는 빌드할 때 주소가 HTML에 고정되므로, 환경변수가 빠져도 운영 도메인이 들어가도록 기본값을 운영 도메인으로 둔다.
+ * 프리뷰 배포도 canonical이 운영 도메인을 가리켜 중복 색인되지 않는다.
  */
 function resolveSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
   if (explicit) return explicit.replace(/\/+$/, "");
-
-  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (vercelProd) return `https://${vercelProd}`;
-
-  const vercelPreview = process.env.VERCEL_URL;
-  if (vercelPreview) return `https://${vercelPreview}`;
-
-  return "http://localhost:3000";
+  if (process.env.NODE_ENV === "development") return "http://localhost:3000";
+  return PRODUCTION_URL;
 }
 
 export const siteConfig = {

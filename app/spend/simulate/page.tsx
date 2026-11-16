@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { hasQuery, pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { feedAlternates } from "@/lib/site";
 import { destinationSummaries } from "@/data/travel/destinations";
 import { destinationDetails, estimateTripCost } from "@/data/travel/details";
 import { hasSpendSample, spendGuides, type SpendKey } from "@/data/spend";
@@ -8,12 +8,16 @@ import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SpendSimulator, type SimTravel } from "@/components/spend/SpendSimulator";
 
-export const metadata: Metadata = {
-  title: "이 돈으로 무엇을 할 수 있을까? 예산별 소비 시뮬레이션",
-  description:
-    "예산을 입력하면 갈 수 있는 해외여행지, 자취로 버틸 수 있는 기간, 살 수 있는 전자제품 등급, 즐길 수 있는 취미 기간을 한 화면에서 비교합니다.",
-  alternates: { canonical: "/spend/simulate", types: feedAlternates },
-};
+/** 예산을 미리 넣은 링크(?budget=…)는 같은 도구의 변형이므로 색인하지 않고, 기본 페이지만 색인한다. */
+export async function generateMetadata({ searchParams }: PageProps<"/spend/simulate">): Promise<Metadata> {
+  return pageMetadata({
+    title: "이 돈으로 무엇을 할 수 있을까? 예산별 소비 시뮬레이션",
+    description:
+      "예산을 입력하면 갈 수 있는 해외여행지, 자취로 버틸 수 있는 기간, 살 수 있는 전자제품 등급, 즐길 수 있는 취미 기간을 한 화면에서 비교합니다.",
+    path: "/spend/simulate",
+    noindex: hasQuery(await searchParams),
+  });
+}
 
 export default async function SpendSimulatePage({ searchParams }: PageProps<"/spend/simulate">) {
   const sp = await searchParams;

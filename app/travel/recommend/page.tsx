@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { hasQuery, pageMetadata } from "@/lib/seo";
+import { siteConfig } from "@/lib/site";
 import Image from "next/image";
 import Link from "next/link";
 import { heroQuery } from "@/data/home";
 import { scoreLabel } from "@/data/score-criteria";
 import { getDestinationImage } from "@/data/travel/destinations";
 import { manwon, nightsLabel } from "@/lib/format";
-import { feedAlternates } from "@/lib/site";
 import {
   WEIGHTS,
   isGoodMonth,
@@ -20,12 +21,17 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
 import { QueryBuilder } from "@/components/home/QueryBuilder";
 
-export const metadata: Metadata = {
-  title: "조건으로 찾는 해외여행지",
-  description:
-    "예산, 여행 기간, 인원, 동행, 여행 목적을 넣으면 조건에 맞는 해외여행지를 일치도 순으로 보여주고 1인·전체 예상 경비와 예산 대비 남는 금액을 계산합니다.",
-  alternates: { canonical: "/travel/recommend", types: feedAlternates },
-};
+/** 조건을 넣은 결과(?people=…&budget=…)는 조합마다 URL이 생기므로 색인하지 않고, 기본 페이지만 색인한다. */
+export async function generateMetadata({ searchParams }: PageProps<"/travel/recommend">): Promise<Metadata> {
+  return pageMetadata({
+    title: `예산별 해외여행 추천 | 여행 기간·인원별 여행지 찾기 - ${siteConfig.name}`,
+    absoluteTitle: true,
+    description:
+      "예산, 여행 기간, 인원, 동행, 여행 목적을 넣으면 조건에 맞는 해외여행지를 일치도 순으로 보여주고 1인·전체 예상 경비와 예산 대비 남는 금액을 계산합니다.",
+    path: "/travel/recommend",
+    noindex: hasQuery(await searchParams),
+  });
+}
 
 const fitStyle: Record<BudgetFit, { label: string; className: string }> = {
   within: { label: "예산 안", className: "bg-status-verified-bg text-status-verified" },
@@ -134,7 +140,7 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
       <header className="max-w-3xl">
         <p className="text-[13px] font-semibold tracking-[0.18em] text-muted uppercase">Search by conditions</p>
         <h1 className="mt-4 text-[clamp(2rem,5vw,3.25rem)] leading-[1.08] font-bold tracking-[-0.045em]">
-          조건에 맞는 해외여행지
+          예산과 여행 조건에 맞는 해외여행지 추천
         </h1>
         <p className="mt-5 text-[16px] leading-7 text-muted sm:text-[17px]">
           <strong className="font-semibold text-ink">

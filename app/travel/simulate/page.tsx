@@ -1,18 +1,24 @@
 import type { Metadata } from "next";
+import { hasQuery, pageMetadata } from "@/lib/seo";
+import { siteConfig } from "@/lib/site";
 import Link from "next/link";
-import { feedAlternates } from "@/lib/site";
 import { destinationSummaries } from "@/data/travel/destinations";
 import { destinationDetails, type CostKey } from "@/data/travel/details";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { TripSimulator, type SimDestination } from "@/components/travel/TripSimulator";
 
-export const metadata: Metadata = {
-  title: "여행 경비 시뮬레이션",
-  description:
-    "여행지·일정·인원·예산을 정하고 항공권·숙소·식사·현지 교통 수준을 바꿔가며 해외여행 총경비와 예산 대비 남는 금액을 바로 계산해보세요.",
-  alternates: { canonical: "/travel/simulate", types: feedAlternates },
-};
+/** 여행지·예산을 미리 넣은 링크(?dest=…)는 같은 도구의 변형이므로 색인하지 않고, 기본 페이지만 색인한다. */
+export async function generateMetadata({ searchParams }: PageProps<"/travel/simulate">): Promise<Metadata> {
+  return pageMetadata({
+    title: `해외여행 예산 계산기 | 여행 경비 시뮬레이션 - ${siteConfig.name}`,
+    absoluteTitle: true,
+    description:
+      "여행지·일정·인원·예산을 정하고 항공권·숙소·식사·현지 교통 수준을 바꿔가며 해외여행 총경비와 예산 대비 남는 금액을 바로 계산해보세요.",
+    path: "/travel/simulate",
+    noindex: hasQuery(await searchParams),
+  });
+}
 
 /** 정수 쿼리를 범위 안에서만 받는다 */
 function intParam(raw: string | string[] | undefined, min: number, max: number, fallback: number): number {
@@ -44,7 +50,7 @@ export default async function SimulatePage({ searchParams }: PageProps<"/travel/
 
   return (
     <Container className="pt-16 pb-24 lg:pt-24">
-      <PageHeader eyebrow="Simulate" title="내 예산으로 여행 구성하기">
+      <PageHeader eyebrow="Simulate" title="해외여행 예산 계산 및 시뮬레이션">
         <p>
           항공권·숙소·식사·현지 교통을 어느 수준으로 할지 고르면 총경비와 예산 대비 남는 금액이 바로 바뀝니다. 같은 여행지라도 선택에 따라
           경비가 얼마나 달라지는지 확인해 보세요.

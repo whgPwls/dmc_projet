@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { feedAlternates, siteConfig } from "@/lib/site";
+import { siteConfig } from "@/lib/site";
 import { liveCategories, plannedCategories } from "@/data/categories";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "사이트 소개",
   description: `${siteConfig.name}는 여행지 경비·날씨·교통 정보를 정리하고, 예산과 조건으로 여행지를 비교해보는 선택 가이드입니다. 운영 목적과 콘텐츠 원칙을 소개합니다.`,
-  alternates: { canonical: "/about", types: feedAlternates },
-};
+  path: "/about",
+});
 
 const principles = [
   {
