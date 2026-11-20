@@ -762,6 +762,66 @@ export const destinationImages = {
       license: "CC BY 3.0",
     },
   },
+  seattle: {
+    src: "/images/destinations/seattle.jpg",
+    alt: "케리 파크에서 바라본 스페이스 니들과 시애틀 도심, 레이니어산",
+    width: 1280,
+    height: 640,
+    credit: {
+      author: "CommunistSquared",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Seattle_Kerry_Park_Skyline.jpg",
+      license: "CC0",
+    },
+  },
+  toronto: {
+    src: "/images/destinations/toronto.jpg",
+    alt: "토론토 아일랜드에서 바라본 CN 타워와 토론토 도심 스카이라인",
+    width: 1280,
+    height: 855,
+    credit: {
+      author: "Arild Vågen",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Toronto_August_2017.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
+  auckland: {
+    src: "/images/destinations/auckland.jpg",
+    alt: "와이테마타 항구에서 바라본 스카이 타워와 오클랜드 도심 스카이라인",
+    width: 1280,
+    height: 853,
+    credit: {
+      author: "Pseudopanax at English Wikipedia",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Auckland_CBD_skyline_from_Waitemata_Harbour_entrance.jpg",
+      license: "Public domain",
+    },
+  },
+  brisbane: {
+    src: "/images/destinations/brisbane.jpg",
+    alt: "조명이 켜진 밤의 스토리 브리지와 브리즈번 도심",
+    width: 1280,
+    height: 848,
+    credit: {
+      author: "Lachlan Fearnley",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Brisbane_CBD_and_Storey_Bridge_May_2013.JPG",
+      license: "CC BY-SA 3.0",
+    },
+  },
+  cancun: {
+    src: "/images/destinations/cancun.jpg",
+    alt: "하늘에서 내려다본 칸쿤 호텔존, 왼쪽의 청록빛 카리브해와 흰 백사장, 오른쪽 석호 사이로 늘어선 고층 호텔들",
+    width: 1280,
+    height: 719,
+    credit: {
+      author: "dronepicr",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Cancun_beach_aerial_-_Luftbild_(18632395003).jpg",
+      license: "CC BY 2.0",
+    },
+  },
 } satisfies Record<string, ImageAsset>;
 
 export type DestinationImageKey = keyof typeof destinationImages;

@@ -287,7 +287,8 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
             </dl>
           </div>
 
-          <figure>
+          {/* min-w-0: 저작자 표기가 길면 truncate가 동작하도록 그리드 칸이 늘어나지 않게 한다 */}
+          <figure className="min-w-0">
             <div className="relative aspect-[4/5] overflow-hidden rounded-hero bg-subtle">
               <Image
                 src={img.src}

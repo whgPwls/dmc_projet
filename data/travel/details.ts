@@ -200,6 +200,22 @@ const FX_TASHKENT = "1USD=1,336원, 1USD=11,919숨 (ExchangeRate-API open.er-api
 const FX_XIAN = "1USD=1,335.37원, 1USD=6.6684위안(1위안≈200.25원) (X-Rates, 2026-11-16)";
 const FX_SANYA = "1USD=1,335원, 1CNY=200원 (X-Rates, 2026년 11월 16일)";
 
+/** 2026-11-20 조사분 (미주·대양주 추가) */
+const ref1120 = (name: string, url: string): Source => ({ name, url, retrievedAt: "2026-11-20" });
+const kayak1120 = (label: string, url: string) => ref1120(`KAYAK ${label} 노선 페이지`, url);
+const SEA_KAYAK = kayak1120("인천→시애틀", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Seattle-Tacoma-Intl-SEA");
+const FX_SEATTLE = "1USD=1,330.97원 (ExchangeRate-API open.er-api.com, 2026-11-20)";
+const YYZ = kayak1120("인천→토론토(피어슨)", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Toronto-Pearson-Intl-YYZ");
+/** 토론토 환율 */
+const FX_TORONTO = "1USD=1,330.97원·1CAD=929.75원 (ExchangeRate-API open.er-api.com, 2026-11-20 00:02 UTC)";
+const AKL = kayak1120("인천→오클랜드", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Auckland-AKL");
+/** 뉴질랜드 달러 환율 */
+const FX_AUCKLAND = "1NZD=732.43원·1USD=1,330.97원 (ExchangeRate-API open.er-api.com, 2026-11-20)";
+const BNE = kayak1120("인천→브리즈번", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Brisbane-BNE");
+const FX_BRISBANE = "1AUD=889.51원 (ExchangeRate-API open.er-api.com, 2026-11-20 00:02 UTC 기준)";
+const FX_CANCUN = "1USD=1,330.97원, 1USD=19.03MXN(1페소≈69.94원) (ExchangeRate-API open.er-api.com, 2026-11-20 00:02 UTC 기준)";
+const CUN = kayak1120("인천→칸쿤", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Cancun-CUN");
+
 const jma = (station: string, precNo: number, blockNo: number): Source => ({
   name: `일본 기상청(JMA) 평년값 1991~2020 · ${station} 관측소`,
   url: `https://www.data.jma.go.jp/obd/stats/etrn/view/nml_sfc_ym.php?prec_no=${precNo}&block_no=${blockNo}`,
@@ -3804,6 +3820,307 @@ export const destinationDetails = {
       { name: "톈야하이자오", note: "'하늘 끝 바다 끝'이라 불리는 바위 해안" },
     ],
     scores: { food: 3, shopping: 4, sightseeing: 3, nature: 4, relaxation: 5, mobility: 2 },
+  },
+  seattle: {
+    intro:
+      "시애틀은 퓨젓사운드 만과 설산에 둘러싸인 미국 북서부의 항구 도시로, 스페이스 니들과 파이크 플레이스 마켓이 대표 명소입니다. 스타벅스 1호점이 있는 커피의 도시이며, 맑은 날에는 도심 너머로 레이니어산이 보입니다. 여름은 건조하고 선선하며, 가을부터 겨울까지는 비가 잦습니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightTime: estimate("약 10시간", SEA_KAYAK, "KAYAK 직항 평균 9시간 59분"),
+    costs: {
+      flight: estimate(
+        { min: 980_000, max: 1_390_000 },
+        SEA_KAYAK,
+        "KAYAK '일반적인 금액' 978,976~1,394,687원 반올림 (직항만은 993,575~1,409,807원)",
+      ),
+      stay: estimate(
+        { min: 90_000, max: 145_000 },
+        ref1120("HotelsCombined 시애틀 호텔 평균 요금", "https://www.hotelscombined.com/Place/Seattle.htm"),
+        `3성급 $138·4성급 $216의 절반(약 91,800원·143,700원). 성수기 7월 평균은 $294로 더 높음. ${FX_SEATTLE}`,
+      ),
+      food: estimate(
+        { min: 110_000, max: 140_000 },
+        ref1120("Numbeo 시애틀 생활비", "https://www.numbeo.com/cost-of-living/in/Seattle?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시 (저가 식당 1끼 33,369원·중급 식당 2인 133,476원·카푸치노 8,852원 기준 약 109,000~142,000원)`,
+      ),
+      local: estimate(
+        { min: 8_000, max: 80_000 },
+        ref1120("사운드 트랜싯 공식 요금 · 스페이스 니들 공식 관람 안내", "https://www.soundtransit.org/fares-and-passes"),
+        `ORCA 1일권 $6(1회 $3 이하 노선 무제한) ~ 여기에 스페이스 니들 일반 입장권 $35~55(스페이스 니들 공식 안내). ${FX_SEATTLE}`,
+      ),
+    },
+    weather: normals(
+      [
+        [8.9, 3.2, 146.8], [10.2, 3.2, 95.5], [12.3, 4.4, 105.9], [15.2, 6.3, 80.8],
+        [19.1, 9.3, 47.8], [21.7, 11.7, 36.8], [25.2, 13.8, 15.2], [25.3, 14.0, 24.6],
+        [22.0, 12.0, 40.9], [15.8, 8.3, 99.3], [11.2, 4.9, 160.3], [8.3, 2.8, 145.3],
+      ],
+      ref1120(
+        "미국 해양대기청(NOAA NCEI) 기후평년값 1991~2020 · 시애틀-타코마 국제공항 (°F·inch를 °C·mm로 환산)",
+        "https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00024233.csv",
+      ),
+    ),
+    bestMonths: [6, 7, 8, 9],
+    seasonNote: "7~8월은 낮 최고 25℃에 월 강수량 15~25mm로 가장 맑고 건조합니다. 11~1월은 월 145~160mm 비가 잦은 우기지만 최저기온은 3℃ 안팎으로 온화합니다.",
+    transport: estimate(
+      [
+        { route: "SEA 공항역 → 웨스트레이크역(다운타운)", mode: "링크 경전철 1호선 ($3 균일 요금)", time: "약 40분" },
+        { route: "SEA 공항 → 다운타운", mode: "택시 (미터제, 약 $50~70)", time: "교통 상황에 따라 다름" },
+      ],
+      ref1120("비지트 시애틀 공항·시내 교통 안내 · 사운드 트랜싯 공식 요금", "https://visitseattle.org/visitor-information/getting-around/"),
+      "경전철 요금은 사운드 트랜싯 공식 요금표, 소요 시간과 택시 요금 범위는 시애틀 관광청(Visit Seattle) 안내 기준. 시애틀 공항 공식 안내상 공항 출발 택시는 최저요금 $20",
+    ),
+    foods: [
+      { name: "클램 차우더", note: "파이크 플레이스 마켓 노점의 크림 조개 수프" },
+      { name: "던저니스 크랩·굴", note: "퓨젓사운드 연안에서 나는 해산물" },
+      { name: "시애틀 커피", note: "스타벅스 1호점과 로컬 로스터리 카페" },
+    ],
+    highlights: [
+      { name: "스페이스 니들", note: "1962년 세계박람회 때 세운 전망탑" },
+      { name: "파이크 플레이스 마켓", note: "생선 던지기 퍼포먼스로 유명한 공설 시장" },
+      { name: "치훌리 가든 앤 글래스", note: "스페이스 니들 옆 유리 공예 전시관" },
+      { name: "레이니어산 국립공원", note: "차로 다녀오는 만년설 화산 당일 여행" },
+    ],
+    scores: { food: 4, shopping: 3, sightseeing: 4, nature: 4, relaxation: 3, mobility: 4 },
+  },
+  toronto: {
+    intro:
+      "토론토는 온타리오 호숫가에 자리한 캐나다 최대 도시로, CN 타워가 솟은 스카이라인과 세계 각국 음식이 모인 다문화 거리로 유명합니다. 세인트로렌스 마켓과 토론토 아일랜드를 둘러보고, 하루를 내어 나이아가라 폭포를 다녀오는 일정이 대표적입니다. 여름은 따뜻하지만 겨울은 영하로 내려가는 추운 날씨입니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightTime: estimate("약 13시간 5분", YYZ, "KAYAK 직항 평균 13시간 05분 (대한항공·에어캐나다 운항)"),
+    costs: {
+      flight: estimate(
+        { min: 1_480_000, max: 2_080_000 },
+        YYZ,
+        "KAYAK 왕복 요금 1,479,403~2,079,581원 반올림 (최근 12개월 평균 1,776,074원). 직항 왕복 평균은 1,908,873원",
+      ),
+      stay: estimate(
+        { min: 95_000, max: 130_000 },
+        ref1120("HotelsCombined 토론토 연평균 호텔 요금", "https://www.hotelscombined.com/Place/Toronto-4-Star-Hotels.4sr.11592.ksp"),
+        `3성급 $142·4성급 $197의 절반. ${FX_TORONTO}`,
+      ),
+      food: estimate(
+        { min: 75_000, max: 105_000 },
+        ref1120("Numbeo 토론토 생활비", "https://www.numbeo.com/cost-of-living/in/Toronto?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시`,
+      ),
+      local: estimate(
+        { min: 12_000, max: 56_000 },
+        ref1120("토론토 교통공사(TTC) 공식 요금 · CN 타워 공식 요금", "https://www.ttc.ca/Fares-and-passes"),
+        `TTC 4회(C$3.30) ~ PRESTO 1일권 C$13.50+CN 타워 성인 C$47(세금 별도). 나이아가라 폭포 당일 여행 비용은 제외. ${FX_TORONTO}`,
+      ),
+    },
+    weather: normals(
+      [
+        [-1.2, -8.9, 61.6], [-0.3, -8.5, 50.2], [5.0, -3.8, 50.5], [12.0, 1.9, 76.7],
+        [19.2, 8.2, 77.6], [24.5, 13.9, 80.7], [27.4, 16.6, 74.0], [26.3, 15.8, 68.5],
+        [22.3, 11.6, 69.4], [14.6, 5.3, 67.2], [7.9, 0.2, 71.8], [1.9, -5.0, 58.6],
+      ],
+      ref1120("캐나다 환경기후변화부 기후평년값 1991~2020 · 토론토 피어슨 국제공항", "https://climate.weather.gc.ca/climate_normals/results_1991_2020_e.html?searchType=stnName_1991&txtStationName_1991=toronto&searchMethod=contains&txtCentralLatMin=0&txtCentralLatSec=0&txtCentralLongMin=0&txtCentralLongSec=0&climate_id=6158731&dispBack=0"),
+    ),
+    bestMonths: [6, 7, 8, 9],
+    seasonNote: "6~9월은 낮 최고 22~27℃로 여행하기 좋습니다. 12~2월은 낮 최고도 2℃ 이하, 최저 -9~-5℃의 추운 겨울입니다. 비·눈은 1년 내내 월 50~80mm로 고르게 내립니다.",
+    transport: verified(
+      [
+        { route: "피어슨 공항역 → 유니언역(다운타운)", mode: "UP 익스프레스 공항철도 (성인 편도 C$12.35, 15분 간격)", time: "약 28분" },
+        { route: "피어슨 공항 → 키플링역 → 다운타운", mode: "TTC 900번 에어포트 익스프레스 버스 + 지하철 2호선 (TTC 1회 요금 C$3.30)", time: "약 45분 (버스 20~25분)" },
+      ],
+      ref1120("UP 익스프레스 공식 요금·시간표 · TTC 공항 노선 안내", "https://www.upexpress.com/en/fares"),
+      "UP 익스프레스 소요 시간·배차 간격은 유니언역 시간표(https://www.upexpress.com/en/up-express-stations/union-station/departures-and-schedules), 900번 버스는 TTC 공항 노선 안내(https://www.ttc.ca/riding-the-ttc/Service-to-the-airport/Toronto-Pearson-International-Airport) 기준. 공항 택시 공식 요금표는 확인하지 못해 넣지 않음",
+    ),
+    foods: [
+      { name: "피밀 베이컨 샌드위치", note: "세인트로렌스 마켓의 대표 메뉴" },
+      { name: "푸틴", note: "감자튀김에 치즈커드와 그레이비를 얹은 간식" },
+      { name: "버터 타르트", note: "온타리오에서 즐겨 먹는 달콤한 파이" },
+    ],
+    highlights: [
+      { name: "CN 타워", note: "도시와 온타리오 호수를 내려다보는 전망 타워" },
+      { name: "나이아가라 폭포 당일 여행", note: "기차나 투어 버스로 다녀오는 대표 근교 여행" },
+      { name: "세인트로렌스 마켓", note: "식료품과 먹거리가 모인 오래된 실내 시장" },
+      { name: "토론토 아일랜드", note: "페리로 건너가 스카이라인을 바라보는 호수 섬" },
+    ],
+    scores: { food: 4, shopping: 4, sightseeing: 4, nature: 4, relaxation: 3, mobility: 4 },
+  },
+  auckland: {
+    intro:
+      "오클랜드는 두 바다 사이 좁은 땅에 자리 잡은 뉴질랜드 최대 도시로, 요트가 가득한 항구 덕분에 '돛의 도시'라고 불립니다. 스카이 타워와 바이어덕트 하버를 둘러본 뒤 페리를 타고 와이헤케섬의 와이너리나 데번포트로 건너가고, 시내 곳곳의 화산 언덕에 올라 항구 전망을 볼 수 있습니다. 남반구라 계절이 한국과 반대입니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightTime: estimate("약 11시간 30분", AKL, "KAYAK 직항 평균 11시간 30분 (대한항공 매일 운항)"),
+    costs: {
+      flight: estimate(
+        { min: 1_130_000, max: 1_710_000 },
+        AKL,
+        "KAYAK '일반적인 금액' 1,128,357~1,713,305원 반올림. 직항 평균 1,604,368원, 브리즈번 1회 경유 평균 1,081,496원. 같은 날 다시 조회하면 1,133,089~1,720,491원으로 표시되는 등 소폭 변동",
+      ),
+      stay: estimate(
+        { min: 75_000, max: 100_000 },
+        ref1120("HotelsCombined 오클랜드 숙소 요금", "https://www.hotelscombined.co.kr/Place/Auckland.htm"),
+        "가장 저렴한 달(7월) 1박 평균 147,949원의 절반 ~ 오클랜드 지역 숙소 평균 199,174원/박의 절반을 5천 원 단위로 반올림. 가장 비싼 달(2월)은 266,003원(1인 약 133,000원). 3성급 평균은 출처에 없음",
+      ),
+      food: estimate(
+        { min: 60_000, max: 85_000 },
+        ref1120("Numbeo 오클랜드 생활비", "https://www.numbeo.com/cost-of-living/in/Auckland?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시 (저가 식당 18,287원·중급 식당 2인 3코스 87,779원·카푸치노 4,462원, 2026-11-18 갱신)`,
+      ),
+      local: estimate(
+        { min: 10_000, max: 50_000 },
+        ref1120("오클랜드 교통공사(AT) 버스·열차 요금 · 스카이 타워 공식 입장료", "https://at.govt.nz/bus-train-ferry/fares-discounts/bus-and-train-fares"),
+        `버스·열차 1구역 NZ$3(AT HOP·비접촉 카드 성인) 4회 ~ 비접촉 결제 하루 상한 NZ$20+스카이 타워 성인 NZ$47(https://skycityauckland.co.nz/sky-tower/admissions). ${FX_AUCKLAND}`,
+      ),
+    },
+    weather: normals(
+      [
+        [23.9, 16.1, 58.1], [24.4, 16.6, 63.1], [22.9, 14.9, 75.0], [20.4, 12.8, 87.1],
+        [17.7, 10.8, 119.8], [15.5, 8.7, 119.4], [14.6, 7.7, 136.9], [15.2, 8.3, 117.2],
+        [16.5, 9.7, 100.1], [17.9, 11.3, 91.6], [19.6, 12.8, 68.9], [22.0, 15.0, 81.7],
+      ],
+      ref1120("WMO 기후평년값 1991~2020 · 오클랜드 공항 관측소 (AUCKLAND AERO AWS, WMO 93110) (NOAA NCEI 보관)", "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-5-WMO-Normals-9120/NewZealand/CSV/Auckland_Aero_AWS_93110.csv"),
+    ),
+    bestMonths: [12, 1, 2, 3],
+    seasonNote: "남반구라 계절이 반대입니다. 12~3월 여름은 낮 최고 22~24℃에 비가 월 60~80mm로 가장 적고, 5~8월 겨울은 최고 15~18℃에 월 120~140mm 안팎으로 비가 잦습니다. 바닷바람에 날씨가 자주 바뀌어 겉옷이 필요합니다.",
+    transport: verified(
+      [
+        { route: "오클랜드 공항 → 푸히누이역", mode: "에어포트링크(AirportLink) 버스 (10분 간격, 04:30~00:40)", time: "약 18~20분 (국제선 터미널 기준)" },
+        { route: "푸히누이역 → 와이테마타역(브리토마트·시내)", mode: "사우스시티선 열차 (버스 포함 3구역 NZ$6.50)", time: "약 37분" },
+      ],
+      ref1120("오클랜드 교통공사(AT) 에어포트링크 안내 · 사우스시티선 시간표", "https://at.govt.nz/bus-train-ferry/bus-services/airport-services"),
+      "버스 소요 시간·운행 간격은 AT 공항 노선 안내, 열차 시간은 AT 사우스시티선 시간표(푸히누이 15:12 → 와이테마타 15:49 등) 기준. 요금은 공항·푸히누이(노던 마누카우)~아이스머스~시티 3구역 AT HOP·비접촉 카드 성인 요금(AT 요금표). 환승 대기 포함 총 1시간 안팎. 공항 철도·공항버스 직행편은 없고 택시는 공식 요금표가 없어 생략",
+    ),
+    foods: [
+      { name: "피시 앤드 칩스", note: "바닷가에서 먹는 뉴질랜드식 생선튀김" },
+      { name: "초록입홍합", note: "뉴질랜드 특산 대형 홍합 요리" },
+      { name: "파블로바", note: "머랭에 크림과 과일을 올린 디저트" },
+    ],
+    highlights: [
+      { name: "스카이 타워", note: "도심과 항구를 내려다보는 전망 타워" },
+      { name: "바이어덕트 하버", note: "요트와 식당이 모인 항구 산책로" },
+      { name: "와이헤케섬", note: "페리로 가는 와이너리와 해변의 섬" },
+      { name: "마웅가화우(마운트 이든)", note: "분화구 위에서 보는 시내 전망" },
+    ],
+    scores: { food: 3, shopping: 3, sightseeing: 3, nature: 5, relaxation: 4, mobility: 3 },
+  },
+  brisbane: {
+    intro:
+      "브리즈번은 브리즈번강을 따라 도심과 사우스뱅크 공원, 스토리 브리지가 이어지는 호주 퀸즐랜드주의 주도입니다. 도심에서 코알라 보호구역을 다녀올 수 있고, 기차와 트램으로 골드코스트 서퍼스 파라다이스 해변까지 당일 여행이 가능합니다. 인천에서 직항이 있으며 남반구라 계절이 한국과 반대입니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightTime: estimate("약 9시간 40분", BNE, "KAYAK 직항 평균 9시간 37분 (대한항공·젯스타 직항)"),
+    costs: {
+      flight: estimate(
+        { min: 730_000, max: 1_200_000 },
+        BNE,
+        "KAYAK 직항 '일반적인 금액' 726,368~1,197,737원 반올림. 전체(경유 포함) 764,689~1,219,656원",
+      ),
+      stay: estimate(
+        { min: 140_000, max: 180_000 },
+        ref1120("Trip.com 브리즈번 호텔 평균 요금 (최근 12개월)", "https://kr.trip.com/hotels/brisbane-hotels-list-680/"),
+        "3성급 평일 273,282원 ~ 4성급 평일 354,690원의 절반. HotelsCombined 전체 숙소 평균은 246,801원/박",
+      ),
+      food: estimate(
+        { min: 72_000, max: 103_000 },
+        ref1120("Numbeo 브리즈번 생활비", "https://www.numbeo.com/cost-of-living/in/Brisbane?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시 (저가 식당 22,209원, 중급 식당 2인 106,602원, 카푸치노 5,546원)`,
+      ),
+      local: estimate(
+        { min: 2_000, max: 32_000 },
+        ref1120("트랜스링크(퀸즐랜드주 대중교통) 현행 요금 · 스카이포인트 전망대 공식 요금", "https://translink.com.au/tickets-and-fares/fares-and-zones/current-fares"),
+        `트랜스링크 전 노선 50센트 균일 요금 4회(A$2) ~ 골드코스트 당일 왕복 포함 6회(A$3)+스카이포인트 전망대 A$33부터. 에어트레인은 50센트 요금 제외. ${FX_BRISBANE}`,
+      ),
+    },
+    weather: normals(
+      [
+        [29.2, 21.5, 125.8], [28.9, 21.2, 147.1], [28.0, 19.7, 116.1], [26.0, 16.5, 67.0],
+        [23.6, 13.2, 87.4], [21.3, 10.7, 62.9], [21.0, 9.3, 31.2], [22.0, 9.8, 34.6],
+        [24.1, 12.8, 31.7], [25.4, 15.8, 71.7], [26.9, 18.3, 87.4], [28.2, 20.1, 120.2],
+      ],
+      ref1120("호주 기상청(BoM) WMO 기후평년값 1991~2020 · 브리즈번 공항 관측소 (NOAA NCEI 보관)", "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-5-WMO-Normals-9120/Australia/CSV/BrisbaneAero_94578.csv"),
+    ),
+    bestMonths: [4, 5, 9, 10],
+    seasonNote: "남반구라 12~3월이 여름으로 낮 최고 28~29℃에 습하고 소나기·뇌우가 잦아 월 강수량이 116~147mm입니다. 6~8월 겨울은 낮 21~22℃로 온화하고 7~9월은 비가 가장 적지만 아침 기온은 9~10℃로 내려갑니다.",
+    transport: verified(
+      [
+        { route: "브리즈번 공항 → 센트럴역(시내)", mode: "에어트레인 (성인 A$23.30)", time: "약 20분" },
+        { route: "브리즈번 공항 → 시내(CBD)", mode: "택시 (약 A$67~82)", time: "약 20분" },
+        { route: "브리즈번 공항 → 골드코스트", mode: "에어트레인 + 헬렌스베일역에서 G:link 트램 환승", time: "약 1시간 45분~2시간" },
+      ],
+      ref1120("브리즈번 공항 공식 교통 안내 · 에어트레인 골드코스트 이동 안내", "https://bne.com.au/passenger/to-and-from/transport-options"),
+      "에어트레인은 피크 15분·그 외 30분 간격. 택시는 공항 이용료 A$4.86·통행료 별도. 골드코스트 소요시간은 에어트레인 공식 블로그 기준 (https://www.airtrain.com.au/blog/travel-101-with-airtrain-getting-from-brisbane-to-the-gold-coast/)",
+    ),
+    foods: [
+      { name: "모어턴베이 버그", note: "모어턴만에서 나는 부채새우(슬리퍼 랍스터)" },
+      { name: "바라문디", note: "호주를 대표하는 흰살생선 구이" },
+      { name: "플랫 화이트", note: "호주식 우유 커피" },
+    ],
+    highlights: [
+      { name: "사우스뱅크 파크랜드", note: "강변 공원과 무료 인공 해변 '스트리츠 비치'" },
+      { name: "스토리 브리지", note: "도심 강변의 상징 다리와 야경" },
+      { name: "론파인 코알라 보호구역", note: "코알라와 캥거루를 가까이 보는 동물원" },
+      { name: "골드코스트", note: "서퍼스 파라다이스 해변으로 가는 당일 여행" },
+    ],
+    scores: { food: 3, shopping: 3, sightseeing: 3, nature: 4, relaxation: 4, mobility: 4 },
+  },
+  cancun: {
+    intro:
+      "칸쿤은 멕시코 유카탄반도 끝, 카리브해와 니춥테 석호 사이로 길게 뻗은 호텔존의 해변으로 유명한 휴양지입니다. 에메랄드빛 바다에서 쉬다가 배로 이슬라 무헤레스에 건너가거나, 치첸이트사 같은 마야 유적과 세노테(천연 샘)를 당일로 다녀올 수 있습니다. 2~4월은 비가 적은 건기이고, 9~10월은 비가 많으며 허리케인 시즌과 겹칩니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightVia: "애틀랜타",
+    flightTime: estimate("약 21시간", CUN, "KAYAK에 '현재 인천국제공항 - 칸쿤 사이에는 직항편이 없습니다'로 명시. 1회 경유 왕복편 중 애틀랜타(ATL) 경유가 39%로 가장 흔하며 평균 21시간 2분(약 21시간으로 반올림). 경유지별 최단 평균은 로스앤젤레스(LAX) 경유 19시간 12분, 멕시코시티(MEX) 경유 20시간 42분. 샌프란시스코(32%)·밴쿠버(12%) 경유편도 많음."),
+    costs: {
+      flight: estimate(
+        { min: 1_340_000, max: 2_120_000 },
+        CUN,
+        "KAYAK 왕복 '일반적인 금액' 1,341,966~2,122,992원을 1만 원 단위로 반올림(경유편 기준). 가장 저렴한 달은 8월(평균 왕복 1,178,089원).",
+      ),
+      stay: estimate(
+        { min: 95_000, max: 200_000 },
+        ref1120("Trip.com 칸쿤 3성급·4성급 호텔 평균 요금", "https://www.trip.com/hotels/star3/city/mx/cancun.html"),
+        `식사·음료가 포함된 호텔존 올인클루시브 리조트가 아닌 일반 호텔(객실만) 기준. 최소=Trip.com 3성급 평일 평균 185,929원·주말 187,884원의 절반(약 93,000원)을 5천 원 단위 반올림, 최대=Trip.com 4성급 주말 평균 US$300(평일 US$289)의 절반(약 199,600원)을 반올림. 4성급 평균에는 일부 올인클루시브 요금이 섞였을 수 있음(https://www.trip.com/hotels/star4/city/mx/cancun.html). 참고로 올인클루시브가 많이 포함된 HotelsCombined 칸쿤 평균은 1박 526,185원(최근 3일, 가장 싼 요일 화 469,912원~가장 비싼 요일 토 558,970원)으로 훨씬 높음(https://www.hotelscombined.co.kr/Place/Cancun.htm). 환율: ${FX_CANCUN}`,
+      ),
+      food: estimate(
+        { min: 45_000, max: 70_000 },
+        ref1120("Numbeo 칸쿤 생활비", "https://www.numbeo.com/cost-of-living/in/Cancun?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시(2026-11-18 갱신). 최소=저가 식당 13,980.54원×3+카푸치노 4,858.53원=46,800원, 최대=저가 식당 2끼+중급 식당 2인 69,902.70원의 절반+카푸치노=67,771원을 5천 원 단위 반올림. 호텔존 식당은 시내(센트로)보다 비싼 편.`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 20_000 },
+        ref1120("Mobi 1번 노선(라 레오야다–호텔존) 요금 (Ruptura 360, IMOVEQROO 자료) · INAH 마야 박물관 입장료", "https://ruptura360.mx/gobierno/ruta-la-rehoyada-zona-hotelera-mobi/"),
+        `최소=호텔존을 오가는 Mobi 1번 노선 일반요금 18페소×4회=72페소(약 5,036원). 은행 카드로 내면 환승 할인 대상이 아니므로 회당 18페소로 계산(2026-11-16 기사, IMOVEQROO 자료 인용). 최대=여기에 INAH 칸쿤 마야 박물관 외국인 입장료 210페소(https://lugares.inah.gob.mx/en/node/4917)를 더한 282페소(약 19,724원)를 반올림. 이슬라 무헤레스 페리·치첸이트사 투어·스카렛 같은 테마파크는 별도. 환율: ${FX_CANCUN}`,
+      ),
+    },
+    weather: normals(
+      [
+        [28.7, 20.0, 103.8], [30.1, 20.6, 59.3], [31.5, 21.4, 38.7], [33.1, 22.9, 42.3],
+        [34.2, 24.2, 87.0], [34.0, 24.9, 184.4], [34.8, 25.0, 67.0], [35.1, 25.0, 102.2],
+        [34.2, 24.6, 181.5], [32.2, 23.7, 277.1], [30.3, 22.3, 131.4], [29.4, 21.0, 96.6],
+      ],
+      ref1120("멕시코 국가기상청(SMN·CONAGUA) 기후평년값 1991~2020 · 칸쿤 관측소(23155) (SMN 서버 접속 불가로 인터넷 아카이브 2026-10-16 사본)", "https://web.archive.org/web/20261016095210/https://smn.conagua.gob.mx/tools/RESOURCES/Normales_Climatologicas/Normales9120/qroo/nor9120_23155.txt"),
+    ),
+    bestMonths: [2, 3, 4],
+    seasonNote: "2~4월은 월 강수량 40~60mm로 가장 건조하고 낮 최고 30~33℃입니다. 5~9월은 최고 34~35℃로 덥고, 9~10월은 월 180~280mm로 비가 가장 많으며 대서양 허리케인 시즌(6~11월)과 겹칩니다. 12~1월은 최고 29℃ 안팎으로 선선하지만 월 100mm 안팎의 비가 내립니다.",
+    transport: estimate(
+      [
+        { route: "칸쿤 국제공항(T2·T3·T4) → 칸쿤 ADO 버스터미널(다운타운)", mode: "ADO 공항버스 (MX$145부터, 하루 약 26회)", time: "약 45분" },
+        { route: "칸쿤 국제공항 → 호텔존(쿠쿨칸 대로)", mode: "ADO 공항버스 (하루 약 7회) 또는 택시·셔틀", time: "약 25분 (푼타 칸쿤까지 약 1시간)" },
+        { route: "칸쿤 국제공항 → 플라야 델 카르멘", mode: "ADO 공항버스 (MX$270부터, 하루 약 15~18회)", time: "약 1시간 10분" },
+      ],
+      ref1120("ADO 칸쿤 공항버스 안내", "https://international.ado.com.mx/ado-bus/cancun-airport-bus-guide"),
+      "ADO 공식 안내 페이지의 '부터' 요금과 소요 시간. 호텔존행 요금은 페이지에 없음. 호텔존 안에서는 Mobi 1번 노선 버스(일반요금 18페소)로 이동할 수 있음. 공항 택시 공식 요금표는 확인하지 못함.",
+    ),
+    foods: [
+      { name: "타코 알 파스토르", note: "양념 돼지고기를 꼬치에 구워 얇게 썬 타코" },
+      { name: "코치니타 피빌", note: "아치오테에 재워 바나나잎에 싸서 익힌 유카탄식 돼지고기" },
+      { name: "세비체", note: "라임즙에 버무린 카리브해 생선·새우" },
+    ],
+    highlights: [
+      { name: "호텔존 해변", note: "플라야 델피네스 등 카리브해 백사장" },
+      { name: "이슬라 무헤레스", note: "페리로 건너가는 작은 섬과 맑은 바다" },
+      { name: "치첸이트사", note: "엘 카스티요 피라미드가 있는 마야 유적 (당일 투어)" },
+      { name: "마야 박물관·산미겔리토 유적", note: "호텔존 안에서 보는 마야 유물과 유적" },
+    ],
+    scores: { food: 3, shopping: 3, sightseeing: 4, nature: 5, relaxation: 5, mobility: 2 },
   },
 } satisfies Record<DestinationImageKey, DestinationDetail>;
 
