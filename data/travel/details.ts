@@ -215,6 +215,29 @@ const BNE = kayak1120("인천→브리즈번", "https://www.kayak.co.kr/flight-r
 const FX_BRISBANE = "1AUD=889.51원 (ExchangeRate-API open.er-api.com, 2026-11-20 00:02 UTC 기준)";
 const FX_CANCUN = "1USD=1,330.97원, 1USD=19.03MXN(1페소≈69.94원) (ExchangeRate-API open.er-api.com, 2026-11-20 00:02 UTC 기준)";
 const CUN = kayak1120("인천→칸쿤", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Cancun-CUN");
+const HIROSHIMA_KAYAK = kayak1120("인천→히로시마", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Hiroshima-HIJ");
+/** 히로시마 환율 */
+const FX_HIROSHIMA = "100엔=832.93원·1USD=1,330.97원 (ExchangeRate-API open.er-api.com, 2026-11-20 00:02 UTC)";
+/** 청두: KAYAK 노선 페이지는 솽류(CTU) 기준만 있음 (톈푸 TFU 노선 페이지 없음) */
+const CHENGDU_KAYAK = kayak1120("인천→청두(솽류)", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Chengdu-CTU");
+const CHENGDU_DIRECT = ref1120(
+  "FlightMapper 인천→청두(톈푸) 직항 시간표 (아시아나 OZ323·중국국제항공 CA402·쓰촨항공 3U3974)",
+  "https://info.flightmapper.net/route/Asiana_Airlines_AAR_ICN_TFU",
+);
+const FX_CHENGDU = "1USD=1,330.97원, 1USD=6.6920위안(1위안≈198.89원) (ExchangeRate-API open.er-api.com, 2026-11-20 00:02 UTC 기준)";
+const AMSTERDAM_KAYAK = kayak1120("인천→암스테르담(스히폴)", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Amsterdam-Schiphol-AMS");
+/** 암스테르담 환율 (유로) */
+const FX_AMSTERDAM = "1EUR=1,460.70원·1USD=1,330.97원 (ExchangeRate-API open.er-api.com, 2026-11-20 00:02 UTC)";
+const FLORENCE_KAYAK = kayak1120("인천→피렌체", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Florence-Peretola-FLR");
+/** 피렌체 환율 */
+const FX_FLORENCE = "1EUR=1,460.70원·1USD=1,330.97원 (ExchangeRate-API open.er-api.com, 2026-11-20 00:02 UTC)";
+const FLORENCE_WMO = ref1120(
+  "이탈리아 공군 기상청 WMO 기후평년값 1991~2020 · 피렌체 페레톨라 관측소 (NOAA NCEI 보관)",
+  "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-6-WMO-Normals-9120/Italy/CSV/Firenze_Peretola_16170.csv",
+);
+/** 아테네 (2026-11-20 조사분) */
+const ATHENS_ATH = kayak1120("인천→아테네", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Athens-Eleftherios-Venizelos-ATH");
+const FX_ATHENS = "1EUR=1,460.70원·1USD=1,330.97원 (ExchangeRate-API open.er-api.com, 2026-11-20 00:02 UTC 기준)";
 
 const jma = (station: string, precNo: number, blockNo: number): Source => ({
   name: `일본 기상청(JMA) 평년값 1991~2020 · ${station} 관측소`,
@@ -4121,6 +4144,321 @@ export const destinationDetails = {
       { name: "마야 박물관·산미겔리토 유적", note: "호텔존 안에서 보는 마야 유물과 유적" },
     ],
     scores: { food: 3, shopping: 3, sightseeing: 4, nature: 5, relaxation: 5, mobility: 2 },
+  },
+  hiroshima: {
+    intro:
+      "히로시마는 주고쿠 지방의 중심 도시로, 원폭 돔과 평화기념공원이 도심에 있고 노면전차가 시내 곳곳을 잇습니다. 전차나 JR과 페리를 갈아타면 바다 위 대도리이로 유명한 미야지마(이쓰쿠시마 신사)까지 1시간 안팎이라 당일 여행을 곁들이기 좋습니다. 인천에서 히로시마 공항 직항이 있습니다.",
+    recommendedNights: 2,
+    minNights: 1,
+    flightTime: estimate("약 1시간 40분", HIROSHIMA_KAYAK, "KAYAK 직항 평균 1시간 40분 (제주항공 직항). 대한항공은 2026-12-23부터 매일 운항 예정 (대한항공 공지)"),
+    costs: {
+      flight: estimate(
+        { min: 170_000, max: 260_000 },
+        HIROSHIMA_KAYAK,
+        "KAYAK '일반적인 금액' 171,117~258,031원 반올림",
+      ),
+      stay: estimate(
+        { min: 85_000, max: 105_000 },
+        ref1120("Trip.com 히로시마 3성급 호텔 평균 요금", "https://kr.trip.com/hotels/star3/city/jp/hiroshima.html"),
+        "3성급 주중 169,283원·주말 206,953원의 절반 (원화 표시)",
+      ),
+      food: estimate(
+        { min: 23_000, max: 40_000 },
+        ref1120("Numbeo 히로시마 생활비", "https://www.numbeo.com/cost-of-living/in/Hiroshima-Japan?displayCurrency=KRW"),
+        `${JP_FOOD}, 원화 표시 (저가 식당 7,939원·패스트푸드 6,602원·생수 877원 ~ 중급 식당 2인 41,785원의 절반·카푸치노 3,656원). 표본이 적은 자료`,
+      ),
+      local: estimate(
+        { min: 6_000, max: 13_000 },
+        ref1120("히로시마전철 일일승차승선권 · 이쓰쿠시마 신사 · 평화기념자료관 공식 요금", "https://www.hiroden.co.jp/ticket-pass/bargain-tickets/oneday.html"),
+        `노면전차 1일 승차권 700엔 ~ 미야지마 당일(노면전차+미야지마 페리 일일승차승선권 1,000엔, 미야지마 방문세 100엔 포함)+이쓰쿠시마 신사 승전료 300엔+평화기념자료관 200엔. ${FX_HIROSHIMA}`,
+      ),
+    },
+    weather: normals(
+      [
+        [9.9, 2.0, 46.2], [10.9, 2.4, 64.0], [14.5, 5.1, 118.3], [19.8, 10.1, 141.0],
+        [24.4, 15.1, 169.8], [27.2, 19.8, 226.5], [30.9, 24.1, 279.8], [32.8, 25.1, 131.4],
+        [29.1, 21.1, 162.7], [23.7, 14.9, 109.2], [17.7, 8.9, 69.3], [12.1, 4.0, 54.0],
+      ],
+      ref1120("일본 기상청 평년값 1991~2020 · 히로시마 관측소", "https://www.data.jma.go.jp/obd/stats/etrn/view/nml_sfc_ym.php?prec_no=67&block_no=47765&year=&month=&day=&view="),
+    ),
+    bestMonths: [4, 5, 10, 11],
+    seasonNote: "봄(4~5월)과 가을(10~11월)이 낮 최고 18~24℃로 걷기 좋습니다. 6~7월은 장마로 비가 많고(7월 약 280mm), 8월은 낮 최고 33℃ 가까이 무덥습니다. 겨울은 아침 2~4℃로 쌀쌀하지만 비가 적습니다.",
+    transport: estimate(
+      [
+        { route: "히로시마 공항 → 히로시마역", mode: "공항 리무진버스 (1,500엔)", time: "약 50분" },
+        { route: "히로시마 공항 → 히로시마 버스센터", mode: "공항 리무진버스 (1,500엔)", time: "약 55분" },
+        { route: "히로시마역 → 미야지마", mode: "JR 산요 본선 (420엔) + 미야지마 페리 (200엔·방문세 100엔 별도)", time: "약 50분" },
+      ],
+      ref1120("히로시마버스 공항 리무진 · JR 서일본 미야지마 페리 공식 안내", "https://www.hirobus.co.jp/limousine/"),
+      "리무진버스·페리 요금과 시간은 운영사 공식 안내 기준(페리 약 10분). 버스센터는 평화기념공원 근처 도심 정류장. JR 요금·소요시간(26~33분)은 공식 요금표가 아닌 승환 검색(에키탄) 기준",
+    ),
+    foods: [
+      { name: "히로시마풍 오코노미야키", note: "반죽 위에 양배추와 소바 면을 겹겹이 쌓아 굽는 부침" },
+      { name: "굴 요리", note: "굴 산지 히로시마의 구이·튀김" },
+      { name: "아나고메시", note: "미야지마 명물 붕장어 덮밥" },
+    ],
+    highlights: [
+      { name: "이쓰쿠시마 신사", note: "바다 위 대도리이로 유명한 미야지마의 세계유산 신사" },
+      { name: "원폭 돔·평화기념공원", note: "평화기념자료관과 함께 둘러보는 도심의 세계유산" },
+      { name: "미센", note: "로프웨이로 오르는 미야지마의 산 위 전망" },
+      { name: "히로시마성·슈케이엔", note: "복원 천수각과 도심 정원" },
+    ],
+    scores: { food: 4, shopping: 3, sightseeing: 4, nature: 4, relaxation: 2, mobility: 3 },
+  },
+  chengdu: {
+    intro:
+      "청두는 쓰촨성의 성도로, 자이언트판다를 가까이서 볼 수 있는 판다 기지와 얼얼하게 매운 쓰촨 훠궈로 유명한 도시입니다. 콴자이샹쯔 골목과 무후사·진리 옛 거리를 걷고 공원 찻집에서 느긋하게 차를 마시는 여유로운 분위기가 매력이며, 두장옌·칭청산은 근교 당일 코스로 다녀올 수 있습니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    arrivalAirport: "청두 톈푸 국제공항",
+    flightTime: estimate(
+      "약 4시간",
+      CHENGDU_DIRECT,
+      "2026-10-25부터 동계 시간표 기준 인천→톈푸 직항: 아시아나 OZ323 4시간, 중국국제항공 CA402 4시간 10분, 쓰촨항공 3U3974 4시간 5분 (운항 요일·횟수는 시즌마다 바뀌어 자료마다 다르니 예약 전 항공사에서 확인). KAYAK 노선 페이지는 솽류(CTU) 기준만 있고 '직항편 없음'으로 표시되어 FlightMapper 시간표를 썼습니다.",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 240_000, max: 460_000 },
+        CHENGDU_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 238,598~457,802원(지난 12개월 평균 297,815원)을 1만 원 단위로 반올림했습니다. 이 페이지는 솽류(CTU) 도착·경유편 기준이며(경유지 1위 베이징 서우두 57%), 톈푸 직항 노선 페이지는 KAYAK에 없습니다. 참고로 Trip.com에서 확인한 직항 왕복 최저가는 336,700원(쓰촨항공, 12월 3일~10일, 2026-11-20 확인)입니다.",
+      ),
+      stay: estimate(
+        { min: 55_000, max: 75_000 },
+        ref1120("HotelsCombined 청두 숙소 요금", "https://www.hotelscombined.co.kr/Place/Chengdu.htm"),
+        `최저: 가장 저렴한 달(6월) 1박 평균 114,638원의 절반(57,319원), 최고: 청두 지역 숙소 평균 요금 145,276원/박의 절반(72,638원)을 각각 5천 원 단위로 반올림. 2인 1실 기준 1인 몫이며, 가장 비싼 달(5월)은 평균 173,107원입니다(요금 2026-11-20 업데이트). 환율: ${FX_CHENGDU}`,
+      ),
+      food: estimate(
+        { min: 15_000, max: 25_000 },
+        ref1120("Numbeo 청두 생활비", "https://www.numbeo.com/cost-of-living/in/Chengdu?displayCurrency=KRW"),
+        `${SEA_FOOD}. 원화 표시 기준 저가 식당 1끼 3,997원·중급 식당 2인 29,981원·카푸치노 3,598원·생수 1.5L 766원으로 약 16,400~27,300원이며 5천 원 단위로 반올림했습니다(Numbeo 2026-11-18 업데이트).`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 15_000 },
+        ref1120("청두 판다 번식연구기지 공식 입장권 안내 · Numbeo 청두 교통비", "https://www.panda.org.cn/en/service/ticket/"),
+        `최저: 지하철 4회(Numbeo 1회 400원, 거리 비례제라 최대 약 1,000원)를 최소 단위 5천 원으로 잡았습니다. 최고: 지하철 4회 상한 약 4,000원+판다 기지 성인 입장료 ¥55(약 10,940원)=약 14,900원을 5천 원 단위로 반올림했습니다. 판다 기지는 공식 채널에서 실명 사전 예약이 필요합니다. 환율: ${FX_CHENGDU}`,
+      ),
+    },
+    weather: normals(
+      [
+        [9.3, 2.7, 8.1], [12.1, 4.9, 11.4], [16.8, 8.4, 24.1], [22.5, 12.9, 44.9],
+        [26.3, 17.2, 78.0], [28.3, 20.5, 109.5], [30.0, 22.1, 231.8], [29.9, 21.7, 217.1],
+        [25.7, 18.9, 120.8], [20.7, 14.7, 42.6], [16.0, 9.6, 14.8], [10.7, 4.2, 6.2],
+      ],
+      ref1120(
+        "WMO 기후평년값 1991~2020 · 원장(Wenjiang, WMO 56187, 청두시 서부) (NOAA NCEI 보관)",
+        "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-2-WMO-Normals-9120/China/CSV/WENJIANG_56187.csv",
+      ),
+    ),
+    bestMonths: [3, 4, 5, 10, 11],
+    seasonNote: "4~5월과 10월이 낮 21~26℃로 걷기 좋고, 3월·11월도 낮 16~17℃로 무난합니다. 7~8월은 낮 30℃ 안팎에 월 220~230mm의 비가 집중되며, 12~2월은 낮 9~12℃·밤 3~5℃로 쌀쌀합니다.",
+    transport: estimate(
+      [
+        { route: "톈푸 국제공항 → 청두남역(火车南站)", mode: "지하철 18호선 급행, 10~15위안 (시내 중심은 1호선 환승)", time: "약 33분" },
+        { route: "톈푸 국제공항 → 춘시루", mode: "공항버스 1호선, 15위안 (23:30 이후 25위안)", time: "약 60~90분" },
+        { route: "톈푸 국제공항 → 시내 중심", mode: "택시·디디, 150~200위안+통행료 약 40위안", time: "약 1~2시간" },
+      ],
+      ref1120("Trip.com 청두 공항 교통 안내", "https://uk.trip.com/guide/transport/chengdu-airport.html"),
+      "공식 교통 안내를 찾지 못해 Trip.com 안내(2026년 5월 기준) 사용. 톈푸 공항은 도심에서 50~60km 떨어져 있고(안내서 내 수치가 엇갈림), 지하철은 06:00~23:30 운행합니다. 공항버스 3호선은 판다 기지(서문)까지 갑니다. 버스·택시 소요시간은 같은 안내서 말레이시아판(2026년 3월) 기준 60~90분, 50~70분(혼잡 시 약 90분)과 영국판 1.5~2시간으로 차이가 있습니다.",
+    ),
+    foods: [
+      { name: "쓰촨 훠궈", note: "산초와 고추기름의 얼얼한 마라 국물 전골" },
+      { name: "마파두부", note: "청두에서 유래한 매콤한 두부 요리" },
+      { name: "촨촨샹", note: "꼬치에 꿴 재료를 마라 국물에 익혀 먹는 길거리 음식" },
+    ],
+    highlights: [
+      { name: "청두 판다 기지", note: "자이언트판다·레서판다를 보는 번식연구기지" },
+      { name: "콴자이샹쯔", note: "청나라 골목을 살린 찻집·먹거리 거리" },
+      { name: "무후사·진리", note: "제갈량 사당과 옆 옛 거리 야경" },
+      { name: "두장옌·칭청산", note: "세계유산 수리시설과 도교 명산 근교 코스" },
+    ],
+    scores: { food: 5, shopping: 3, sightseeing: 4, nature: 3, relaxation: 3, mobility: 3 },
+  },
+  amsterdam: {
+    intro:
+      "암스테르담은 17세기에 만든 반원형 운하 지구가 그대로 남아 있는 네덜란드의 수도로, 운하를 따라 늘어선 좁고 높은 집들과 자전거 행렬이 도시의 풍경을 만듭니다. 반 고흐 미술관과 국립미술관이 모인 뮤지엄 광장, 안네 프랑크의 집이 대표 명소이며, 공항에서 중앙역까지 열차로 20분이 채 걸리지 않습니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 14시간 20분", AMSTERDAM_KAYAK, "KAYAK 직항(KLM·대한항공) 평균 14시간 18분"),
+    costs: {
+      flight: estimate(
+        { min: 1_040_000, max: 1_700_000 },
+        AMSTERDAM_KAYAK,
+        "KAYAK '일반적인 금액' 1,042,395~1,702,499원 반올림. 직항은 1,288,231~1,907,569원",
+      ),
+      stay: estimate(
+        { min: 110_000, max: 160_000 },
+        ref1120("HotelsCombined 암스테르담 숙소 평균 요금", "https://www.hotelscombined.co.kr/Place/Amsterdam.htm"),
+        `가장 저렴한 1월 평균 225,619원 ~ 연평균 316,835원(1박)의 절반. 영문 페이지의 등급별 연평균(3성급 $204·4성급 $188)의 절반도 약 12.5만~13.6만원으로 이 범위 안. ${FX_AMSTERDAM}`,
+      ),
+      food: estimate(
+        { min: 95_000, max: 125_000 },
+        ref1120("Numbeo 암스테르담 생활비", "https://www.numbeo.com/cost-of-living/in/Amsterdam?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시 (저가 식당 29,278원·중급 식당 2인 117,113원·카푸치노 5,943원)`,
+      ),
+      local: estimate(
+        { min: 15_000, max: 50_000 },
+        ref1120("GVB(암스테르담 대중교통) GVB Max 요금 · 반 고흐 미술관 공식 요금", "https://www.vangoghmuseum.nl/en/visit/tickets-and-ticket-prices"),
+        `GVB 트램·버스·지하철을 비접촉 카드(OVpay)로 타면 하루 최대 €10.50 ~ 여기에 반 고흐 미술관 성인 €25(2027년 1월부터 €26, 온라인 사전 예약). 안네 프랑크의 집은 €16.50. ${FX_AMSTERDAM}`,
+      ),
+    },
+    weather: normals(
+      [
+        [6.2, 1.2, 66.5], [6.9, 1.0, 54.7], [10.1, 2.8, 51.8], [14.3, 5.2, 39.6],
+        [17.8, 8.6, 53.9], [20.3, 11.3, 64.8], [22.5, 13.5, 82.3], [22.4, 13.4, 98.6],
+        [19.2, 11.0, 84.4], [14.7, 7.7, 86.7], [10.0, 4.5, 85.3], [6.9, 1.9, 81.7],
+      ],
+      ref1120("네덜란드 기상청(KNMI) WMO 기후평년값 1991~2020 · 암스테르담 스히폴 공항 관측소 (NOAA NCEI 보관)", "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-6-WMO-Normals-9120/Netherlands/CSV/AmsterdamSchipholAp_06240.csv"),
+    ),
+    bestMonths: [5, 6, 7, 8, 9],
+    seasonNote: "6~9월은 낮 최고 19~23℃로 선선해 걷기 좋지만, 7~11월은 월 강수량이 80mm를 넘어 비가 잦습니다. 4~5월은 비가 가장 적은 편이고, 12~2월은 낮 최고 6~7℃로 춥고 흐립니다.",
+    transport: estimate(
+      [
+        { route: "스히폴 공항 → 암스테르담 중앙역", mode: "NS 열차 (편도 €4.90)", time: "약 17분" },
+        { route: "스히폴 공항 → 뮤지엄 광장", mode: "397번 암스테르담 에어포트 익스프레스 버스 (편도 €6.50)", time: "약 28분" },
+      ],
+      ref1120("I amsterdam(암스테르담 공식 관광 안내) 스히폴 공항 교통 안내", "https://www.iamsterdam.com/en/travel-stay/how-to-get-from-schiphol-airport-to-amsterdam"),
+      "열차는 시간당 8회 운행. 열차 요금 €4.90은 I amsterdam 기준이며, 다른 여행 안내 사이트들은 결제 방식(1회용 승차권 등)에 따라 €5.60~6.20으로 안내함. 397번 버스 요금은 운영사 Connexxion 공식 안내와 같고, 소요시간은 공식 안내에 없어 여행 안내서(Holland Explorer) 기준. 택시는 시내까지 보통 €35~55",
+    ),
+    foods: [
+      { name: "하링", note: "날 청어를 소금에 살짝 절여 양파와 먹는 길거리 음식" },
+      { name: "스트루프와플", note: "얇은 와플 두 장 사이에 시럽을 넣은 과자" },
+      { name: "비터발렌", note: "고기 라구를 튀긴 동그란 크로켓, 맥주 안주" },
+    ],
+    highlights: [
+      { name: "운하 지구", note: "유람선이나 도보로 둘러보는 세계유산 운하" },
+      { name: "반 고흐 미술관", note: "세계 최대 규모의 반 고흐 작품 소장처" },
+      { name: "안네 프랑크의 집", note: "『안네의 일기』를 쓴 은신처 박물관" },
+      { name: "국립미술관", note: "렘브란트 「야경」을 소장한 미술관" },
+    ],
+    scores: { food: 3, shopping: 4, sightseeing: 5, nature: 2, relaxation: 3, mobility: 5 },
+  },
+  florence: {
+    intro:
+      "피렌체는 르네상스가 꽃핀 토스카나의 중심 도시로, 브루넬레스키의 붉은 돔을 얹은 두오모가 구시가지 한가운데 솟아 있습니다. 우피치 미술관에서 보티첼리·레오나르도 다빈치의 작품을 보고, 베키오 다리를 건너 미켈란젤로 광장에서 노을을 볼 수 있습니다. 구시가지가 작아 대부분 걸어서 다닐 수 있습니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightVia: "뮌헨",
+    flightTime: estimate(
+      "약 15시간 20분",
+      FLORENCE_KAYAK,
+      "KAYAK에 '현재 인천국제공항 - 피렌체 사이에는 직항편이 없습니다'로 명시. 1회 경유 최단 평균은 뮌헨(MUC) 경유 15시간 19분(약 15시간 20분으로 반올림), 로마 피우미치노(FCO) 경유 16시간 28분, 프랑크푸르트(FRA) 경유 17시간 1분. 1회 경유편은 파리 샤를드골 37%, 뮌헨 29%, 암스테르담 20% 순. 로마 피우미치노 직항(약 13시간 40분)으로 들어가 기차로 오는 방법도 많이 쓰지만, 공항역에서 고속열차로 갈아타 피렌체 S.M.N.역까지 2시간 20~35분(Omio 시간표 기준)이 더 걸려 총 시간이 경유편과 비슷하거나 길어서 피렌체 공항 경유편 기준으로 표시",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 990_000, max: 1_520_000 },
+        FLORENCE_KAYAK,
+        "KAYAK 경유 '일반적인 금액' 993,909~1,517,197원 반올림. 가장 싼 달은 2월(평균 1,008,455원), 가장 비싼 달은 8월(1,652,263원)",
+      ),
+      stay: estimate(
+        { min: 85_000, max: 110_000 },
+        ref1120("HotelsCombined 피렌체 연평균 호텔 요금", "https://www.hotelscombined.com/Place/Florence.htm"),
+        `3성급 $129·4성급 $166의 절반. 가장 싼 달은 2월, 가장 비싼 달은 6월. ${FX_FLORENCE}`,
+      ),
+      food: estimate(
+        { min: 110_000, max: 125_000 },
+        ref1120("Numbeo 피렌체 생활비", "https://www.numbeo.com/cost-of-living/in/Florence?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시. 저가 식당 1끼 35,134원·중급 식당 2인 99,546원·카푸치노 2,928원 (2026-11-18 갱신)`,
+      ),
+      local: estimate(
+        { min: 5_000, max: 50_000 },
+        ref1120("우피치 미술관 공식 요금 · 아우톨리네에 토스카네(AT) 2026년 8월 시행 요금표", "https://www.uffizi.it/en/pages/tickets-fares"),
+        `버스·트램 시내 1회권(90분) €2.00 2회 ~ 여기에 우피치 미술관 사전 예매 €29 (당일 구매 €25). 시내 교통 요금은 AT 요금표(https://files.at-bus.it/s3fs-public/documents/Nuove%20tariffe%20AT%202026.pdf) 기준이며 구시가지는 대부분 걸어서 다닐 수 있음. ${FX_FLORENCE}`,
+      ),
+    },
+    weather: normals(
+      [
+        [11.2, 2.1, 58.1], [12.7, 2.5, 63.8], [16.2, 5.1, 61.4], [20.0, 8.1, 67.2],
+        [24.3, 11.9, 63.0], [29.1, 16.0, 44.8], [32.3, 18.4, 24.6], [32.4, 18.5, 36.5],
+        [27.3, 15.0, 66.8], [21.5, 10.9, 105.1], [15.6, 6.4, 115.3], [11.4, 2.6, 81.4],
+      ],
+      FLORENCE_WMO,
+    ),
+    bestMonths: [4, 5, 9, 10],
+    seasonNote: "분지라 여름이 더워 7~8월은 낮 최고 32℃ 안팎이고, 6월도 29℃까지 오릅니다. 4~5월과 9~10월이 낮 최고 20~27℃로 걷기 좋지만 10~11월은 비가 가장 많습니다. 12~2월은 아침 최저 2℃ 안팎으로 쌀쌀한 대신 관광객이 적습니다.",
+    transport: estimate(
+      [
+        { route: "피렌체 공항 → 우니타(산타 마리아 노벨라역)", mode: "트램 T2 (시내 1회권 €2.00)", time: "약 20분" },
+        { route: "피렌체 공항 → 구시가지", mode: "택시 (정액 €28, 야간·휴일·짐 할증 별도)", time: "약 15~20분" },
+      ],
+      ref1120("아우톨리네에 토스카네(AT) 2026년 요금표", "https://files.at-bus.it/s3fs-public/documents/Nuove%20tariffe%20AT%202026.pdf"),
+      "트램 요금은 AT 공식 요금표(2026-08-01 시행, T1·T2는 '피렌체 시내' 승차권 사용) 기준. 소요시간과 택시 정액 요금(피렌체시 2024-01-01 고시 기준)은 피렌체 공항·시청 공식 페이지에 접속하지 못해 여행 안내서(Visit Florence·Sicurauto) 기준",
+    ),
+    foods: [
+      { name: "비스테카 알라 피오렌티나", note: "두툼한 티본 스테이크를 숯불에 구운 피렌체 대표 요리" },
+      { name: "람프레도토", note: "소의 넷째 위를 삶아 빵에 끼운 길거리 음식" },
+      { name: "리볼리타", note: "묵은 빵과 콩·채소를 끓인 토스카나식 수프" },
+    ],
+    highlights: [
+      { name: "두오모", note: "브루넬레스키의 돔과 조토의 종탑이 있는 산타 마리아 델 피오레 대성당" },
+      { name: "우피치 미술관", note: "보티첼리 '비너스의 탄생' 등 르네상스 회화의 보고" },
+      { name: "베키오 다리", note: "아르노강 위로 보석 가게가 늘어선 옛 다리" },
+      { name: "미켈란젤로 광장", note: "두오모와 시가지를 한눈에 내려다보는 노을 명소" },
+    ],
+    scores: { food: 5, shopping: 4, sightseeing: 5, nature: 3, relaxation: 2, mobility: 4 },
+  },
+  athens: {
+    intro:
+      "아테네는 언덕 위 아크로폴리스와 파르테논 신전이 도시를 내려다보는 그리스의 수도로, 고대 아고라와 아크로폴리스 박물관 같은 유적과 박물관이 도심에 모여 있습니다. 플라카·모나스티라키의 골목에서 수블라키와 그리스 요리를 즐길 수 있고, 피레우스 항의 페리나 국내선으로 산토리니 등 에게해 섬으로 넘어가는 관문이기도 합니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightVia: "이스탄불",
+    flightTime: estimate("약 16시간 15분", ATHENS_ATH, "KAYAK 노선 페이지에 인천-아테네 직항 요금·시간 정보가 없음(직항 비행시간이 '00분'으로 표시되고 표시된 항공편은 모두 경유편). 1회 경유 왕복편 중 이스탄불(IST) 경유가 16%이며 평균 총 소요 16시간 16분(약 16시간 15분으로 반올림). 가장 흔한 경유지는 도하(DOH) 21%이나 평균 소요시간이 페이지에 없음. 그 밖에 아부다비(AUH) 13%, 베이징(PEK) 12%. 경유지별 최단 평균은 빈(VIE) 경유 15시간 46분, 프라하(PRG) 경유 16시간 9분."),
+    costs: {
+      flight: estimate(
+        { min: 880_000, max: 1_290_000 },
+        ATHENS_ATH,
+        "KAYAK 왕복 '일반적인 금액' 884,342~1,291,891원 반올림(경유편 기준). 최근 12개월 평균 1,071,968원, 가장 저렴한 달은 12월(왕복 중간값 841,492원).",
+      ),
+      stay: estimate(
+        { min: 85_000, max: 100_000 },
+        ref1120("HotelsCombined 아테네 연평균 호텔 요금", "https://www.hotelscombined.com/Place/Athens.htm"),
+        `3성급 $128·4성급 $150(연중 평균)의 절반. 가장 비싼 달은 6월, 가장 저렴한 달은 12월(HotelsCombined 한국어 페이지 월별 평균 기준). ${FX_ATHENS}`,
+      ),
+      food: estimate(
+        { min: 70_000, max: 95_000 },
+        ref1120("Numbeo 아테네 생활비", "https://www.numbeo.com/cost-of-living/in/Athens?displayCurrency=KRW"),
+        `${WEST_FOOD}, 원화 표시(2026-11-18 갱신). 최소=저가 식당 21,958.59원×3+카푸치노 5,431.86원=71,308원, 최대=저가 식당 2끼+중급 식당 2인 3코스 95,153.90원의 절반+카푸치노=96,926원을 5천 원 단위 반올림.`,
+      ),
+      local: estimate(
+        { min: 6_000, max: 50_000 },
+        ref1120("아테네 대중교통공사(OASA) 요금 · 그리스 문화체육부(Odysseus) 아크로폴리스 공식 요금", "http://odysseus.culture.gr/h/3/eh355.jsp?obj_id=2384"),
+        `최소=OASA 1일권(24시간) €4.10(약 5,989원, https://www.oasa.gr/en/tickets/prices-of-products/), 최대=여기에 아크로폴리스(남쪽 경사면 포함) 일반 입장료 €30을 더한 €34.10(약 49,810원)을 반올림. 문화체육부 공식 페이지에는 일반 €30·할인 €15만 있고 계절별 요금 구분은 없음(겨울·여름은 개장 시간만 다름: 겨울 08:00~17:00, 여름 08:00~20:00). 공항 지하철·급행버스는 1일권으로 탈 수 없음. ${FX_ATHENS}`,
+      ),
+    },
+    weather: {
+      ...normals(
+        [
+          [13.3, 7.1, 55.6], [14.2, 7.3, 44.4], [17.0, 9.2, 45.6], [21.1, 12.3, 27.6],
+          [26.5, 17.0, 20.7], [31.6, 21.6, 11.6], [34.3, 24.2, 10.7], [34.3, 24.4, 5.4],
+          [29.6, 20.4, 25.8], [24.3, 16.2, 38.6], [18.9, 12.2, 70.8], [14.4, 8.7, 76.3],
+        ],
+        ref1120("아테네 국립천문대(NOA) 기후평년값 1991~2020 · 티시오 관측소 (NOA 과학 매거진 Kosmos '아테네의 새로운 기후')", "https://magazine.noa.gr/archives/4446"),
+        "estimate",
+      ),
+      note: "1991~2020년 평년값. 기온(평균 최고·최저)은 아테네 국립천문대 기사 표 1에서 직접 확인. 강수량은 같은 기사 그림 2에 막대그래프로만 있어, NOA 티시오 1991~2020 수치를 정리한 Meteoclub 표(https://www.meteoclub.gr/themata/egkyklopaideia/to-klima-ths-athinas)를 2차 인용(그림 2 막대와 대체로 일치). 그리스 기상청(HNMS, emy.gr) 평년값 페이지는 강수량 값이 비정상이고 기온이 정수로만 나와 쓰지 않았고, WMO 1991~2020 평년값(NOAA NCEI 보관)에는 그리스 자료가 없음",
+    },
+    bestMonths: [4, 5, 9, 10],
+    seasonNote: "4~5월과 9~10월은 낮 최고 21~30℃에 비가 적어 유적을 걷기 좋습니다. 7~8월은 낮 최고 34℃ 안팎으로 매우 덥고 비가 거의 오지 않아, 아크로폴리스는 이른 아침에 오르는 편이 좋습니다. 11~1월은 비가 가장 많고(월 55~76mm) 아침 최저 7~12℃로 선선합니다.",
+    transport: estimate(
+      [
+        { route: "아테네 공항 → 신타그마역", mode: "지하철 3호선 (공항 승차권 €9)", time: "약 40분" },
+        { route: "아테네 공항 → 신타그마 광장", mode: "X95 공항 급행버스 (€5.50)", time: "약 60분" },
+      ],
+      ref1120("아테네 대중교통공사(OASA) 공항 급행버스 안내", "https://www.oasa.gr/en/visit-athens/airport-express-bus-lines/"),
+      "요금은 OASA 요금표(https://www.oasa.gr/en/tickets/prices-of-products/), X95 소요 시간은 OASA 안내(교통 상황에 따라 다름), 지하철 소요 시간은 아테네 관광청 컨벤션뷰로(thisisathens.org) 안내 기준. 지하철 운영사(STASY)·공항(aia.gr) 공식 페이지는 접속이 차단되어 확인하지 못함. 공항-도심 택시는 정액제이며 2026년 9월 주간 €40→€50, 야간 €55→€65 인상이 보도됨(Greek City Times, 2026-09-17).",
+    ),
+    foods: [
+      { name: "수블라키·기로스", note: "꼬치구이나 회전구이 고기를 피타 빵에 싸 먹는 길거리 음식" },
+      { name: "무사카", note: "가지·다진 고기·베샤멜 소스를 겹쳐 구운 요리" },
+      { name: "호리아티키 샐러드", note: "토마토·오이·올리브에 페타 치즈를 올린 그리스식 샐러드" },
+    ],
+    highlights: [
+      { name: "아크로폴리스·파르테논", note: "언덕 위 고대 신전들이 모인 세계유산" },
+      { name: "아크로폴리스 박물관", note: "파르테논 조각과 유물을 전시한 현대식 박물관" },
+      { name: "플라카·모나스티라키", note: "아크로폴리스 아래 옛 골목과 벼룩시장" },
+      { name: "수니온곶 포세이돈 신전", note: "에게해 일몰로 유명한 근교 해안 유적 (당일 여행)" },
+    ],
+    scores: { food: 4, shopping: 3, sightseeing: 5, nature: 3, relaxation: 3, mobility: 4 },
   },
 } satisfies Record<DestinationImageKey, DestinationDetail>;
 

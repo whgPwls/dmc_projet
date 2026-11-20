@@ -822,6 +822,66 @@ export const destinationImages = {
       license: "CC BY 2.0",
     },
   },
+  hiroshima: {
+    src: "/images/destinations/hiroshima.jpg",
+    alt: "해 질 녘 미야지마 바다 위에 선 이쓰쿠시마 신사의 대도리이",
+    width: 1280,
+    height: 850,
+    credit: {
+      author: "Jakub Hałun",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Itsukushima-jinja_torii_at_sunset,_Miyajima,_Japan,_20240816_1832_4167.jpg",
+      license: "CC BY 4.0",
+    },
+  },
+  chengdu: {
+    src: "/images/destinations/chengdu.jpg",
+    alt: "청두 판다 번식연구기지의 통나무 위에 앉은 어린 자이언트판다",
+    width: 1280,
+    height: 853,
+    credit: {
+      author: "George Lu",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Panda_in_Chengdu_Research_Base_of_Giant_Panda_Breeding_-_7708872342.jpg",
+      license: "CC BY 2.0",
+    },
+  },
+  amsterdam: {
+    src: "/images/destinations/amsterdam.jpg",
+    alt: "보트가 떠 있는 암스테르담 운하와 가로수, 운하 주택",
+    width: 1280,
+    height: 674,
+    credit: {
+      author: "Diliff",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Amsterdam_Canals_-_July_2006.jpg",
+      license: "CC BY 2.5",
+    },
+  },
+  florence: {
+    src: "/images/destinations/florence.jpg",
+    alt: "미켈란젤로 광장에서 바라본 해 질 녘 피렌체 두오모의 붉은 돔과 조토의 종탑, 그 아래 빽빽한 붉은 지붕들",
+    width: 1280,
+    height: 959,
+    credit: {
+      author: "Dllu",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Florence_Cathedral_seen_from_Piazzale_Michelangelo_dllu.jpg",
+      license: "CC BY-SA 4.0",
+    },
+  },
+  athens: {
+    src: "/images/destinations/athens.jpg",
+    alt: "필로파포스 언덕에서 본 아크로폴리스와 파르테논 신전",
+    width: 1280,
+    height: 800,
+    credit: {
+      author: "A.Savin",
+      source: "Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg",
+      license: "CC BY-SA 3.0",
+    },
+  },
 } satisfies Record<string, ImageAsset>;
 
 export type DestinationImageKey = keyof typeof destinationImages;

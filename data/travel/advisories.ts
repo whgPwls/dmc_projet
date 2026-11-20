@@ -91,6 +91,11 @@ export const travelAdvisories = {
   auckland: { level: 0, area: "발령 없음", url: "https://0404.go.kr/ntnSafetyInfo/25/detail" },
   brisbane: { level: 0, area: "발령 없음", url: "https://0404.go.kr/ntnSafetyInfo/255/detail" },
   cancun: { level: 2, area: "킨타나로오주(칸쿤) 포함 대부분 지역 2단계 여행자제 (치아파스·시날로아주는 3단계 출국권고, 과나후아토주는 특별여행주의보)", url: "https://0404.go.kr/ntnSafetyInfo/58/detail" },
+  hiroshima: { level: 0, area: "발령 없음 (후쿠시마 원전 반경 30km 등 일부 지정 구역만 출국권고)", url: "https://0404.go.kr/ntnSafetyInfo/183/detail" },
+  chengdu: { level: 1, area: "티베트·신장위구르(특별여행주의보)를 제외한 지역", url: "https://0404.go.kr/ntnSafetyInfo/189/detail" },
+  amsterdam: { level: 0, area: "발령 없음", url: "https://0404.go.kr/ntnSafetyInfo/21/detail" },
+  florence: { level: 1, area: "전 지역", url: "https://0404.go.kr/ntnSafetyInfo/179/detail" },
+  athens: { level: 1, area: "전 지역", url: "https://0404.go.kr/ntnSafetyInfo/11/detail" },
 } satisfies Record<DestinationImageKey, TravelAdvisory>;
 
 export const advisoryLabels: Record<AdvisoryLevel, { name: string; guide: string }> = {
