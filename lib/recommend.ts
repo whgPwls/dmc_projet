@@ -1,5 +1,6 @@
 import type { Range } from "./types/common";
 import { groupMultiplier } from "./trip-cost";
+import { approxWon } from "./format";
 import { heroQuery } from "@/data/home";
 import type { ScoreAxis } from "@/data/score-criteria";
 import { destinationSummaries } from "@/data/travel/destinations";
@@ -105,7 +106,7 @@ export function recommend(q: RecommendQuery) {
       };
       const score = Math.round(parts.purpose + parts.budget + parts.companion);
       const reasons = [
-        ...(budget.fit === "over" ? [`예산 약 ${Math.round((cost.total.min - q.budget) / 10_000)}만원 부족`] : []),
+        ...(budget.fit === "over" ? [`예산 ${approxWon(cost.total.min - q.budget)} 부족`] : []),
         ...(q.nights < d.minNights ? [`${d.minNights}박 이상 권장`] : []),
       ];
       return { d, cost, budget, parts, score, axis, reasons };

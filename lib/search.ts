@@ -24,7 +24,7 @@ const companionWords: Record<string, Companion> = {
   혼자: "solo", 나홀로: "solo", 혼행: "solo",
   친구: "friends", 친구랑: "friends", 친구와: "friends",
   연인: "partner", 커플: "partner", 신혼: "partner", 데이트: "partner",
-  가족: "family", 부모님: "family", 아이: "family", 효도: "family",
+  가족: "family", 부모님: "family", 아이: "family", 아이들: "family", 효도: "family",
 };
 
 const focusWords: Record<string, Focus> = {
@@ -36,33 +36,56 @@ const focusWords: Record<string, Focus> = {
 };
 
 /** 조건 단어 뒤에 붙는 조사·접미사 */
-const trimSuffix = (w: string) => w.replace(/(이랑|랑|과|와|끼리|여행|에서|에|이|가|은|는|을|를|으로|로)$/u, "");
+const SUFFIXES = ["이랑", "랑", "과", "와", "끼리", "여행", "에서", "에", "이", "가", "은", "는", "을", "를", "으로", "로"];
+const suffixRe = new RegExp(`(${SUFFIXES.join("|")})$`, "u");
+const trimSuffix = (w: string) => w.replace(suffixRe, "");
+
+/**
+ * 조건 단어 사전에서 찾는다. 원래 단어를 먼저 보고, 없으면 조사를 하나 뗀 형태들을 본다.
+ * "아이"·"나홀로"처럼 조사처럼 보이는 글자로 끝나는 단어가 잘리지 않고, "아이랑"은 "아이"로 찾는다.
+ */
+function lookupWord<T>(dict: Record<string, T>, raw: string): T | undefined {
+  if (dict[raw]) return dict[raw];
+  for (const s of SUFFIXES) {
+    const stem = raw.slice(0, -s.length);
+    if (raw.endsWith(s) && dict[stem]) return dict[stem];
+  }
+  return undefined;
+}
 
 export function parseConditions(query: string): { conditions: ParsedConditions; rest: string[] } {
   const conditions: ParsedConditions = {};
   let text = query;
 
-  // "100만원", "150만", "1,000,000원"
-  text = text.replace(/(\d[\d,]*)\s*만\s*원?|(\d[\d,]{5,})\s*원/u, (_, man: string, wonStr: string) => {
-    conditions.budget = man ? Number(man.replace(/,/g, "")) * 10_000 : Number(wonStr.replace(/,/g, ""));
+  // "100만원", "1.5만원", "150만", "50000원", "1,000,000원" — 조건 찾기가 받는 범위(1만원~10억원)만 조건으로 쓴다
+  text = text.replace(/(\d[\d,]*(?:\.\d+)?)\s*만\s*원?|(\d[\d,]{3,})\s*원/u, (_, man: string, wonStr: string) => {
+    const budget = Math.round(man ? Number(man.replace(/,/g, "")) * 10_000 : Number(wonStr.replace(/,/g, "")));
+    if (budget >= 10_000 && budget <= 1_000_000_000) conditions.budget = budget;
     return " ";
   });
   // "2박 3일", "3박"
   text = text.replace(/(\d+)\s*박(\s*\d+\s*일)?/u, (_, n: string) => {
-    conditions.nights = Number(n);
+    if (Number(n) >= 1) conditions.nights = Number(n);
+    return " ";
+  });
+  // "3일"만 쓰면 2박으로 읽는다 ("일본"의 "일"은 제외)
+  text = text.replace(/(\d+)\s*일(?!본)/u, (_, n: string) => {
+    if (Number(n) >= 2 && !conditions.nights) conditions.nights = Number(n) - 1;
     return " ";
   });
   // "4명", "2인"
   text = text.replace(/(\d+)\s*(명|인)/u, (_, n: string) => {
-    conditions.people = Number(n);
+    if (Number(n) >= 1) conditions.people = Number(n);
     return " ";
   });
 
   const rest: string[] = [];
   for (const raw of text.split(/\s+/).filter(Boolean)) {
     const w = trimSuffix(raw);
-    if (companionWords[w] && !conditions.with) conditions.with = companionWords[w];
-    else if (focusWords[w] && !conditions.focus) conditions.focus = focusWords[w];
+    const companion = lookupWord(companionWords, raw);
+    const focus = lookupWord(focusWords, raw);
+    if (companion && !conditions.with) conditions.with = companion;
+    else if (focus && !conditions.focus) conditions.focus = focus;
     // 검색어는 원래 형태로 둔다. "카이로"·"상하이"처럼 조사처럼 보이는 글자로 끝나는 이름이 잘리지 않도록,
     // 조사 제거는 원래 단어로 검색 결과가 없을 때만 한다 (resolveWord).
     else if (w !== "") rest.push(raw.toLowerCase());

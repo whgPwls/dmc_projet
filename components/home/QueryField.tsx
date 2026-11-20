@@ -112,7 +112,8 @@ export function QueryField({
       e.preventDefault();
       close();
     } else if (e.key === "Tab") {
-      setOpen(false);
+      // 직접 입력칸이 있으면 Tab으로 그 칸에 들어갈 수 있게 열어 둔다 (팝업 밖으로 나가면 아래 onBlur가 닫는다)
+      if (!allowCustomAmount || e.shiftKey) setOpen(false);
     }
   }
 
@@ -149,7 +150,12 @@ export function QueryField({
       </button>
 
       {open && (
-        <div className="pop-in absolute top-full left-0 z-30 mt-2 w-max max-w-[calc(100vw-2.5rem)] min-w-full rounded-card border border-line bg-surface p-1.5 shadow-float">
+        <div
+          onBlur={(e) => {
+            if (!rootRef.current?.contains(e.relatedTarget as Node)) setOpen(false);
+          }}
+          className="pop-in absolute top-full left-0 z-30 mt-2 w-max max-w-[calc(100vw-2.5rem)] min-w-full rounded-card border border-line bg-surface p-1.5 shadow-float"
+        >
           <ul
             ref={listRef}
             id={`${id}-list`}

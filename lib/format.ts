@@ -2,7 +2,13 @@ import type { Range } from "./types/common";
 
 /** 1,060,000 → "106만" (만원 단위 반올림) */
 export function manwon(n: number): string {
-  return `${Math.round(n / 10_000).toLocaleString("ko-KR")}만`;
+  // -4000처럼 0으로 반올림되는 음수가 "-0만"이 되지 않도록 -0을 0으로 바꾼다
+  return `${(Math.round(n / 10_000) || 0).toLocaleString("ko-KR")}만`;
+}
+
+/** 남는·초과 금액 문구용: 만원 단위로 반올림해 0이 되면 "약 0만원" 대신 "1만원 미만"으로 쓴다. */
+export function approxWon(n: number): string {
+  return Math.abs(n) < 5_000 ? "1만원 미만" : `약 ${manwon(n)}원`;
 }
 
 /**

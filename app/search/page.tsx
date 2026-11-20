@@ -79,7 +79,8 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
         <h1 className="mt-4 text-[clamp(2rem,5vw,3.25rem)] leading-[1.08] font-bold tracking-[-0.045em]">
           {query ? `“${query}” 검색 결과` : "검색"}
         </h1>
-        <SearchBar id="page-search" size="lg" defaultValue={query} className="mt-8" />
+        {/* key: 추천 칩 등으로 검색어가 바뀌면 입력칸도 새 검색어로 바꾼다 (defaultValue는 처음 한 번만 반영됨) */}
+        <SearchBar key={query} id="page-search" size="lg" defaultValue={query} className="mt-8" />
         {query && (
           <p className="mt-4 text-[14px] text-muted" aria-live="polite">
             {total > 0

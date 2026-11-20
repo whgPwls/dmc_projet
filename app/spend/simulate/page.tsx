@@ -3,7 +3,8 @@ import { hasQuery, pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { destinationSummaries } from "@/data/travel/destinations";
 import { isRecommendable } from "@/data/travel/advisories";
-import { destinationDetails, estimateTripCost } from "@/data/travel/details";
+import { destinationDetails, type CostKey } from "@/data/travel/details";
+import { groupMultiplier } from "@/lib/trip-cost";
 import { hasSpendSample, spendGuides, type SpendKey } from "@/data/spend";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -22,7 +23,8 @@ export async function generateMetadata({ searchParams }: PageProps<"/spend/simul
 
 export default async function SpendSimulatePage({ searchParams }: PageProps<"/spend/simulate">) {
   const sp = await searchParams;
-  const n = Number(sp.budget);
+  // 빈 값(?budget=)은 Number("") === 0이 되므로 문자열이 있을 때만 받는다
+  const n = typeof sp.budget === "string" && sp.budget.trim() !== "" ? Number(sp.budget) : NaN;
   const budget = Number.isFinite(n) && n >= 0 && n <= 1_000_000_000 ? Math.round(n) : 1_000_000;
   const pick = spendGuides.find((g) => g.key === sp.pick)?.key as SpendKey | undefined;
 
@@ -30,9 +32,15 @@ export default async function SpendSimulatePage({ searchParams }: PageProps<"/sp
   // 외교부 여행경보 2단계 이상 지역은 "갈 수 있는 여행지"에 넣지 않는다
   const travel: SimTravel[] = destinationSummaries.filter((s) => isRecommendable(s.slug)).map((s) => {
     const d = destinationDetails[s.slug];
-    const cost = estimateTripCost(d.costs, d.recommendedNights);
-    travelSample ||= cost.isSample;
-    return { slug: s.slug, name: s.name, nights: d.recommendedNights, total: cost.total };
+    // 혼자 가는 경비로 판정한다 — 방 하나를 모두 부담 (여행 시뮬레이션 people=1과 같은 규칙, lib/trip-cost.ts)
+    const m = groupMultiplier(d.recommendedNights, 1);
+    const keys = Object.keys(d.costs) as CostKey[];
+    travelSample ||= keys.some((k) => d.costs[k].status === "sample");
+    const total = {
+      min: keys.reduce((sum, k) => sum + d.costs[k].value.min * m[k], 0),
+      max: keys.reduce((sum, k) => sum + d.costs[k].value.max * m[k], 0),
+    };
+    return { slug: s.slug, name: s.name, nights: d.recommendedNights, total };
   });
   const isSample = travelSample || hasSpendSample();
 
@@ -51,7 +59,7 @@ export default async function SpendSimulatePage({ searchParams }: PageProps<"/sp
         <div className="doc mt-6 max-w-3xl">
           <ul>
             <li>
-              <strong>여행</strong>: 여행지별 추천 일정의 1인 경비(항공·숙박·식비·현지 교통)가 최대값까지 예산 안이면 ‘넉넉하게 가능’, 최소값만 예산
+              <strong>여행</strong>: 여행지별 추천 일정으로 혼자 갈 때의 경비(항공·숙박·식비·현지 교통, 숙소는 방 하나를 혼자 쓰는 기준)가 최대값까지 예산 안이면 ‘넉넉하게 가능’, 최소값만 예산
               안이면 ‘아껴 쓰면 가능’으로 분류합니다.
             </li>
             <li>

@@ -8,7 +8,7 @@ import Link from "next/link";
 import { heroQuery } from "@/data/home";
 import { scoreLabel } from "@/data/score-criteria";
 import { destinationSummaries, getDestinationImage } from "@/data/travel/destinations";
-import { josaEun, manwon, nightsLabel } from "@/lib/format";
+import { approxWon, josaEun, manwon, nightsLabel } from "@/lib/format";
 import {
   WEIGHTS,
   isGoodMonth,
@@ -47,9 +47,9 @@ const won = (n: number) => `${manwon(n)}원`;
 const range = (r: { min: number; max: number }) => `${manwon(r.min)}~${manwon(r.max)}원`;
 
 function budgetMessage(fit: BudgetFit, total: { min: number; max: number }, budget: number): string {
-  if (fit === "within") return `최대 경비 기준으로도 약 ${won(budget - total.max)} 남아요`;
-  if (fit === "tight") return `알뜰하게 쓰면 예산 안, 넉넉하게 쓰면 최대 ${won(total.max - budget)} 초과`;
-  return `가장 알뜰하게 써도 약 ${won(total.min - budget)} 초과`;
+  if (fit === "within") return `최대 경비 기준으로도 ${approxWon(budget - total.max)} 남아요`;
+  if (fit === "tight") return `알뜰하게 쓰면 예산 안, 넉넉하게 쓰면 ${approxWon(total.max - budget)} 초과`;
+  return `가장 알뜰하게 써도 ${approxWon(total.min - budget)} 초과`;
 }
 
 function seoulMonth(): number {
@@ -139,7 +139,8 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
   const focusLabel = optionLabel(heroQuery.focus, q.focus);
   const total = matches.length + others.length;
   const excluded = destinationSummaries.filter((s) => !isRecommendable(s.slug));
-  const compareIds = (matches.length > 0 ? matches : others).slice(0, 3).map((r) => r.d.slug);
+  // 맞는 곳이 3곳보다 적으면 조건을 조금 넘는 곳으로 채운다 (비교 페이지는 2곳 미만이면 기본 조합을 보여주므로)
+  const compareIds = [...matches, ...others].slice(0, 3).map((r) => r.d.slug);
 
   return (
     <Container className="pt-12 pb-24 lg:pt-16">
@@ -234,7 +235,7 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
       )}
 
       <div className="mt-10 flex flex-wrap gap-3">
-        <ButtonLink href={`/travel/compare?ids=${compareIds.join(",")}`}>상위 3곳 비교하기</ButtonLink>
+        <ButtonLink href={`/travel/compare?ids=${compareIds.join(",")}&nights=${q.nights}`}>상위 3곳 비교하기</ButtonLink>
         <ButtonLink href="/about/data#match" variant="ghost">
           일치도 계산 방식
         </ButtonLink>

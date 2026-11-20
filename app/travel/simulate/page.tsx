@@ -22,7 +22,8 @@ export async function generateMetadata({ searchParams }: PageProps<"/travel/simu
 
 /** 정수 쿼리를 범위 안에서만 받는다 */
 function intParam(raw: string | string[] | undefined, min: number, max: number, fallback: number): number {
-  const n = Number(raw);
+  // 빈 값(?budget=)은 Number("") === 0이 되므로 문자열이 있을 때만 받는다
+  const n = typeof raw === "string" && raw.trim() !== "" ? Number(raw) : NaN;
   return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
 }
 
@@ -45,7 +46,7 @@ export default async function SimulatePage({ searchParams }: PageProps<"/travel/
     dest: dest.slug,
     nights: intParam(sp.nights, 1, 7, dest.recommendedNights),
     people: intParam(sp.people, 1, 6, 2),
-    budget: intParam(sp.budget, 0, 100_000_000, 2_000_000),
+    budget: intParam(sp.budget, 0, 1_000_000_000, 2_000_000),
   };
 
   return (

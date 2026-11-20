@@ -45,6 +45,11 @@ export function MobileNav() {
       <div
         id="mobile-menu"
         hidden={!open}
+        // 같은 경로로 이동(현재 메뉴 다시 누르기, /search에서 다시 검색)하면 pathname이 그대로라 위 규칙으로는 닫히지 않는다
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("a")) setOpen(false);
+        }}
+        onSubmit={() => setOpen(false)}
         className="fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto border-t border-line bg-bg px-5 pt-5 pb-10"
       >
         <SearchBar id="mobile-search" size="lg" />

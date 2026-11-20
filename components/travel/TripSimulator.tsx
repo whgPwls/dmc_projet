@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { manwon, nightsLabel } from "@/lib/format";
+import { approxWon, manwon, nightsLabel } from "@/lib/format";
 import { groupMultiplier } from "@/lib/trip-cost";
 import type { Range } from "@/lib/types/common";
 import { costLabels, type CostKey } from "@/data/travel/details";
@@ -156,8 +156,8 @@ export function TripSimulator({ destinations, initial }: { destinations: SimDest
             {budget === 0
               ? "예산을 입력하면 남는 금액을 계산합니다."
               : left >= 0
-                ? `예산에서 약 ${won(left)} 남아요`
-                : `예산보다 약 ${won(-left)} 초과해요`}
+                ? `예산에서 ${approxWon(left)} 남아요`
+                : `예산보다 ${approxWon(-left)} 초과해요`}
           </p>
 
           <table className="mt-6 w-full text-left text-[14px]">
