@@ -28,7 +28,10 @@ export const footerInfo: {
     { label: "개인정보처리방침", href: "/privacy" },
   ],
   credit: { maker: "조혜진", project: "2026 웹페이지 만들기 수업", copyrightYear: "2026" },
-  familySites: [{ label: "원클릭에이아이", href: "https://oneclickai.co.kr" }],
+  familySites: [
+    { label: "원클릭에이아이", href: "https://oneclickai.co.kr" },
+    { label: "트립다트", href: "https://tripdart.kr" },
+  ],
 };
 
 /** 사업자·문의 정보에서 라벨로 값을 찾는다. 비어 있으면 빈 문자열. (문의·개인정보처리방침 페이지에서 사용) */
