@@ -68,7 +68,7 @@ function ResultCard({ r, rank, month, focusLabel, q }: { r: RecommendResult; ran
   const badgeMonth = q.month ?? month;
   return (
     <li className="grid gap-5 py-8 md:grid-cols-[220px_1fr_auto] md:gap-8">
-      <Link href={`/travel/${r.d.slug}`} className="relative block aspect-[4/3] overflow-hidden rounded-card bg-subtle" tabIndex={-1} aria-hidden>
+      <Link href={`/travel/${r.d.slug}?nights=${q.nights}`} className="relative block aspect-[4/3] overflow-hidden rounded-card bg-subtle" tabIndex={-1} aria-hidden>
         <Image src={img.src} alt="" fill sizes="(min-width: 768px) 220px, 100vw" className="object-cover" />
       </Link>
 
@@ -77,7 +77,7 @@ function ResultCard({ r, rank, month, focusLabel, q }: { r: RecommendResult; ran
           <span className="text-ink tabular-nums">{String(rank).padStart(2, "0")}</span> · {r.d.nameEn} · {r.d.country}
         </p>
         <h3 className="mt-1.5 text-[26px] font-bold tracking-[-0.04em]">
-          <Link href={`/travel/${r.d.slug}`} className="underline-offset-4 hover:underline">
+          <Link href={`/travel/${r.d.slug}?nights=${q.nights}`} className="underline-offset-4 hover:underline">
             {r.d.name}
           </Link>
         </h3>
@@ -171,11 +171,11 @@ function MoreSummary({ count }: { count: number }) {
   );
 }
 
-function OtherItem({ r }: { r: RecommendResult }) {
+function OtherItem({ r, nights }: { r: RecommendResult; nights: number }) {
   const img = getDestinationImage(r.d.slug);
   return (
     <li className="flex items-center gap-3 border-b border-line py-4">
-      <Link href={`/travel/${r.d.slug}`} className="group flex min-w-0 flex-1 items-center gap-4">
+      <Link href={`/travel/${r.d.slug}?nights=${nights}`} className="group flex min-w-0 flex-1 items-center gap-4">
         <span className="relative block size-14 shrink-0 overflow-hidden rounded-ui bg-subtle">
           <Image src={img.src} alt="" fill sizes="56px" className="object-cover" />
         </span>
@@ -301,7 +301,7 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
           </h2>
           <ul className="grid gap-x-8 sm:grid-cols-2">
             {others.slice(0, TOP_OTHERS).map((r) => (
-              <OtherItem key={r.d.slug} r={r} />
+              <OtherItem key={r.d.slug} r={r} nights={q.nights} />
             ))}
           </ul>
           {others.length > TOP_OTHERS && (
@@ -309,7 +309,7 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
               <MoreSummary count={others.length - TOP_OTHERS} />
               <ul className="grid gap-x-8 sm:grid-cols-2">
                 {others.slice(TOP_OTHERS).map((r) => (
-                  <OtherItem key={r.d.slug} r={r} />
+                  <OtherItem key={r.d.slug} r={r} nights={q.nights} />
                 ))}
               </ul>
             </details>

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 import { josaWa, manwon, nightsLabel, wonRange } from "@/lib/format";
+import { heroQuery } from "@/data/home";
 import { destinationSummaries, getArea, getDestinationImage, type DestinationSummary } from "@/data/travel/destinations";
 import { destinationDetails, estimateTripCost, flightBasis, getDestination, isIndexable, type Destination } from "@/data/travel/details";
 import { destinationGuides } from "@/data/travel/guides";
@@ -107,6 +108,11 @@ function relatedScore(d: Destination, o: DestinationSummary): { score: number; r
 
 const monthList = (months: number[]) => `${[...months].sort((a, b) => a - b).join("·")}월`;
 
+/** 조건 찾기·비교에서 고른 일정으로 넘어오면(?nights=…) 추천 일정 대신 그 일정 기준으로 경비를 계산한다 */
+function parseNights(raw: string | string[] | undefined): number | undefined {
+  return heroQuery.nights.options.some((o) => o.value === raw) ? Number(raw) : undefined;
+}
+
 /** 목차와 섹션 번호. 가이드 섹션(plan·tips·faq)은 그 여행지에 직접 쓴 가이드가 있을 때만 나온다. */
 const toc = [
   { id: "cost", label: "예상 경비" },
@@ -119,13 +125,18 @@ const toc = [
   { id: "faq", label: "자주 묻는 질문" },
 ];
 
-export default async function DestinationPage({ params }: PageProps<"/travel/[slug]">) {
+export default async function DestinationPage({ params, searchParams }: PageProps<"/travel/[slug]">) {
   const { slug } = await params;
   const d = getDestination(slug);
   if (!d) notFound();
 
+  const sp = await searchParams;
+  // 조건 찾기·비교에서 고른 일정을 들고 왔으면 그 일정 기준으로, 아니면 추천 일정 기준으로 경비를 보여준다
+  const nights = parseNights(sp.nights) ?? d.recommendedNights;
+  const customNights = nights !== d.recommendedNights;
+
   const img = getDestinationImage(d.slug);
-  const { total, isSample } = estimateTripCost(d.costs, d.recommendedNights);
+  const { total, isSample } = estimateTripCost(d.costs, nights);
   const guide = destinationGuides[d.slug];
   const sections = toc.filter((t) => guide || !["plan", "tips", "faq"].includes(t.id));
   const no = (id: string) => String(sections.findIndex((t) => t.id === id) + 1).padStart(2, "0");
@@ -193,7 +204,7 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
             <h1 className="mt-4 font-bold tracking-[-0.05em]">
               <span className="block text-[clamp(3rem,9vw,6rem)] leading-[0.95]">{d.name}</span>
               <span className="mt-4 block text-[clamp(1.25rem,2.6vw,1.75rem)] leading-snug tracking-[-0.035em]">
-                {nightsLabel(d.recommendedNights)} 여행 경비·날씨·교통 정리
+                {nightsLabel(nights)} 여행 경비·날씨·교통 정리
               </span>
             </h1>
             <p className="mt-6 max-w-xl text-[16px] leading-7 text-muted sm:text-[17px] sm:leading-8">{d.intro}</p>
@@ -202,8 +213,11 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
 
             <dl className="mt-8 grid grid-cols-2 gap-y-5 border-t border-ink pt-5 sm:grid-cols-4">
               <div>
-                <dt className="text-[12px] text-muted">추천 일정</dt>
-                <dd className="mt-1 text-[18px] font-bold tracking-[-0.03em]">{nightsLabel(d.recommendedNights)}</dd>
+                <dt className="text-[12px] text-muted">{customNights ? "선택한 일정" : "추천 일정"}</dt>
+                <dd className="mt-1 text-[18px] font-bold tracking-[-0.03em]">{nightsLabel(nights)}</dd>
+                {customNights && (
+                  <p className="mt-1 text-[12px] text-muted">추천 일정은 {nightsLabel(d.recommendedNights)}</p>
+                )}
               </div>
               <div>
                 <dt className="flex items-center gap-1.5 text-[12px] text-muted">
@@ -212,6 +226,7 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
                 <dd className="mt-1 text-[18px] font-bold tracking-[-0.03em] tabular-nums">
                   {manwon(total.min)}~{manwon(total.max)}
                 </dd>
+                {customNights && <p className="mt-1 text-[12px] text-muted">{nightsLabel(nights)} 기준</p>}
               </div>
               <div>
                 <dt className="text-[12px] text-muted">비행시간</dt>
@@ -268,10 +283,19 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
 
       <Container className="pb-24">
         <Section id="cost" no={no("cost")} title={`${d.name} 여행 예상 경비`}>
-          <CostBreakdown costs={d.costs} nights={d.recommendedNights} />
+          {customNights && (
+            <p className="mb-5 text-[14px] leading-6 text-muted">
+              검색하신 <strong className="font-semibold text-ink">{nightsLabel(nights)}</strong> 기준으로 계산했습니다. 이
+              여행지의 추천 일정은 {nightsLabel(d.recommendedNights)}입니다.
+            </p>
+          )}
+          <CostBreakdown costs={d.costs} nights={nights} />
           <div className="mt-6 flex flex-wrap gap-3">
             <ButtonLink href={`/travel/simulate?dest=${d.slug}`}>내 예산으로 시뮬레이션</ButtonLink>
-            <ButtonLink href={`/travel/compare?ids=${[d.slug, ...others.slice(0, 2).map((o) => o.slug)].join(",")}`} variant="ghost">
+            <ButtonLink
+              href={`/travel/compare?ids=${[d.slug, ...others.slice(0, 2).map((o) => o.slug)].join(",")}&nights=${nights}`}
+              variant="ghost"
+            >
               다른 여행지와 비교
             </ButtonLink>
             <ButtonLink href="/travel/recommend" variant="ghost">
