@@ -54,6 +54,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.adsenseClient}`}
           crossOrigin="anonymous"
         />
+        {/* Google 태그 (Google 태그 관리자) — 모든 페이지 <head>에 받은 코드 그대로 넣는다 */}
+        <script async src={`https://www.googletagmanager.com/gtm.js?id=${siteConfig.gtmId}`} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`,
+          }}
+        />
       </head>
       <body className="flex min-h-full flex-col">
         {/* JS가 꺼져 있어도 스크롤 등장 콘텐츠가 보이도록 */}

@@ -45,6 +45,7 @@ export default function PrivacyPage() {
               <strong>서비스 이용 과정에서 자동으로:</strong> 접속 IP 주소, 접속 일시, 브라우저·기기 정보, 방문 페이지 기록, 쿠키
             </li>
           </ul>
+          <p>Google 애널리틱스로 방문 기록을 모읍니다.</p>
         </div>
       </Section>
 
@@ -84,7 +85,7 @@ export default function PrivacyPage() {
               <strong>Vercel Inc.</strong> (미국) — 웹사이트 호스팅, 접속 기록 처리
             </li>
             <li>
-              <strong>Google LLC</strong> (미국) — 광고 게재(Google AdSense), 쿠키를 통한 광고 효과 측정
+              <strong>Google LLC</strong> (미국) — 광고 게재(Google AdSense), 쿠키를 통한 광고 효과 측정, 방문 통계 분석(Google 애널리틱스)
             </li>
           </ul>
         </div>
