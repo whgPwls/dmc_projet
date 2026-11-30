@@ -56,7 +56,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         {/* Google 태그 (Google 태그 관리자) — 모든 페이지 <head>에 받은 코드 그대로 넣는다 */}
         <script async src={`https://www.googletagmanager.com/gtm.js?id=${siteConfig.gtmId}`} />
+        {/*
+          애드센스(adsbygoogle.js)는 하이드레이션 전에 문서 맨 앞 script 앞에 자기 스크립트(show_ads_impl.js)를 끼워 넣는다.
+          React가 그 스크립트를 이 인라인 태그로 착각해 속성이 다르다는 경고를 내므로 경고만 끈다.
+          이 코드는 HTML을 읽을 때 이미 실행되므로 하이드레이션 결과와 상관없이 동작한다.
+        */}
         <script
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
