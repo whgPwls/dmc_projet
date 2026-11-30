@@ -6,7 +6,6 @@ export const navItems: NavItem[] = [
   { label: "비교", href: "/travel/compare", match: "/travel/compare" },
   { label: "조건 찾기", href: "/travel/recommend", match: "/travel/recommend" },
   { label: "시뮬레이션", href: "/travel/simulate", match: "/travel/simulate" },
-  { label: "소비", href: "/spend", match: "/spend" },
   { label: "가이드", href: "/guides", match: "/guides" },
 ];
 
