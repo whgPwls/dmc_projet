@@ -33,6 +33,11 @@ export const siteConfig = {
     /** "본문 아래" — 여행지 상세·가이드 글 본문 끝 */
     belowContent: "3724172219",
   },
+  /** 제휴 예약 연결 링크 (components/travel/CostBreakdown.tsx "예약하러 가기" 버튼) */
+  bookingLinks: {
+    flight: "http://app.ac/R3CPeZJ33",
+    stay: "http://app.ac/AtnwisM53",
+  },
 } as const;
 
 export function absoluteUrl(path = "/"): string {

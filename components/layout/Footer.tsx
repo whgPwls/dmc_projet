@@ -89,6 +89,7 @@ export function Footer() {
             데이터 기준
           </Link>
         </p>
+        <p className="mt-2 text-[13px] leading-6 text-white/55">이 포스팅은 제휴마케팅이 포함된 광고로 커미션을 지급 받습니다.</p>
       </Container>
 
       {/* 대형 워드마크 — 헤더 로고와 같은 표기 (물음표만 accent). 바로 아래 줄의 사이트 이름 역할을 한다 */}
