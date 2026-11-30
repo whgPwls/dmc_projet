@@ -1,70 +1,89 @@
 import Link from "next/link";
+import { heroQuery } from "@/data/home";
+import { costLabels, estimateTripCost, getDestination, type CostKey, type Destination } from "@/data/travel/details";
+import { manwon, nightsLabel } from "@/lib/format";
+import { optionLabel, parseRecommendQuery, recommend } from "@/lib/recommend";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SimMock } from "./SimMock";
 
-/* 각 미리보기는 실제 화면의 모양을 보여주기 위한 예시다. 막대 길이·퍼센트는 실제 데이터가 아니다. */
+/* 미리보기는 실제 여행지 데이터(추정 경비·조건 일치도)로 계산한다. 각 기능 페이지와 같은 계산식을 쓴다. */
 
 const mockFrame = "rounded-card border border-line bg-surface p-5";
 
+/** 비교 미리보기: 비교 페이지 기본 조합과 같은 3곳, 같은 일정(3박 4일) 1인 경비 중간값 */
+const COMPARE_IDS = ["osaka", "taipei", "danang"];
+const PREVIEW_NIGHTS = 3;
+const mid = (r: { min: number; max: number }) => (r.min + r.max) / 2;
+
 function CompareMock() {
-  const cities = ["여행지 A", "여행지 B", "여행지 C"];
-  const rows = [
-    { label: "항공", widths: [78, 58, 68] },
-    { label: "숙박", widths: [66, 54, 60] },
-    { label: "식비", widths: [72, 62, 50] },
-  ];
+  const cities = COMPARE_IDS.map((id) => getDestination(id)!).map((d) => ({ d, cost: estimateTripCost(d.costs, PREVIEW_NIGHTS) }));
+  const keys: CostKey[] = ["flight", "stay", "food"];
+  const max = Math.max(...cities.flatMap((c) => c.cost.items.filter((i) => keys.includes(i.key)).map((i) => mid(i.total))));
   const tones = ["bg-ink", "bg-ink/50", "bg-ink/20"];
   return (
-    <div className={mockFrame} aria-hidden>
+    <div className={mockFrame}>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-semibold">
-        {cities.map((c, i) => (
-          <span key={c} className="inline-flex items-center gap-1.5">
-            <span className={`h-2 w-3 ${tones[i]}`} />
-            {c}
+        {cities.map(({ d, cost }, i) => (
+          <span key={d.slug} className="inline-flex items-center gap-1.5">
+            <span aria-hidden className={`h-2 w-3 ${tones[i]}`} />
+            {d.name} <span className="font-normal text-muted tabular-nums">약 {manwon(mid(cost.total))}원</span>
           </span>
         ))}
       </div>
-      <div className="mt-4 space-y-4">
-        {rows.map((r) => (
-          <div key={r.label} className="grid grid-cols-[2.5rem_1fr] items-center gap-3">
-            <p className="text-[11px] text-muted">{r.label}</p>
+      <div className="mt-4 space-y-4" aria-hidden>
+        {keys.map((key) => (
+          <div key={key} className="grid grid-cols-[2.5rem_1fr] items-center gap-3">
+            <p className="text-[11px] text-muted">{costLabels[key].label}</p>
             <div className="space-y-1">
-              {r.widths.map((w, i) => (
-                <div key={i} className={`h-1.5 ${tones[i]}`} style={{ width: `${w}%` }} />
+              {cities.map(({ d, cost }, i) => (
+                <div
+                  key={d.slug}
+                  className={`h-1.5 ${tones[i]}`}
+                  style={{ width: `${(mid(cost.items.find((x) => x.key === key)!.total) / max) * 100}%` }}
+                />
               ))}
             </div>
           </div>
         ))}
       </div>
+      <p className="mt-3 text-[10px] leading-4 text-muted">※ {nightsLabel(PREVIEW_NIGHTS)} 1인 추정 경비 중간값 (항공·숙박·식비)</p>
     </div>
   );
 }
 
+/** 일치도 미리보기: 조건 찾기의 기본 조건으로 실제 계산한 상위 3곳 */
 function MatchMock() {
-  const rows = [
-    { name: "여행지 A", pct: 87 },
-    { name: "여행지 B", pct: 82 },
-    { name: "여행지 C", pct: 76 },
-  ];
+  const q = parseRecommendQuery({});
+  const rows = recommend(q).matches.slice(0, 3);
+  const condition = [
+    optionLabel(heroQuery.people, q.people),
+    `총 ${optionLabel(heroQuery.budget, q.budget)}`,
+    nightsLabel(q.nights),
+    optionLabel(heroQuery.companion, q.with),
+    optionLabel(heroQuery.focus, q.focus),
+  ].join(" · ");
   return (
-    <div className={mockFrame} aria-hidden>
+    <div className={mockFrame}>
       <p className="text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">입력 조건과의 일치도</p>
       <ul className="mt-4 divide-y divide-line">
         {rows.map((r, i) => (
-          <li key={r.name} className="grid grid-cols-[4.5rem_1fr_2.5rem] items-center gap-3 py-2.5">
-            <span className="text-[13px] font-semibold">{r.name}</span>
-            <span className="h-1.5 bg-subtle">
-              <span className={`block h-1.5 ${i === 0 ? "bg-accent" : "bg-ink/25"}`} style={{ width: `${r.pct}%` }} />
+          <li key={r.d.slug} className="grid grid-cols-[4.5rem_1fr_2.5rem] items-center gap-3 py-2.5">
+            <span className="truncate text-[13px] font-semibold">{r.d.name}</span>
+            <span aria-hidden className="h-1.5 bg-subtle">
+              <span className={`block h-1.5 ${i === 0 ? "bg-accent" : "bg-ink/25"}`} style={{ width: `${r.score}%` }} />
             </span>
-            <span className="text-right text-[13px] font-bold tabular-nums">{r.pct}%</span>
+            <span className="text-right text-[13px] font-bold tabular-nums">{r.score}%</span>
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-[10px] leading-4 text-muted">※ 입력 조건과 사이트 데이터로 계산한 값</p>
+      <p className="mt-2 text-[10px] leading-4 text-muted">※ {condition} 조건으로 계산한 값</p>
     </div>
   );
 }
+
+/** 시뮬레이션 미리보기: 오사카 3박 4일 1인(2인 1실) 추정 경비 */
+const SIM_DEST: Destination = getDestination("osaka")!;
 
 const features = [
   {
@@ -92,7 +111,13 @@ const features = [
     body: "숙소·교통·식사 수준을 바꿔가며 여행 예산을 계산하면 남은 금액이 바로 바뀝니다. 지금 여기서 숙소를 눌러보세요.",
     href: "/travel/simulate",
     cta: "시뮬레이션 해보기",
-    mock: <SimMock />,
+    mock: (
+      <SimMock
+        name={SIM_DEST.name}
+        nights={PREVIEW_NIGHTS}
+        costs={Object.fromEntries(Object.entries(SIM_DEST.costs).map(([k, v]) => [k, v.value])) as Record<CostKey, { min: number; max: number }>}
+      />
+    ),
   },
 ];
 
@@ -133,7 +158,13 @@ export function FeatureShowcase() {
             </li>
           ))}
         </ol>
-        <p className="mt-8 text-[11px] text-muted">위 미리보기는 화면 예시이며, 막대 길이·비율·금액은 실제 데이터가 아닙니다.</p>
+        <p className="mt-8 text-[11px] text-muted">
+          미리보기의 금액과 일치도는 여행지별 추정 경비로 계산한 값입니다. 출처와 계산 방식은{" "}
+          <Link href="/about/data" className="underline underline-offset-2 hover:text-ink">
+            데이터 출처와 기준
+          </Link>
+          에서 확인할 수 있습니다.
+        </p>
       </Container>
     </section>
   );

@@ -2,12 +2,13 @@ import type { Range, Source, Sourced } from "@/lib/types/common";
 import type { ScoreAxis } from "../score-criteria";
 import { destinationSummaries, type DestinationSummary } from "./destinations";
 import type { DestinationImageKey } from "./images";
+import { destinationGuides } from "./guides";
 
 /**
  * 여행지 상세 데이터 (/travel/[slug]).
  * 날씨는 각국 기상청 평년값, 비용·비행시간·교통은 2026-11-02 조사값이며 항목마다 출처를 붙인다.
  * 출처를 찾지 못한 항목만 샘플로 남겨 두고, 찾으면 status를 "estimate" | "verified"로 바꾸고 source를 채운다.
- * 비용과 날씨가 모두 샘플이 아니게 되면 해당 페이지가 검색엔진 색인·sitemap 대상이 된다 (isIndexable).
+ * 비용과 날씨가 모두 샘플이 아니고 직접 쓴 가이드(data/travel/guides.ts)가 있으면 해당 페이지가 검색엔진 색인·sitemap 대상이 된다 (isIndexable).
  */
 
 export type CostKey = "flight" | "stay" | "food" | "local";
@@ -4489,10 +4490,14 @@ export function estimateTripCost(costs: DestinationCosts, nights: number) {
   return { items, total, isSample: items.some((i) => i.status === "sample") };
 }
 
-/** 핵심 수치(비용·날씨)가 샘플이 아니어야 검색엔진 색인 대상이 된다. 샘플 값으로 채운 얇은 페이지가 색인되는 것을 막는다. */
-export function isIndexable(d: DestinationDetail): boolean {
+/**
+ * 검색엔진 색인 대상인지. 핵심 수치(비용·날씨)가 샘플이 아니고, 직접 쓴 가이드(일정·팁·주의할 점)가 있어야 한다.
+ * 데이터 표만 있는 페이지는 여행지마다 틀이 같아 얇은 콘텐츠로 보이므로, 가이드를 쓰기 전까지는 색인하지 않는다.
+ */
+export function isIndexable(d: Destination): boolean {
   const costsReady = Object.values(d.costs).every((c) => c.status !== "sample");
-  return costsReady && d.weather !== undefined && d.weather.status !== "sample";
+  const weatherReady = d.weather !== undefined && d.weather.status !== "sample";
+  return costsReady && weatherReady && destinationGuides[d.slug] !== undefined;
 }
 
 /** sitemap·RSS에 내보내는 여행지. 색인 대상(isIndexable)만 포함한다. */

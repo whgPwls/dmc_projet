@@ -83,14 +83,15 @@ export default function AboutDataPage() {
     <Container className="pt-16 pb-24 lg:pt-24">
       <PageHeader eyebrow="About the data" title="데이터 출처와 기준">
         <p>
-          이 사이트의 숫자가 어디서 왔는지, 어떤 기준으로 만들어졌는지 공개합니다. 실제 정보와 샘플 값을 구분해 표시하는 것을 원칙으로
-          합니다.
+          이 사이트의 숫자가 어디서 왔는지, 어떤 기준으로 만들어졌는지 공개합니다. 모든 값에 출처와 조사일을 붙이고, 출처에서 직접 확인한
+          값과 출처를 근거로 계산한 추정치를 구분해 표시합니다.
         </p>
       </PageHeader>
 
       <Section id="status" no="01" title="데이터 상태 구분">
         <ul className="divide-y divide-line rounded-card border border-line bg-surface">
-          {statusRows.map((r) => (
+          {/* 샘플 값이 하나도 없으면 샘플 설명은 보여주지 않는다 */}
+          {statusRows.filter((r) => r.status !== "sample" || sampleCount > 0).map((r) => (
             <li key={r.status} className="flex flex-col gap-3 p-6 sm:flex-row sm:items-start sm:gap-6">
               <DataStatusBadge status={r.status} className="w-fit shrink-0 sm:mt-1" />
               <p className="text-[15px] leading-7">{r.body}</p>
@@ -109,10 +110,6 @@ export default function AboutDataPage() {
           )}
           {lastRetrieved && ` 가장 최근 조사일은 ${lastRetrieved}입니다.`} 가격은 시점에 따라 달라지므로 예약·구매 전에는 판매처에서 최신
           가격을 확인하세요.
-        </p>
-        <p className="mt-3 text-[13px] leading-6 text-muted">
-          홈 화면의 기능 소개 미리보기(비교·일치도·시뮬레이션)는 사용법을 보여주는 ‘화면 예시’로, 금액과 비율이 실제 데이터가 아니며 위
-          개수에도 포함되지 않습니다.
         </p>
       </Section>
 

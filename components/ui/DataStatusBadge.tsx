@@ -4,7 +4,7 @@ const styles: Record<DataStatus, { label: string; className: string; title: stri
   sample: {
     label: "샘플",
     className: "bg-status-sample-bg text-status-sample",
-    title: "개발용 샘플 값입니다. 실제 가격이나 통계가 아닙니다.",
+    title: "아직 출처를 확인하지 못한 예시 값입니다. 실제 가격이나 통계가 아닙니다.",
   },
   estimate: {
     label: "추정",

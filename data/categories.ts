@@ -35,6 +35,7 @@ export const categories: Category[] = [
       { label: "여행지 둘러보기", href: "/travel" },
       { label: "조건으로 찾기", href: "/travel/recommend" },
       { label: "여행 시뮬레이션", href: "/travel/simulate" },
+      { label: "여행 가이드", href: "/guides" },
     ],
     status: "live",
   },

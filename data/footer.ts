@@ -35,4 +35,4 @@ export function footerValue(label: string): string {
 }
 
 /** 약관·개인정보처리방침 시행일. 내용을 바꾸면 날짜도 함께 바꾼다. */
-export const POLICY_EFFECTIVE_DATE = "2026-11-02";
+export const POLICY_EFFECTIVE_DATE = "2026-11-30";
