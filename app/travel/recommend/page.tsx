@@ -25,6 +25,7 @@ import { Container } from "@/components/ui/Container";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
 import { QueryBuilder } from "@/components/home/QueryBuilder";
+import { CompareTray, CompareToggle } from "@/components/travel/CompareTray";
 
 /**
  * 조건 찾기는 입력값에 따라 결과만 바뀌는 검색 도구이므로 기본 페이지와 조건별 결과(?people=…&budget=…) 모두 색인하지 않는다
@@ -149,6 +150,7 @@ function ResultCard({ r, rank, month, focusLabel, q }: { r: RecommendResult; ran
           </div>
         </dl>
         <p className="text-[12px] leading-5 text-muted">{budgetMessage(r.budget.fit, r.cost.total, q.budget)}</p>
+        <CompareToggle slug={r.d.slug} name={r.d.name} />
       </div>
     </li>
   );
@@ -172,8 +174,8 @@ function MoreSummary({ count }: { count: number }) {
 function OtherItem({ r }: { r: RecommendResult }) {
   const img = getDestinationImage(r.d.slug);
   return (
-    <li className="border-b border-line">
-      <Link href={`/travel/${r.d.slug}`} className="group flex items-center gap-4 py-4">
+    <li className="flex items-center gap-3 border-b border-line py-4">
+      <Link href={`/travel/${r.d.slug}`} className="group flex min-w-0 flex-1 items-center gap-4">
         <span className="relative block size-14 shrink-0 overflow-hidden rounded-ui bg-subtle">
           <Image src={img.src} alt="" fill sizes="56px" className="object-cover" />
         </span>
@@ -195,6 +197,7 @@ function OtherItem({ r }: { r: RecommendResult }) {
           {range(r.cost.total)}
         </span>
       </Link>
+      <CompareToggle slug={r.d.slug} name={r.d.name} />
     </li>
   );
 }
@@ -219,6 +222,7 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
   const compareIds = [...matches, ...others].slice(0, 3).map((r) => r.d.slug);
 
   return (
+    <CompareTray nights={q.nights}>
     <Container className="pt-12 pb-24 lg:pt-16">
       <header className="max-w-3xl">
         <p className="text-[13px] font-semibold tracking-[0.18em] text-muted uppercase">Search by conditions</p>
@@ -314,7 +318,9 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
       )}
 
       <div className="mt-10 flex flex-wrap gap-3">
-        <ButtonLink href={`/travel/compare?ids=${compareIds.join(",")}&nights=${q.nights}`}>상위 3곳 비교하기</ButtonLink>
+        <ButtonLink href={`/travel/compare?ids=${compareIds.join(",")}&nights=${q.nights}`} variant="ghost">
+          상위 3곳 바로 비교하기
+        </ButtonLink>
         <ButtonLink href="/about/data#match" variant="ghost">
           일치도 계산 방식
         </ButtonLink>
@@ -330,5 +336,6 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
         계산합니다. 쇼핑·입장권 등 개인 지출은 포함하지 않습니다. 여행지 지표는 편집자 기준 참고 지표입니다.
       </p>
     </Container>
+    </CompareTray>
   );
 }
