@@ -29,6 +29,22 @@ export const articles: Article[] = [
     publishedAt: "2026-11-30",
     updatedAt: "2026-11-30",
   },
+  {
+    slug: "destinations-by-purpose",
+    title: "목적별 해외여행지 추천: 맛집·쇼핑·관광·자연·휴양",
+    description:
+      "이 사이트가 매기는 여행지별 지표 가운데 맛집·쇼핑·관광·자연·휴양 5개 기준으로 가장 높은 점수를 받은 여행지를 목적별로 모았습니다.",
+    publishedAt: "2026-11-30",
+    updatedAt: "2026-11-30",
+  },
+  {
+    slug: "destinations-by-flight-time",
+    title: "비행시간순 해외여행지: 2시간 안부터 장거리까지",
+    description:
+      "인천 출발 편도 비행시간 기준으로 2시간 이내, 2~4시간, 4~8시간, 8시간 초과 구간으로 해외여행지를 묶어 정리했습니다.",
+    publishedAt: "2026-11-30",
+    updatedAt: "2026-11-30",
+  },
 ];
 
 export function getArticle(slug: string): Article {
