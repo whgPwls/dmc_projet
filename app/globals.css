@@ -90,6 +90,17 @@ body {
     transform: translateY(-4px) scale(0.98);
   }
 }
+/* 위로 펼쳐지는 목록 (푸터 FAMILY SITE) */
+.pop-up {
+  animation: pop-up 0.14s var(--ease-out-soft);
+  transform-origin: bottom left;
+}
+@keyframes pop-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {

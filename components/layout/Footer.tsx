@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { siteConfig } from "@/lib/site";
 import { liveCategories } from "@/data/categories";
-import { footerInfo, type FooterField, type FooterLink } from "@/data/footer";
+import { footerInfo, type FooterLink } from "@/data/footer";
 import { Container } from "@/components/ui/Container";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { FamilySite } from "./FamilySite";
 
 const linkClass = "text-[14px] text-white/60 transition-colors hover:text-white";
 const headingClass = "text-[11px] font-semibold tracking-[0.16em] text-white/40 uppercase";
@@ -23,21 +24,8 @@ function MaybeLink({ link, className = linkClass }: { link: FooterLink; classNam
   );
 }
 
-function InfoList({ items }: { items: FooterField[] }) {
-  return (
-    <dl className="flex flex-wrap gap-x-5 gap-y-1.5">
-      {items.map((f) => (
-        <div key={f.label} className="flex gap-1.5">
-          <dt className="text-white/40">{f.label}</dt>
-          <dd className={f.value ? "text-white/70" : "text-white/25"}>{f.value || "—"}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 export function Footer() {
-  const year = new Date().getFullYear();
+  const { credit, familySites } = footerInfo;
   const guide: FooterLink[] = [
     { label: "사이트 소개", href: "/about" },
     { label: "데이터 출처와 기준", href: "/about/data" },
@@ -103,35 +91,28 @@ export function Footer() {
         </p>
       </Container>
 
-      {/* 대형 워드마크 — 헤더 로고와 같은 표기 (물음표만 accent) */}
+      {/* 대형 워드마크 — 헤더 로고와 같은 표기 (물음표만 accent). 바로 아래 줄의 사이트 이름 역할을 한다 */}
       <Container className="border-t border-white/10 pt-10">
         <p aria-hidden className="text-[clamp(2.25rem,6vw,4.5rem)] leading-none font-bold tracking-[-0.05em] select-none">
           WHERE TO<span className="text-accent">?</span>
         </p>
       </Container>
 
-      {/* 사업자·문의 정보 + 저작권 */}
-      <Container className="grid gap-6 py-8 text-[12px] leading-5 lg:grid-cols-[1fr_auto] lg:items-end">
-        <div className="space-y-2">
-          <InfoList items={footerInfo.business} />
-          <InfoList items={footerInfo.contact} />
-          <p className="pt-2 text-white/40">
-            © {year} {footerInfo.copyrightHolder || siteConfig.name}. All rights reserved.
+      {/* 맨 아래 줄 — 왼쪽: (위 워드마크) 만든 사람·저작권 / 오른쪽: FAMILY SITE (회사 홈페이지 푸터 형식) */}
+      <Container className="flex flex-col gap-6 py-8 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5 text-[12px] leading-5">
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-white/60">
+            <span>
+              <span className="text-white/40">만든 사람</span> {credit.maker}
+            </span>
+            <span>{credit.project}</span>
+          </p>
+          <p className="text-white/40">
+            © {credit.copyrightYear} {siteConfig.name}. All rights reserved.
           </p>
         </div>
 
-        {footerInfo.social.length > 0 && (
-          <ul className="flex gap-2" aria-label="소셜 미디어">
-            {footerInfo.social.map((s) => (
-              <li key={s.label}>
-                <MaybeLink
-                  link={s}
-                  className="inline-flex h-9 items-center rounded-full border border-white/15 px-4 text-[13px] font-medium text-white/70 transition-colors hover:border-white/40 hover:text-white"
-                />
-              </li>
-            ))}
-          </ul>
-        )}
+        {familySites.length > 0 && <FamilySite sites={familySites} />}
       </Container>
     </footer>
   );
