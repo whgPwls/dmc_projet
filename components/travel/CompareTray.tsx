@@ -15,10 +15,20 @@ const CompareContext = createContext<CompareContextValue | null>(null);
 
 /**
  * 결과 카드의 '비교에 담기'와 하단 비교 바가 선택 상태를 공유하도록 감싸는 컨텍스트.
- * 서버 컴포넌트(조건 찾기 결과)를 children으로 그대로 받아 감쌀 수 있다.
+ * 서버 컴포넌트(조건 찾기 결과·비교 탭 고르기 화면)를 children으로 그대로 받아 감쌀 수 있다.
+ * nights를 넘기면(조건 찾기 결과) 비교 링크에 그 일정을 같이 넘긴다. 넘기지 않으면(비교 탭에서 바로 고르는 경우)
+ * 여행지별 추천 일정으로 비교한다.
  */
-export function CompareTray({ nights, children }: { nights: number; children: React.ReactNode }) {
-  const [selected, setSelected] = useState<string[]>([]);
+export function CompareTray({
+  nights,
+  initial = [],
+  children,
+}: {
+  nights?: number;
+  initial?: string[];
+  children: React.ReactNode;
+}) {
+  const [selected, setSelected] = useState<string[]>(initial);
 
   const toggle = (slug: string) => {
     setSelected((prev) => {
@@ -41,8 +51,8 @@ export function CompareTray({ nights, children }: { nights: number; children: Re
   );
 }
 
-/** 결과 카드에 넣는 '비교에 담기' 버튼. 최대 3곳까지 담고, 이미 가득 찼으면 담지 않은 카드는 비활성화된다. */
-export function CompareToggle({ slug, name }: { slug: string; name: string }) {
+/** 결과 카드·비교 탭 카드에 넣는 '비교에 담기' 버튼. 최대 3곳까지 담고, 이미 가득 찼으면 담지 않은 카드는 비활성화된다. */
+export function CompareToggle({ slug, name, className = "" }: { slug: string; name: string; className?: string }) {
   const ctx = useContext(CompareContext);
   if (!ctx) return null;
   const { selected, toggle, isFull } = ctx;
@@ -62,7 +72,7 @@ export function CompareToggle({ slug, name }: { slug: string; name: string }) {
           : disabled
             ? "cursor-not-allowed bg-subtle text-muted/60"
             : "bg-surface text-muted ring-1 ring-line hover:text-ink"
-      }`}
+      } ${className}`}
     >
       {checked ? `비교 ${selected.indexOf(slug) + 1}번째 담음` : "비교에 담기"}
     </button>
@@ -74,12 +84,13 @@ function CompareBar({
   selected,
   onClear,
 }: {
-  nights: number;
+  nights?: number;
   selected: string[];
   onClear: () => void;
 }) {
   if (selected.length === 0) return null;
   const ready = selected.length >= 2;
+  const href = `/travel/compare?ids=${selected.join(",")}${nights !== undefined ? `&nights=${nights}` : ""}`;
 
   return (
     <div className="pop-up fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 shadow-float backdrop-blur">
@@ -94,7 +105,7 @@ function CompareBar({
           </button>
           {ready ? (
             <Link
-              href={`/travel/compare?ids=${selected.join(",")}&nights=${nights}`}
+              href={href}
               className="inline-flex h-10 items-center rounded-full bg-ink px-5 text-[13px] font-semibold text-white transition-colors hover:bg-black"
             >
               {selected.length}곳 비교하기

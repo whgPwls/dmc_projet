@@ -8,8 +8,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { heroQuery } from "@/data/home";
 import { scoreCriteria, SCORE_DISCLAIMER } from "@/data/score-criteria";
-import { destinationSummaries, getDestinationImage } from "@/data/travel/destinations";
-import { costLabels, estimateTripCost, getDestination, type CostKey, type Destination } from "@/data/travel/details";
+import { destinationSummaries, getArea, getDestinationImage } from "@/data/travel/destinations";
+import { costLabels, destinationDetails, estimateTripCost, getDestination, type CostKey, type Destination } from "@/data/travel/details";
 import { manwon, nightsLabel, wonRange } from "@/lib/format";
 import { groupMultiplier } from "@/lib/trip-cost";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -17,6 +17,8 @@ import { Container } from "@/components/ui/Container";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ScoreDots } from "@/components/ui/ScoreDots";
+import { CompareTray } from "@/components/travel/CompareTray";
+import { ComparePicker, type CompareCard } from "@/components/travel/ComparePicker";
 
 const compareDescription =
   "최대 3개 해외여행지를 선택해 항공권, 숙박비, 식비, 교통비와 비행시간, 여행하기 좋은 달, 공항 교통을 나란히 비교해 보세요.";
@@ -33,14 +35,34 @@ export async function generateMetadata({ searchParams }: PageProps<"/travel/comp
 }
 
 const MAX = 3;
-const DEFAULT_IDS = ["osaka", "taipei", "danang"];
 const costKeys = Object.keys(costLabels) as CostKey[];
 
-/** ?ids=a,b,c 또는 ?ids=a&ids=b 둘 다 받는다. 없는 여행지·중복은 버리고, 2곳 미만이면 기본 조합을 쓴다. */
+/** ?ids=a,b,c 또는 ?ids=a&ids=b 둘 다 받는다. 없는 여행지·중복은 버리고 최대 3곳까지만 쓴다. */
 function parseIds(raw: string | string[] | undefined): Destination[] {
   const ids = (Array.isArray(raw) ? raw : [raw ?? ""]).flatMap((v) => v.split(","));
-  const picked = [...new Set(ids)].flatMap((id) => getDestination(id) ?? []).slice(0, MAX);
-  return picked.length >= 2 ? picked : DEFAULT_IDS.map((id) => getDestination(id)!);
+  return [...new Set(ids)].flatMap((id) => getDestination(id) ?? []).slice(0, MAX);
+}
+
+/** 비교 탭 고르기 화면의 카드 목록 (/travel 목록과 같은 데이터 구성, components/travel/DestinationBrowser.tsx) */
+function buildPickerCards(): CompareCard[] {
+  return destinationSummaries.map((s) => {
+    const d = destinationDetails[s.slug];
+    const { total, isSample } = estimateTripCost(d.costs, d.recommendedNights);
+    const img = getDestinationImage(s.slug);
+    return {
+      slug: s.slug,
+      name: s.name,
+      nameEn: s.nameEn,
+      country: s.country,
+      tagline: s.tagline,
+      area: getArea(s),
+      nights: d.recommendedNights,
+      total,
+      isSample,
+      advisory: travelAdvisories[s.slug],
+      img: { src: img.src, alt: img.alt },
+    };
+  });
 }
 
 function parseNights(raw: string | string[] | undefined): number | undefined {
@@ -62,6 +84,21 @@ const monthList = (months: number[]) => `${[...months].sort((a, b) => a - b).joi
 export default async function ComparePage({ searchParams }: PageProps<"/travel/compare">) {
   const sp = await searchParams;
   const list = parseIds(sp.ids);
+
+  // 아직 2곳 미만을 골랐으면(처음 들어왔을 때 포함) 비교표 대신 전체 여행지에서 고르는 화면을 보여준다
+  if (list.length < 2) {
+    return (
+      <Container className="pt-16 pb-24 lg:pt-24">
+        <PageHeader eyebrow="Compare" title="해외여행 경비 비교">
+          <p>{compareDescription}</p>
+        </PageHeader>
+        <CompareTray initial={list.map((d) => d.slug)}>
+          <ComparePicker cards={buildPickerCards()} />
+        </CompareTray>
+      </Container>
+    );
+  }
+
   // 일정을 고르지 않으면 각 여행지의 추천 일정으로 비교한다
   const fixedNights = parseNights(sp.nights);
   const rows = list.map((d) => {
