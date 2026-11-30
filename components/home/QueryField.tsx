@@ -120,7 +120,7 @@ export function QueryField({
   return (
     <div
       ref={rootRef}
-      className="relative min-w-0 max-lg:last-of-type:col-span-2 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:border-line"
+      className="relative min-w-0 max-lg:[&:last-of-type:nth-of-type(odd)]:col-span-2 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:border-line"
     >
       <input type="hidden" name={name} value={value} />
       <button

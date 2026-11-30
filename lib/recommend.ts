@@ -2,15 +2,18 @@ import type { Range } from "./types/common";
 import { groupMultiplier } from "./trip-cost";
 import { approxWon } from "./format";
 import { heroQuery } from "@/data/home";
-import type { ScoreAxis } from "@/data/score-criteria";
+import { scoreLabel, type ScoreAxis } from "@/data/score-criteria";
 import { destinationSummaries } from "@/data/travel/destinations";
 import { isRecommendable } from "@/data/travel/advisories";
 import { destinationDetails, type CostKey, type Destination, getDestination } from "@/data/travel/details";
 
 /**
  * 조건 검색(/travel/recommend) 계산.
- * 조건 일치도 = 여행 목적 지표 50 + 예산 적합도 40 + 동행별 보조 지표 10 (100점 만점).
- * 계산 방식은 /about/data#match 에 공개한다 — 가중치를 바꾸면 그쪽 설명도 함께 고친다.
+ * 조건 일치도 = 여행 목적 40 + 예산 여유 15 + 여행 시기 15 + 일정 적합 10 + 비행 부담 10 + 동행 보조 지표 10 (100점 만점).
+ * 사용자가 고른 여행 목적이 가장 중요한 조건이므로 비중을 가장 크게 둔다 (목적이 약한 곳이 싸고 가깝다는 이유만으로 앞서지 않도록).
+ * 여행 시기를 고르지 않으면 시기 항목을 빼고 나머지 85점을 100점으로 환산한다.
+ * 예산 안에 드는 곳이 모두 같은 점수가 되지 않도록 예산 여유·일정·비행시간을 연속값으로 반영한다.
+ * 계산 방식은 /about/data#match 에 공개한다 — 가중치나 식을 바꾸면 그쪽 설명도 함께 고친다.
  */
 
 type Companion = (typeof heroQuery.companion.options)[number]["value"];
@@ -23,9 +26,11 @@ export type RecommendQuery = {
   nights: number;
   with: Companion;
   focus: Focus;
+  /** 여행 시기(1~12월). 고르지 않았으면 null */
+  month: number | null;
 };
 
-export const WEIGHTS = { purpose: 50, budget: 40, companion: 10 } as const;
+export const WEIGHTS = { purpose: 40, budget: 15, season: 15, nights: 10, flight: 10, companion: 10 } as const;
 
 /** 동행 유형별로 함께 고려하는 보조 지표 */
 export const companionAxis: Record<Companion, ScoreAxis> = {
@@ -56,7 +61,12 @@ export function parseRecommendQuery(sp: SearchParams): RecommendQuery {
     nights: Number(pick(heroQuery.nights, sp.nights)),
     with: pick(heroQuery.companion, sp.with),
     focus: pick(heroQuery.focus, sp.focus),
+    month: parseMonth(pick(heroQuery.month, sp.month)),
   };
+}
+
+function parseMonth(v: (typeof heroQuery.month.options)[number]["value"]): number | null {
+  return v === "any" ? null : Number(v);
 }
 
 export function optionLabel(field: { options: readonly { value: string; label: string }[] }, value: string | number): string {
@@ -79,11 +89,58 @@ export function groupCost(d: Destination, nights: number, people: number) {
 
 export type BudgetFit = "within" | "tight" | "over";
 
-/** 예산 적합도 0~1: 최대 경비까지 예산 안이면 1, 최소 경비도 넘으면 0, 그 사이는 선형. */
+/** 예산 구간: 최대 경비까지 예산 안(within) · 알뜰하게 쓰면 예산 안(tight) · 최소 경비도 예산 초과(over). ratio는 예산이 경비 범위의 어디쯤인지(0~1). */
 export function budgetFit(total: Range, budget: number): { fit: BudgetFit; ratio: number } {
   if (total.max <= budget) return { fit: "within", ratio: 1 };
   if (total.min > budget) return { fit: "over", ratio: 0 };
   return { fit: "tight", ratio: (budget - total.min) / (total.max - total.min) };
+}
+
+/**
+ * 예산 여유 0~1. 최대 경비까지 예산 안이면 0.6에 남는 예산 비율만큼 더한다 (예산의 절반 이상 남으면 1).
+ * 빠듯하면 예산이 경비 범위의 어디쯤인지에 비례해 0~0.6, 최소 경비도 예산을 넘으면 0.
+ */
+export function budgetScore(total: Range, budget: number): number {
+  const { fit, ratio } = budgetFit(total, budget);
+  if (fit === "within") return 0.6 + 0.4 * Math.min(1, (budget - total.max) / budget / 0.5);
+  return fit === "tight" ? 0.6 * ratio : 0;
+}
+
+/** 일정 적합 0~1. 고른 박수가 여행지 추천 일정과 같으면 1, 짧으면 1박마다·길면 2박마다 1/3씩 낮아진다. */
+export function nightsScore(nights: number, recommendedNights: number): number {
+  const gap = nights >= recommendedNights ? (nights - recommendedNights) / 2 : recommendedNights - nights;
+  return Math.max(0, 1 - gap / 3);
+}
+
+/** 인천 출발 편도 비행시간(시간). flightTime 값("약 2시간 30분")에서 읽고, 읽지 못하면 undefined. */
+export function flightHours(d: Destination): number | undefined {
+  const m = d.flightTime.value.match(/(\d+)시간(?:\s*(\d+)분)?/);
+  return m ? Number(m[1]) + Number(m[2] ?? 0) / 60 : undefined;
+}
+
+/**
+ * 비행 부담 0~1. 편도 비행시간을 여행 일수로 나눠 하루 1시간 이하면 1, 하루 4시간이면 0, 그 사이는 선형.
+ * 예: 3박 4일에 2시간 → 1, 10시간 → 0.5 / 6박 7일에 13시간 → 약 0.71. 비행시간을 읽지 못하면 중간값 0.5.
+ */
+export function flightScore(hours: number | undefined, nights: number): number {
+  if (hours === undefined) return 0.5;
+  const perDay = hours / (nights + 1);
+  return Math.max(0, Math.min(1, 1 - (perDay - 1) / 3));
+}
+
+/** 그달이 여행지의 '여행하기 좋은 달'이면 good, 좋은 달 바로 앞뒤 달이면 near, 아니면 off */
+export type SeasonFit = "good" | "near" | "off";
+
+export function seasonFit(bestMonths: readonly number[], month: number): SeasonFit {
+  if (bestMonths.includes(month)) return "good";
+  const prev = month === 1 ? 12 : month - 1;
+  const next = month === 12 ? 1 : month + 1;
+  return bestMonths.includes(prev) || bestMonths.includes(next) ? "near" : "off";
+}
+
+/** 여행 시기 0~1: 좋은 달 1, 좋은 달 바로 앞뒤 0.5, 그 밖 0 */
+export function seasonScore(bestMonths: readonly number[], month: number): number {
+  return { good: 1, near: 0.5, off: 0 }[seasonFit(bestMonths, month)];
 }
 
 /**
@@ -101,10 +158,16 @@ export function recommend(q: RecommendQuery) {
       const budget = budgetFit(cost.total, q.budget);
       const parts = {
         purpose: (d.scores[q.focus] / 5) * WEIGHTS.purpose,
-        budget: budget.ratio * WEIGHTS.budget,
+        budget: budgetScore(cost.total, q.budget) * WEIGHTS.budget,
+        // 시기를 고르지 않으면 null — 점수에서 빼고 나머지로 환산한다
+        season: q.month === null ? null : seasonScore(d.bestMonths, q.month) * WEIGHTS.season,
+        nights: nightsScore(q.nights, d.recommendedNights) * WEIGHTS.nights,
+        flight: flightScore(flightHours(d), q.nights) * WEIGHTS.flight,
         companion: (d.scores[axis] / 5) * WEIGHTS.companion,
       };
-      const score = Math.round(parts.purpose + parts.budget + parts.companion);
+      const earned = parts.purpose + parts.budget + (parts.season ?? 0) + parts.nights + parts.flight + parts.companion;
+      const maxPoints = 100 - (parts.season === null ? WEIGHTS.season : 0);
+      const score = Math.round((earned / maxPoints) * 100);
       const reasons = [
         ...(budget.fit === "over" ? [`예산 ${approxWon(cost.total.min - q.budget)} 부족`] : []),
         ...(q.nights < d.minNights ? [`${d.minNights}박 이상 권장`] : []),
@@ -120,6 +183,69 @@ export function recommend(q: RecommendQuery) {
 }
 
 export type RecommendResult = ReturnType<typeof recommend>["matches"][number];
+
+/**
+ * 결과마다 '왜 이 순위인지'를 말로 풀어 준다. 항목별 점수 비율(받은 점수/배점)이 높은 순으로 강점 최대 3개,
+ * 배점 대비 가장 많이 깎인 항목 하나를 아쉬운 점으로 고른다 (비율 0.6 미만일 때만).
+ */
+export function explainResult(r: RecommendResult, q: RecommendQuery): { strengths: string[]; weakness?: string } {
+  const d = r.d;
+  const gap = q.nights - d.recommendedNights;
+  const hours = flightHours(d);
+  const flightText = `${d.flightVia ? `${d.flightVia} 경유` : "직항"} ${d.flightTime.value}`;
+  // text는 강점일 때, weakText는 아쉬운 점일 때 쓰는 문구 (없으면 text)
+  const factors: { ratio: number; weight: number; text: string; weakText?: string }[] = [
+    {
+      ratio: r.parts.purpose / WEIGHTS.purpose,
+      weight: WEIGHTS.purpose,
+      text: `${optionLabel(heroQuery.focus, q.focus)} 지표 ${d.scores[q.focus]}/5`,
+    },
+    {
+      ratio: r.parts.budget / WEIGHTS.budget,
+      weight: WEIGHTS.budget,
+      text:
+        r.budget.fit === "within"
+          ? `최대 경비로도 예산 ${approxWon(q.budget - r.cost.total.max)} 남음`
+          : r.budget.fit === "tight"
+            ? "알뜰하게 써야 예산 안"
+            : "예산 초과",
+    },
+    {
+      ratio: r.parts.nights / WEIGHTS.nights,
+      weight: WEIGHTS.nights,
+      text: gap === 0 ? `추천 일정(${d.recommendedNights}박)과 같음` : `추천 일정(${d.recommendedNights}박)과 ${Math.abs(gap)}박 차이`,
+      weakText: `추천 일정(${d.recommendedNights}박)보다 ${Math.abs(gap)}박 ${gap < 0 ? "짧음" : "김"}`,
+    },
+    {
+      ratio: r.parts.flight / WEIGHTS.flight,
+      weight: WEIGHTS.flight,
+      text: hours === undefined ? "비행시간 정보 없음" : flightText,
+      weakText: hours === undefined ? "비행시간 정보 없음" : `여행 일수에 비해 긴 비행(${flightText})`,
+    },
+    {
+      ratio: r.parts.companion / WEIGHTS.companion,
+      weight: WEIGHTS.companion,
+      text: `${scoreLabel[r.axis]} 지표 ${d.scores[r.axis]}/5`,
+    },
+  ];
+  if (q.month !== null && r.parts.season !== null) {
+    const fit = seasonFit(d.bestMonths, q.month);
+    factors.push({
+      ratio: r.parts.season / WEIGHTS.season,
+      weight: WEIGHTS.season,
+      text: { good: `${q.month}월은 여행하기 좋은 달`, near: `${q.month}월은 좋은 시기 바로 앞뒤`, off: `${q.month}월은 추천 시기가 아님` }[fit],
+    });
+  }
+  const strengths = factors
+    .filter((f) => f.ratio >= 0.7)
+    .sort((a, b) => b.ratio - a.ratio || b.weight - a.weight)
+    .map((f) => f.text)
+    // 동행 보조 지표가 여행 목적과 같은 지표면(예: 연인·휴양) 같은 문구가 두 번 나오므로 한 번만 쓴다
+    .filter((text, i, all) => all.indexOf(text) === i)
+    .slice(0, 3);
+  const lost = factors.filter((f) => f.ratio < 0.6).sort((a, b) => b.weight * (1 - b.ratio) - a.weight * (1 - a.ratio))[0];
+  return { strengths, weakness: lost ? (lost.weakText ?? lost.text) : undefined };
+}
 
 export function isGoodMonth(slug: keyof typeof destinationDetails, month: number): boolean {
   return destinationDetails[slug].bestMonths.includes(month);

@@ -172,7 +172,8 @@ export default function AboutDataPage() {
         <p className="text-[15px] leading-7 text-muted">
           조건 일치도는 <strong className="text-ink">사용자가 입력한 예산·기간·여행 선호 조건</strong>과{" "}
           <strong className="text-ink">사이트의 여행지 데이터</strong>가 얼마나 맞는지를 계산한 값입니다. 여행지에 대한 객관적 평가나
-          추천 순위가 아니며, 입력 조건이 바뀌면 결과도 바뀝니다.
+          추천 순위가 아니며, 입력 조건이 바뀌면 결과도 바뀝니다. 결과마다 점수를 많이 받은 항목은 ‘이 순위인 이유’로, 가장 많이 깎인
+          항목은 ‘아쉬운 점’으로 함께 보여줍니다.
         </p>
         <ul className="mt-6 divide-y divide-line rounded-card border border-line bg-surface text-[15px] leading-7">
           <li className="p-5">
@@ -180,10 +181,30 @@ export default function AboutDataPage() {
             <span className="block text-muted">선택한 목적(맛집·쇼핑·관광·자연·휴양)의 편집자 지표(1~5)를 5로 나눈 비율입니다.</span>
           </li>
           <li className="p-5">
-            <strong className="font-semibold">예산 적합도 · {WEIGHTS.budget}점</strong>
+            <strong className="font-semibold">예산 여유 · {WEIGHTS.budget}점</strong>
             <span className="block text-muted">
-              일행 전체 예상 경비의 최대값까지 예산 안이면 만점, 최소값도 예산을 넘으면 0점, 그 사이면 예산이 경비 범위의 어디쯤인지에
-              비례해 줍니다.
+              일행 전체 예상 경비의 최대값까지 예산 안이면 60%를 주고, 남는 예산이 많을수록 더해 예산의 절반 이상이 남으면 만점입니다.
+              알뜰하게 써야 예산 안이면 예산이 경비 범위의 어디쯤인지에 비례해 0~60%, 최소값도 예산을 넘으면 0점입니다.
+            </span>
+          </li>
+          <li className="p-5">
+            <strong className="font-semibold">여행 시기 · {WEIGHTS.season}점</strong>
+            <span className="block text-muted">
+              고른 달이 여행지의 ‘여행하기 좋은 달’(기상청 평년값 기준)이면 만점, 좋은 달의 바로 앞뒤 달이면 절반, 그 밖의 달이면 0점입니다.
+              여행 시기를 ‘상관없음’으로 두면 이 항목을 빼고 나머지 {100 - WEIGHTS.season}점 만점을 100점으로 환산합니다.
+            </span>
+          </li>
+          <li className="p-5">
+            <strong className="font-semibold">일정 · {WEIGHTS.nights}점</strong>
+            <span className="block text-muted">
+              고른 일정이 여행지별 추천 일정과 같으면 만점입니다. 추천 일정보다 짧으면 1박마다, 길면 2박마다 3분의 1씩 줄어듭니다.
+            </span>
+          </li>
+          <li className="p-5">
+            <strong className="font-semibold">비행 부담 · {WEIGHTS.flight}점</strong>
+            <span className="block text-muted">
+              인천 출발 편도 비행시간을 여행 일수로 나눈 값으로 계산합니다. 하루당 1시간 이하면 만점, 4시간이면 0점이며 그 사이는
+              비례합니다. 예를 들어 3박 4일에 비행 10시간이면 절반입니다.
             </span>
           </li>
           <li className="p-5">

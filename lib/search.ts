@@ -16,6 +16,8 @@ export type ParsedConditions = {
   budget?: number;
   nights?: number;
   people?: number;
+  /** 여행 시기 (1~12월) */
+  month?: number;
   with?: Companion;
   focus?: Focus;
 };
@@ -63,6 +65,11 @@ export function parseConditions(query: string): { conditions: ParsedConditions; 
     if (budget >= 10_000 && budget <= 1_000_000_000) conditions.budget = budget;
     return " ";
   });
+  // "7월", "12월에" — 여행 시기
+  text = text.replace(/(\d{1,2})\s*월/u, (_, n: string) => {
+    if (Number(n) >= 1 && Number(n) <= 12) conditions.month = Number(n);
+    return " ";
+  });
   // "2박 3일", "3박"
   text = text.replace(/(\d+)\s*박(\s*\d+\s*일)?/u, (_, n: string) => {
     if (Number(n) >= 1) conditions.nights = Number(n);
@@ -108,6 +115,7 @@ export function recommendHref(c: ParsedConditions): string {
     // 예산은 직접 입력한 금액도 받으므로 검색어의 금액을 그대로 쓴다
     budget: c.budget && c.budget >= 10_000 && c.budget <= 1_000_000_000 ? String(Math.round(c.budget)) : heroQuery.budget.defaultValue,
     focus: c.focus ?? heroQuery.focus.defaultValue,
+    month: c.month ? String(c.month) : heroQuery.month.defaultValue,
   });
   return `/travel/recommend?${params}`;
 }

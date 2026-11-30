@@ -5,17 +5,20 @@ import { AdvisoryBadge } from "@/components/travel/Advisory";
 import { ADVISORY_CHECKED_AT, isRecommendable, travelAdvisories } from "@/data/travel/advisories";
 import Image from "next/image";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { heroQuery } from "@/data/home";
 import { scoreLabel } from "@/data/score-criteria";
 import { destinationSummaries, getDestinationImage } from "@/data/travel/destinations";
 import { approxWon, josaEun, manwon, nightsLabel } from "@/lib/format";
 import {
   WEIGHTS,
+  explainResult,
   isGoodMonth,
   optionLabel,
   parseRecommendQuery,
   recommend,
   type BudgetFit,
+  type RecommendQuery,
   type RecommendResult,
 } from "@/lib/recommend";
 import { Container } from "@/components/ui/Container";
@@ -56,9 +59,12 @@ function seoulMonth(): number {
   return Number(new Intl.DateTimeFormat("en", { month: "numeric", timeZone: "Asia/Seoul" }).format(new Date()));
 }
 
-function ResultCard({ r, rank, month, focusLabel, budget }: { r: RecommendResult; rank: number; month: number; focusLabel: string; budget: number }) {
+function ResultCard({ r, rank, month, focusLabel, q }: { r: RecommendResult; rank: number; month: number; focusLabel: string; q: RecommendQuery }) {
   const img = getDestinationImage(r.d.slug);
   const fit = fitStyle[r.budget.fit];
+  const why = explainResult(r, q);
+  // 여행 시기를 고르면 그달 기준, 고르지 않으면 지금 달 기준으로 '좋은 달' 표시
+  const badgeMonth = q.month ?? month;
   return (
     <li className="grid gap-5 py-8 md:grid-cols-[220px_1fr_auto] md:gap-8">
       <Link href={`/travel/${r.d.slug}`} className="relative block aspect-[4/3] overflow-hidden rounded-card bg-subtle" tabIndex={-1} aria-hidden>
@@ -79,17 +85,35 @@ function ResultCard({ r, rank, month, focusLabel, budget }: { r: RecommendResult
 
         <p className="mt-4 flex flex-wrap gap-2">
           <span className={`inline-flex rounded-full px-2.5 py-1 text-[12px] font-semibold ${fit.className}`}>{fit.label}</span>
-          {isGoodMonth(r.d.slug, month) && (
+          {isGoodMonth(r.d.slug, badgeMonth) && (
             <span className="inline-flex rounded-full bg-subtle px-2.5 py-1 text-[12px] font-semibold text-ink">
-              지금({month}월) 여행하기 좋은 달
+              {q.month ? `${q.month}월` : `지금(${month}월)`} 여행하기 좋은 달
             </span>
           )}
         </p>
 
-        <dl className="mt-4 grid max-w-md grid-cols-3 gap-3 text-[12px]">
+        {/* 왜 이 순위인지: 점수를 많이 받은 항목과 가장 많이 깎인 항목 (lib/recommend.ts explainResult) */}
+        <div className="mt-4 space-y-1 text-[13px] leading-6">
+          {why.strengths.length > 0 && (
+            <p>
+              <span className="font-semibold">이 순위인 이유</span>{" "}
+              <span className="text-muted">{why.strengths.join(" · ")}</span>
+            </p>
+          )}
+          {why.weakness && (
+            <p>
+              <span className="font-semibold">아쉬운 점</span> <span className="text-muted">{why.weakness}</span>
+            </p>
+          )}
+        </div>
+
+        <dl className={`mt-4 grid max-w-2xl grid-cols-3 gap-3 text-[12px] ${r.parts.season === null ? "sm:grid-cols-5" : "sm:grid-cols-6"}`}>
           {[
             { label: `${focusLabel} 지표`, value: r.parts.purpose, max: WEIGHTS.purpose },
-            { label: "예산 적합도", value: r.parts.budget, max: WEIGHTS.budget },
+            { label: "예산 여유", value: r.parts.budget, max: WEIGHTS.budget },
+            ...(r.parts.season === null ? [] : [{ label: "여행 시기", value: r.parts.season, max: WEIGHTS.season }]),
+            { label: "일정", value: r.parts.nights, max: WEIGHTS.nights },
+            { label: "비행 부담", value: r.parts.flight, max: WEIGHTS.flight },
             { label: scoreLabel[r.axis], value: r.parts.companion, max: WEIGHTS.companion },
           ].map((p) => (
             <div key={p.label}>
@@ -124,8 +148,53 @@ function ResultCard({ r, rank, month, focusLabel, budget }: { r: RecommendResult
             <dd className="font-semibold tabular-nums">{range(r.cost.perPerson)}</dd>
           </div>
         </dl>
-        <p className="text-[12px] leading-5 text-muted">{budgetMessage(r.budget.fit, r.cost.total, budget)}</p>
+        <p className="text-[12px] leading-5 text-muted">{budgetMessage(r.budget.fit, r.cost.total, q.budget)}</p>
       </div>
+    </li>
+  );
+}
+
+/** 처음에 펼쳐 보여주는 개수. 나머지는 '더 보기'로 접는다 */
+const TOP_MATCHES = 5;
+const TOP_OTHERS = 4;
+
+/** 접힌 목록을 여닫는 버튼. <details> 기본 동작이라 JS 없이도 열리고 키보드로도 쓸 수 있다 */
+function MoreSummary({ count }: { count: number }) {
+  return (
+    <summary className="flex cursor-pointer list-none items-center justify-center gap-1.5 border-b border-line py-5 text-[15px] font-semibold transition-colors hover:text-accent-ink [&::-webkit-details-marker]:hidden">
+      <span className="group-open:hidden">나머지 {count}곳 더 보기</span>
+      <span className="hidden group-open:inline">접기</span>
+      <ChevronDown aria-hidden size={18} className="transition-transform group-open:rotate-180" />
+    </summary>
+  );
+}
+
+function OtherItem({ r }: { r: RecommendResult }) {
+  const img = getDestinationImage(r.d.slug);
+  return (
+    <li className="border-b border-line">
+      <Link href={`/travel/${r.d.slug}`} className="group flex items-center gap-4 py-4">
+        <span className="relative block size-14 shrink-0 overflow-hidden rounded-ui bg-subtle">
+          <Image src={img.src} alt="" fill sizes="56px" className="object-cover" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] font-bold tracking-[-0.02em] underline-offset-4 group-hover:underline">
+            {r.d.name}
+            <span className="ml-2 text-[12px] font-medium text-muted">{r.d.country}</span>
+          </span>
+          <span className="mt-1 flex flex-wrap gap-1.5">
+            {r.reasons.map((reason) => (
+              <span key={reason} className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-semibold text-muted">
+                {reason}
+              </span>
+            ))}
+          </span>
+        </span>
+        <span className="shrink-0 text-right text-[13px] text-muted tabular-nums">
+          <span className="block font-bold text-ink">{r.score}%</span>
+          {range(r.cost.total)}
+        </span>
+      </Link>
     </li>
   );
 }
@@ -135,7 +204,14 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
   const { matches, others } = recommend(q);
   const month = seoulMonth();
   const anySample = [...matches, ...others].some((r) => r.cost.isSample);
-  const initial = { people: String(q.people), budget: String(q.budget), nights: String(q.nights), with: q.with, focus: q.focus };
+  const initial = {
+    people: String(q.people),
+    budget: String(q.budget),
+    nights: String(q.nights),
+    month: q.month === null ? heroQuery.month.defaultValue : String(q.month),
+    with: q.with,
+    focus: q.focus,
+  };
   const focusLabel = optionLabel(heroQuery.focus, q.focus);
   const total = matches.length + others.length;
   const excluded = destinationSummaries.filter((s) => !isRecommendable(s.slug));
@@ -151,8 +227,8 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
         </h1>
         <p className="mt-5 text-[16px] leading-7 text-muted sm:text-[17px]">
           <strong className="font-semibold text-ink">
-            {optionLabel(heroQuery.companion, q.with)} 총 {optionLabel(heroQuery.people, q.people)} · {nightsLabel(q.nights)} · 총예산{" "}
-            {won(q.budget)}
+            {optionLabel(heroQuery.companion, q.with)} 총 {optionLabel(heroQuery.people, q.people)} · {nightsLabel(q.nights)}
+            {q.month !== null && ` · ${q.month}월`} · 총예산 {won(q.budget)}
           </strong>
           (1인 약 {won(q.budget / q.people)}) · <strong className="font-semibold text-ink">{focusLabel}</strong> 여행 기준으로{" "}
           {total}곳 중 <strong className="font-semibold text-ink">{matches.length}곳</strong>이 조건에 맞아요.
@@ -182,11 +258,30 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
         </div>
 
         {matches.length > 0 ? (
-          <ol className="divide-y divide-line">
-            {matches.map((r, idx) => (
-              <ResultCard key={r.d.slug} r={r} rank={idx + 1} month={month} focusLabel={focusLabel} budget={q.budget} />
-            ))}
-          </ol>
+          <>
+            <ol className="divide-y divide-line border-b border-line">
+              {matches.slice(0, TOP_MATCHES).map((r, idx) => (
+                <ResultCard key={r.d.slug} r={r} rank={idx + 1} month={month} focusLabel={focusLabel} q={q} />
+              ))}
+            </ol>
+            {matches.length > TOP_MATCHES && (
+              <details className="group">
+                <MoreSummary count={matches.length - TOP_MATCHES} />
+                <ol start={TOP_MATCHES + 1} className="divide-y divide-line border-b border-line">
+                  {matches.slice(TOP_MATCHES).map((r, idx) => (
+                    <ResultCard
+                      key={r.d.slug}
+                      r={r}
+                      rank={TOP_MATCHES + idx + 1}
+                      month={month}
+                      focusLabel={focusLabel}
+                      q={q}
+                    />
+                  ))}
+                </ol>
+              </details>
+            )}
+          </>
         ) : (
           <div className="py-14 text-center">
             <p className="text-[18px] font-bold tracking-[-0.02em]">지금 조건에 딱 맞는 여행지가 없어요.</p>
@@ -201,36 +296,20 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
             조건을 조금 넘는 여행지 <span className="text-muted tabular-nums">{others.length}</span>
           </h2>
           <ul className="grid gap-x-8 sm:grid-cols-2">
-            {others.map((r) => {
-              const img = getDestinationImage(r.d.slug);
-              return (
-                <li key={r.d.slug} className="border-b border-line">
-                  <Link href={`/travel/${r.d.slug}`} className="group flex items-center gap-4 py-4">
-                    <span className="relative block size-14 shrink-0 overflow-hidden rounded-ui bg-subtle">
-                      <Image src={img.src} alt="" fill sizes="56px" className="object-cover" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[16px] font-bold tracking-[-0.02em] underline-offset-4 group-hover:underline">
-                        {r.d.name}
-                        <span className="ml-2 text-[12px] font-medium text-muted">{r.d.country}</span>
-                      </span>
-                      <span className="mt-1 flex flex-wrap gap-1.5">
-                        {r.reasons.map((reason) => (
-                          <span key={reason} className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-semibold text-muted">
-                            {reason}
-                          </span>
-                        ))}
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-right text-[13px] text-muted tabular-nums">
-                      <span className="block font-bold text-ink">{r.score}%</span>
-                      {range(r.cost.total)}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
+            {others.slice(0, TOP_OTHERS).map((r) => (
+              <OtherItem key={r.d.slug} r={r} />
+            ))}
           </ul>
+          {others.length > TOP_OTHERS && (
+            <details className="group">
+              <MoreSummary count={others.length - TOP_OTHERS} />
+              <ul className="grid gap-x-8 sm:grid-cols-2">
+                {others.slice(TOP_OTHERS).map((r) => (
+                  <OtherItem key={r.d.slug} r={r} />
+                ))}
+              </ul>
+            </details>
+          )}
         </section>
       )}
 
@@ -242,7 +321,10 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
       </div>
 
       <p className="mt-8 max-w-3xl text-[12px] leading-5 text-muted">
-        조건 일치도 = 여행 목적 지표 {WEIGHTS.purpose}점 + 예산 적합도 {WEIGHTS.budget}점 + 동행별 보조 지표 {WEIGHTS.companion}점. 가장
+        조건 일치도 = 여행 목적 지표 {WEIGHTS.purpose}점 + 예산 여유 {WEIGHTS.budget}점 + 여행 시기 {WEIGHTS.season}점 + 일정{" "}
+        {WEIGHTS.nights}점 + 비행 부담 {WEIGHTS.flight}점 + 동행별 보조 지표 {WEIGHTS.companion}점. 예산이 많이 남을수록, 고른 달이 여행하기
+        좋은 달일수록, 고른 일정이 여행지 추천 일정과 가까울수록, 여행 일수에 비해 비행시간이 짧을수록 점수가 높습니다. 여행 시기를 고르지
+        않으면 시기 항목을 빼고 나머지 점수를 100점으로 환산합니다. 가장
         알뜰하게 써도 예산을 넘거나 여행지별 권장 최소 일정보다 짧으면 &lsquo;조건을 조금 넘는 여행지&rsquo;로 분류합니다. 경비는
         항공·숙박·식비·현지 교통을 합친 값이며, 숙박은 2인 1실 기준이고 혼자이거나 인원이 홀수면 남는 1명도 방 하나를 쓰는 것으로
         계산합니다. 쇼핑·입장권 등 개인 지출은 포함하지 않습니다. 여행지 지표는 편집자 기준 참고 지표입니다.

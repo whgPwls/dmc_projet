@@ -8,9 +8,9 @@ type Field = (typeof heroQuery)[keyof typeof heroQuery];
 type Initial = Partial<Record<Field["name"], string>>;
 
 /** 검색 바에 놓이는 순서 */
-const fields: Field[] = [heroQuery.people, heroQuery.companion, heroQuery.nights, heroQuery.budget, heroQuery.focus];
+const fields: Field[] = [heroQuery.people, heroQuery.companion, heroQuery.nights, heroQuery.month, heroQuery.budget, heroQuery.focus];
 
-/** GET /travel/recommend?people=&with=&nights=&budget=&focus= */
+/** GET /travel/recommend?people=&with=&nights=&month=&budget=&focus= */
 export function QueryBuilder({
   initial,
   submitLabel = "여행지 찾기",
@@ -24,7 +24,7 @@ export function QueryBuilder({
       aria-label="여행 조건 입력"
       className="rounded-panel border border-line bg-surface p-2 shadow-float"
     >
-      <div className="grid grid-cols-2 gap-1 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] lg:items-center lg:gap-0">
+      <div className="grid grid-cols-2 gap-1 lg:grid-cols-[repeat(6,minmax(0,1fr))_auto] lg:items-center lg:gap-0">
         {fields.map((f) => (
           <QueryField
             key={f.name}

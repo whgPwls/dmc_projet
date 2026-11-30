@@ -18,6 +18,7 @@ function conditionChips(c: ParsedConditions): string[] {
     c.budget && `예산 ${manwon(c.budget)}원`,
     c.nights && nightsLabel(c.nights),
     c.people && `${c.people}명`,
+    c.month && `${c.month}월`,
     c.with && optionLabel(heroQuery.companion, c.with),
     c.focus && `${optionLabel(heroQuery.focus, c.focus)} 여행`,
   ].filter((x): x is string => Boolean(x));
