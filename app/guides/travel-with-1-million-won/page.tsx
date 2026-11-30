@@ -11,6 +11,8 @@ import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { ArticleHeader } from "@/components/guides/ArticleHeader";
+import { AdUnit } from "@/components/ads/AdUnit";
+import { siteConfig } from "@/lib/site";
 
 const article = getArticle("travel-with-1-million-won");
 
@@ -162,6 +164,8 @@ export default function TravelWithOneMillionPage() {
           </ButtonLink>
         </div>
       </Section>
+
+      <AdUnit slot={siteConfig.adSlots.belowContent} className="border-t border-line pt-10" />
     </Container>
   );
 }

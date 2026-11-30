@@ -9,6 +9,8 @@ import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { ArticleHeader } from "@/components/guides/ArticleHeader";
+import { AdUnit } from "@/components/ads/AdUnit";
+import { siteConfig } from "@/lib/site";
 
 const article = getArticle("where-to-go-by-month");
 
@@ -105,7 +107,9 @@ export default function WhereToGoByMonthPage() {
         );
       })}
 
-      <div className="mt-4 flex flex-wrap gap-3 border-t border-line pt-10">
+      <AdUnit slot={siteConfig.adSlots.belowContent} className="border-t border-line py-10" />
+
+      <div className="flex flex-wrap gap-3 border-t border-line pt-10">
         <ButtonLink href="/travel/recommend">예산·기간으로 여행지 찾기</ButtonLink>
         <ButtonLink href="/travel/compare" variant="ghost">
           여행지 나란히 비교하기

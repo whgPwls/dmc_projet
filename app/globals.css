@@ -136,3 +136,8 @@ body {
 .doc li + li {
   margin-top: 0.375rem;
 }
+
+/* AdSense 광고 칸 (components/ads/AdUnit.tsx). 채울 광고가 없으면(data-ad-status="unfilled") '광고' 표시까지 숨긴다 */
+.ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
+  display: none;
+}

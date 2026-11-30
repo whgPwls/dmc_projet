@@ -26,6 +26,11 @@ export const siteConfig = {
   url: resolveSiteUrl(),
   /** Google AdSense 게시자 ID (app/layout.tsx 광고 스크립트) */
   adsenseClient: "ca-pub-8195409347518780",
+  /** AdSense 광고 단위 ID (components/ads/AdUnit.tsx). 애드센스 관리 화면의 광고 단위 이름을 주석으로 남긴다. */
+  adSlots: {
+    /** "본문 아래" — 여행지 상세·가이드 글 본문 끝 */
+    belowContent: "3724172219",
+  },
 } as const;
 
 export function absoluteUrl(path = "/"): string {

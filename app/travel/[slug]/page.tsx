@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { absoluteUrl } from "@/lib/site";
+import { absoluteUrl, siteConfig } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 import { josaWa, manwon, nightsLabel, wonRange } from "@/lib/format";
 import { destinationSummaries, getArea, getDestinationImage, type DestinationSummary } from "@/data/travel/destinations";
@@ -21,6 +21,7 @@ import { AdvisoryBadge, AdvisoryNotice } from "@/components/travel/Advisory";
 import { isRecommendable, travelAdvisories } from "@/data/travel/advisories";
 import { CostBreakdown } from "@/components/travel/CostBreakdown";
 import { MonthlyWeather } from "@/components/travel/MonthlyWeather";
+import { AdUnit } from "@/components/ads/AdUnit";
 
 export const dynamicParams = false;
 
@@ -405,6 +406,8 @@ export default async function DestinationPage({ params }: PageProps<"/travel/[sl
             </dl>
           </Section>
         )}
+
+        <AdUnit slot={siteConfig.adSlots.belowContent} className="border-t border-line py-10" />
 
         <section aria-labelledby="others-title" className="border-t border-line pt-14">
           <h2 id="others-title" className="text-[26px] font-bold tracking-[-0.035em]">
