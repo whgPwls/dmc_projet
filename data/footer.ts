@@ -11,8 +11,8 @@ export const footerInfo: {
   business: FooterField[];
   contact: FooterField[];
   policies: FooterLink[];
-  /** 푸터 맨 아래 왼쪽: 만든 사람·만든 계기·저작권 연도 */
-  credit: { maker: string; project: string; copyrightYear: string };
+  /** 푸터 맨 아래 왼쪽: 만든 사람·저작권 연도 (이메일은 contact의 이메일을 같이 표시한다) */
+  credit: { maker: string; copyrightYear: string };
   /** 푸터 맨 아래 오른쪽 FAMILY SITE 목록 (새 탭으로 열린다) */
   familySites: FooterLink[];
 } = {
@@ -27,7 +27,7 @@ export const footerInfo: {
     { label: "이용약관", href: "/terms" },
     { label: "개인정보처리방침", href: "/privacy" },
   ],
-  credit: { maker: "조혜진", project: "2026 웹페이지 만들기 수업", copyrightYear: "2026" },
+  credit: { maker: "조혜진", copyrightYear: "2026" },
   familySites: [
     { label: "원클릭에이아이", href: "https://oneclickai.co.kr" },
     { label: "트립다트", href: "https://tripdart.kr" },

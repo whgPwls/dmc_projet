@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { siteConfig } from "@/lib/site";
 import { liveCategories } from "@/data/categories";
-import { footerInfo, type FooterLink } from "@/data/footer";
+import { footerInfo, footerValue, type FooterLink } from "@/data/footer";
 import { Container } from "@/components/ui/Container";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { FamilySite } from "./FamilySite";
@@ -26,6 +26,7 @@ function MaybeLink({ link, className = linkClass }: { link: FooterLink; classNam
 
 export function Footer() {
   const { credit, familySites } = footerInfo;
+  const email = footerValue("이메일");
   const guide: FooterLink[] = [
     { label: "사이트 소개", href: "/about" },
     { label: "데이터 출처와 기준", href: "/about/data" },
@@ -105,7 +106,14 @@ export function Footer() {
             <span>
               <span className="text-white/40">만든 사람</span> {credit.maker}
             </span>
-            <span>{credit.project}</span>
+            {email && (
+              <span>
+                <span className="text-white/40">이메일</span>{" "}
+                <a href={`mailto:${email}`} className="transition-colors hover:text-white">
+                  {email}
+                </a>
+              </span>
+            )}
           </p>
           <p className="text-white/40">
             © {credit.copyrightYear} {siteConfig.name}. All rights reserved.
