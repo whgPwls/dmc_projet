@@ -1,17 +1,9 @@
-import { ArrowUpRight } from "lucide-react";
-import { costLabels, estimateTripCost, type CostKey, type DestinationCosts } from "@/data/travel/details";
+import { costLabels, estimateTripCost, type DestinationCosts } from "@/data/travel/details";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { nightsLabel, wonRange } from "@/lib/format";
-import { siteConfig } from "@/lib/site";
 
 const tones = ["bg-ink", "bg-ink/65", "bg-ink/40", "bg-ink/20"];
-
-/** 항공권·숙소 항목에만 제휴 예약 링크를 붙인다 (lib/site.ts bookingLinks) */
-const bookingLinkFor: Partial<Record<CostKey, string>> = {
-  flight: siteConfig.bookingLinks.flight,
-  stay: siteConfig.bookingLinks.stay,
-};
 
 /** 1인 기준 항목별 비용과 합계. 막대는 각 항목 범위의 중간값 비율이다. */
 export function CostBreakdown({ costs, nights }: { costs: DestinationCosts; nights: number }) {
@@ -60,17 +52,6 @@ export function CostBreakdown({ costs, nights }: { costs: DestinationCosts; nigh
                   {unit} {wonRange(i.unit)}
                   {i.multiplier > 1 && ` × ${i.multiplier}`}
                   {!allSample && <SourceNote data={costs[i.key]} className="mt-1.5" />}
-                  {bookingLinkFor[i.key] && (
-                    <a
-                      href={bookingLinkFor[i.key]}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-2 inline-flex h-8 items-center gap-1 rounded-full bg-ink px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-black"
-                    >
-                      예약하러 가기
-                      <ArrowUpRight aria-hidden size={14} />
-                    </a>
-                  )}
                 </td>
                 <td className="py-3.5 text-right font-semibold whitespace-nowrap tabular-nums">{wonRange(i.total)}</td>
               </tr>

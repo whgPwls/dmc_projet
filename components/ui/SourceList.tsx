@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import type { Sourced } from "@/lib/types/common";
 import { DataStatusBadge } from "./DataStatusBadge";
 
@@ -16,8 +17,15 @@ export function SourceList({ items, className = "" }: { items: Sourced<unknown>[
             <span key={s.name}>
               {idx > 0 && " · "}
               {s.url ? (
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-0.5 font-semibold text-accent-ink underline decoration-accent/40 underline-offset-2 transition-colors hover:decoration-accent-ink"
+                >
                   {s.name}
+                  <ArrowUpRight aria-hidden size={12} strokeWidth={2.5} className="shrink-0" />
+                  <span className="sr-only">(새 창)</span>
                 </a>
               ) : (
                 s.name
