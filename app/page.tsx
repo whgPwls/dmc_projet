@@ -43,9 +43,9 @@ export default function Home() {
         }}
       />
       <Hero />
+      <FeatureShowcase />
       <ConditionShortcuts />
       <PopularDestinations />
-      <FeatureShowcase />
       <TodayChoice />
     </>
   );

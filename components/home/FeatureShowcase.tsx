@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Search } from "lucide-react";
 import { heroQuery } from "@/data/home";
 import { costLabels, estimateTripCost, getDestination, type CostKey, type Destination } from "@/data/travel/details";
 import { manwon, nightsLabel } from "@/lib/format";
@@ -7,7 +8,8 @@ import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SimMock } from "./SimMock";
 
-/* 미리보기는 실제 여행지 데이터(추정 경비·조건 일치도)로 계산한다. 각 기능 페이지와 같은 계산식을 쓴다. */
+/* 홈 "How it works": 사이트를 쓰는 순서(조건 입력 → 추천 → 비교 → 시뮬레이션)를 단계별 미리보기 화면과 함께 보여준다.
+   미리보기는 실제 여행지 데이터(추정 경비·조건 일치도)로 계산한다. 각 기능 페이지와 같은 계산식을 쓴다. */
 
 const mockFrame = "rounded-card border border-line bg-surface p-5";
 
@@ -82,33 +84,67 @@ function MatchMock() {
   );
 }
 
+/** 조건 입력 미리보기: 홈 검색 바의 기본 조건 */
+function InputMock() {
+  const q = parseRecommendQuery({});
+  const fields = [
+    { label: heroQuery.people.label, value: optionLabel(heroQuery.people, q.people) },
+    { label: heroQuery.companion.label, value: optionLabel(heroQuery.companion, q.with) },
+    { label: heroQuery.nights.label, value: nightsLabel(q.nights) },
+    { label: heroQuery.budget.label, value: optionLabel(heroQuery.budget, q.budget) },
+    { label: heroQuery.focus.label, value: optionLabel(heroQuery.focus, q.focus) },
+  ];
+  return (
+    <div className={mockFrame} aria-hidden>
+      <div className="grid grid-cols-2 gap-1.5">
+        {fields.map((f, i) => (
+          <div key={f.label} className={`rounded-ui border border-line px-3 py-2 ${i === fields.length - 1 ? "col-span-2" : ""}`}>
+            <p className="text-[10px] text-muted">{f.label}</p>
+            <p className="mt-0.5 text-[13px] font-semibold">{f.value}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex h-9 items-center justify-center gap-1.5 rounded-ui bg-ink text-[12px] font-semibold text-white">
+        <Search size={14} strokeWidth={2.25} />
+        여행지 찾기
+      </div>
+    </div>
+  );
+}
+
 /** 시뮬레이션 미리보기: 오사카 3박 4일 1인(2인 1실) 추정 경비 */
 const SIM_DEST: Destination = getDestination("osaka")!;
 
-const features = [
+/** 이용 순서. 위에서 아래(모바일), 왼쪽에서 오른쪽(데스크톱)으로 이어진다. */
+const steps = [
   {
-    no: "01",
-    en: "Compare",
-    title: "나란히 비교하기",
-    body: "최대 3곳을 골라 항공·숙박·식비 등 해외여행 경비를 막대로 나란히 비교합니다. 표를 읽지 않아도 차이가 보입니다.",
-    href: "/travel/compare",
-    cta: "여행지 비교",
-    mock: <CompareMock />,
+    en: "Input",
+    title: "조건 넣기",
+    body: "인원·동행·기간·예산·여행 목적을 고르고 여행지 찾기를 누르세요. 바로 위 검색 바에서 시작합니다.",
+    href: "#hero-title",
+    cta: "조건 넣으러 가기",
+    mock: <InputMock />,
   },
   {
-    no: "02",
     en: "Match",
-    title: "조건 일치도 확인",
-    body: "예산·기간·선호를 넣으면 입력 조건과 가장 가까운 여행지부터 보여줍니다. 조건을 바꾸면 순서도 바뀝니다.",
+    title: "추천 확인",
+    body: "입력 조건과 가장 가까운 여행지부터 일치도 순으로 보여줍니다. 조건을 바꾸면 순서도 바뀝니다.",
     href: "/travel/recommend",
     cta: "조건으로 찾기",
     mock: <MatchMock />,
   },
   {
-    no: "03",
+    en: "Compare",
+    title: "나란히 비교",
+    body: "마음에 드는 곳을 최대 3곳까지 골라 항공·숙박·식비를 막대로 나란히 비교합니다.",
+    href: "/travel/compare",
+    cta: "여행지 비교",
+    mock: <CompareMock />,
+  },
+  {
     en: "Simulate",
-    title: "예산으로 직접 구성",
-    body: "숙소·교통·식사 수준을 바꿔가며 여행 예산을 계산하면 남은 금액이 바로 바뀝니다. 지금 여기서 숙소를 눌러보세요.",
+    title: "예산 맞추기",
+    body: "숙소·교통·식사 수준을 바꿔가며 남은 금액을 확인합니다. 지금 여기서 숙소를 눌러보세요.",
     href: "/travel/simulate",
     cta: "시뮬레이션 해보기",
     mock: (
@@ -124,7 +160,7 @@ const features = [
 export function FeatureShowcase() {
   return (
     <section aria-labelledby="feature-title" className="border-t border-line bg-surface">
-      <Container className="py-20 lg:py-28">
+      <Container className="pt-12 pb-20 lg:pt-16 lg:pb-28">
         <Reveal className="grid gap-6 lg:grid-cols-[1.25fr_1fr] lg:items-end">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">How it works</p>
@@ -135,30 +171,46 @@ export function FeatureShowcase() {
             </h2>
           </div>
           <p className="max-w-sm text-[15px] leading-7 text-muted lg:justify-self-end">
-            보고, 비교하고, 넣어보는 세 단계로 선택지를 좁혀갑니다.
+            조건을 넣고, 추천을 보고, 비교하고, 예산에 맞춰보는 네 단계로 선택지를 좁혀갑니다.
           </p>
         </Reveal>
 
-        <ol className="mt-12 grid gap-12 border-t border-ink pt-8 lg:grid-cols-3 lg:gap-10">
-          {features.map((f, idx) => (
-            <li key={f.no}>
+        <ol className="mt-12 grid gap-12 md:grid-cols-2 md:gap-x-8 lg:grid-cols-4 lg:gap-x-6">
+          {steps.map((s, idx) => (
+            <li key={s.en}>
               <Reveal delay={idx * 100} className="flex h-full flex-col">
-                <p className="flex items-baseline gap-2 text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
-                  <span className="tabular-nums text-ink">{f.no}</span>
-                  {f.en}
+                {/* 단계 표시: 번호 원 + 다음 단계로 이어지는 선 */}
+                <div className="flex items-center gap-3" aria-hidden>
+                  <span
+                    className={`grid size-9 shrink-0 place-items-center rounded-full text-[14px] font-bold tabular-nums ${
+                      idx === 0 ? "bg-accent text-white" : "bg-ink text-white"
+                    }`}
+                  >
+                    {idx + 1}
+                  </span>
+                  {idx < steps.length - 1 && (
+                    <span className="hidden h-px flex-1 bg-ink/20 lg:flex lg:items-center lg:justify-end">
+                      <span className="-mr-0.5 text-[12px] leading-none text-ink/40">▶</span>
+                    </span>
+                  )}
+                </div>
+                <p className="mt-5 text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+                  <span className="sr-only">{idx + 1}단계 · </span>Step {idx + 1} · {s.en}
                 </p>
-                <h3 className="mt-2 text-[22px] font-bold tracking-[-0.03em]">{f.title}</h3>
-                <p className="mt-2 text-[14px] leading-6 text-muted">{f.body}</p>
-                <div className="mt-6 flex-1">{f.mock}</div>
-                <Link href={f.href} className="group mt-5 inline-flex w-fit items-center text-[14px] font-semibold">
-                  <span className="underline-offset-4 group-hover:underline">{f.cta}</span>
-                  <span aria-hidden className="ml-1.5 transition-transform group-hover:translate-x-0.5">→</span>
+                <h3 className="mt-1.5 text-[22px] font-bold tracking-[-0.03em]">{s.title}</h3>
+                <p className="mt-2 text-[14px] leading-6 text-muted">{s.body}</p>
+                <div className="mt-6 flex-1">{s.mock}</div>
+                <Link href={s.href} className="group mt-5 inline-flex w-fit items-center text-[14px] font-semibold">
+                  <span className="underline-offset-4 group-hover:underline">{s.cta}</span>
+                  <span aria-hidden className="ml-1.5 transition-transform group-hover:translate-x-0.5">
+                    {idx === 0 ? "↑" : "→"}
+                  </span>
                 </Link>
               </Reveal>
             </li>
           ))}
         </ol>
-        <p className="mt-8 text-[11px] text-muted">
+        <p className="mt-10 text-[11px] text-muted">
           미리보기의 금액과 일치도는 여행지별 추정 경비로 계산한 값입니다. 출처와 계산 방식은{" "}
           <Link href="/about/data" className="underline underline-offset-2 hover:text-ink">
             데이터 출처와 기준
