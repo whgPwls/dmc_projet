@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { MapPin, UtensilsCrossed } from "lucide-react";
 import { notFound } from "next/navigation";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
@@ -9,6 +10,7 @@ import { heroQuery } from "@/data/home";
 import { destinationSummaries, getArea, getDestinationImage, type DestinationSummary } from "@/data/travel/destinations";
 import { destinationDetails, estimateTripCost, flightBasis, getDestination, isIndexable, type Destination } from "@/data/travel/details";
 import { destinationGuides } from "@/data/travel/guides";
+import { getSpotImage } from "@/data/travel/spot-images";
 import { scoreCriteria, SCORE_DISCLAIMER } from "@/data/score-criteria";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
@@ -381,18 +383,32 @@ export default async function DestinationPage({ params, searchParams }: PageProp
         <Section id="food" no={no("food")} title="대표 음식과 볼거리">
           <div className="grid gap-10 sm:grid-cols-2">
             {[
-              { heading: "먹어볼 것", items: d.foods },
-              { heading: "가볼 곳", items: d.highlights },
+              { heading: "먹어볼 것", items: d.foods, Icon: UtensilsCrossed },
+              { heading: "가볼 곳", items: d.highlights, Icon: MapPin },
             ].map((group) => (
               <div key={group.heading}>
                 <h3 className="border-b border-ink pb-3 text-[13px] font-semibold tracking-[0.08em] text-muted">{group.heading}</h3>
                 <ul className="divide-y divide-line">
-                  {group.items.map((i) => (
-                    <li key={i.name} className="py-4">
-                      <p className="text-[17px] font-bold tracking-[-0.02em]">{i.name}</p>
-                      <p className="mt-1 text-[14px] text-muted">{i.note}</p>
-                    </li>
-                  ))}
+                  {group.items.map((i) => {
+                    const photo = getSpotImage(slug, i.name);
+                    return (
+                      <li key={i.name} className="flex gap-4 py-4">
+                        {/* 사진이 없는 항목은 같은 크기의 아이콘 자리로 줄을 맞춘다 */}
+                        <div className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-ui bg-subtle sm:w-32">
+                          {photo ? (
+                            <Image src={photo.src} alt={photo.alt} fill sizes="128px" className="object-cover" />
+                          ) : (
+                            <group.Icon aria-hidden size={22} strokeWidth={1.75} className="absolute inset-0 m-auto text-ink/25" />
+                          )}
+                        </div>
+                        <div className="min-w-0 self-center">
+                          <p className="text-[17px] font-bold tracking-[-0.02em]">{i.name}</p>
+                          <p className="mt-1 text-[14px] text-muted">{i.note}</p>
+                          {photo && <PhotoCredit credit={photo.credit} className="mt-1.5 block truncate text-[11px] text-muted/80" />}
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}
