@@ -70,7 +70,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const { q } = await searchParams;
   const query = typeof q === "string" ? q.trim().slice(0, 100) : "";
   const r = query ? search(query) : undefined;
-  const total = r ? r.destinations.length + r.spend.length + r.pages.length : 0;
+  const total = r ? r.destinations.length + r.pages.length : 0;
   const chips = r ? conditionChips(r.conditions) : [];
 
   return (
@@ -119,11 +119,6 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
             <ButtonLink href={recommendHref(r.conditions)} variant="accent">
               이 조건으로 여행지 찾기
             </ButtonLink>
-            {r.conditions.budget && (
-              <ButtonLink href={`/spend/simulate?budget=${r.conditions.budget}`} variant="ghost">
-                {manwon(r.conditions.budget)}원으로 할 수 있는 것
-              </ButtonLink>
-            )}
           </div>
         </section>
       )}
@@ -131,7 +126,6 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
       {r && (
         <>
           <ResultGroup id="dest-title" title="여행지" hits={r.destinations} />
-          <ResultGroup id="spend-title" title="소비 정보" hits={r.spend} />
           <ResultGroup id="pages-title" title="도구·안내" hits={r.pages} />
         </>
       )}

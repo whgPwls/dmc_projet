@@ -17,7 +17,7 @@ export function SearchBar({
   return (
     <Form action="/search" role="search" className={`relative ${className}`}>
       <label htmlFor={id} className="sr-only">
-        여행지·소비 정보 검색
+        여행지 정보 검색
       </label>
       <Search
         aria-hidden

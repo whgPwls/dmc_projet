@@ -6,7 +6,6 @@ import { Hero } from "@/components/home/Hero";
 import { ConditionShortcuts } from "@/components/home/ConditionShortcuts";
 import { PopularDestinations } from "@/components/home/PopularDestinations";
 import { FeatureShowcase } from "@/components/home/FeatureShowcase";
-import { TodayChoice } from "@/components/home/TodayChoice";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = pageMetadata({
@@ -46,7 +45,6 @@ export default function Home() {
       <FeatureShowcase />
       <ConditionShortcuts />
       <PopularDestinations />
-      <TodayChoice />
     </>
   );
 }

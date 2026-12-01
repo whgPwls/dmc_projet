@@ -49,7 +49,7 @@ export function Footer() {
       </div>
 
       {/* 브랜드 + 메뉴 */}
-      <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+      <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
         <p className="max-w-sm text-[14px] leading-6 text-white/55 sm:col-span-2 lg:col-span-1">{siteConfig.description}</p>
 
         {liveCategories.map((c) => (

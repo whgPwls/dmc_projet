@@ -1,5 +1,3 @@
-import type { IconKey } from "./categories";
-
 /**
  * 홈 Hero 문장형 조건 입력의 선택지. /travel/recommend 쿼리로 전달된다.
  * budget은 일행 전체의 총예산이다 (1인 예산 = budget / people).
@@ -87,15 +85,3 @@ export const heroQuery = {
     ],
   },
 } as const;
-
-/** 홈 "오늘의 선택" — 사용자가 고르는 질문. 금액은 사용자가 가정하는 예산이며 가격 정보가 아니다. */
-export const todayChoice = {
-  budget: 1_000_000,
-  question: "100만원이 있다면?",
-  options: [
-    { key: "travel", label: "여행", hint: "며칠, 어디까지 갈 수 있을까", icon: "travel" },
-    { key: "electronics", label: "전자제품", hint: "어떤 급의 제품을 고를 수 있을까", icon: "electronics" },
-    { key: "living", label: "자취", hint: "몇 달의 생활비가 될까", icon: "living" },
-    { key: "hobby", label: "취미", hint: "얼마나 오래 즐길 수 있을까", icon: "hobby" },
-  ] satisfies { key: string; label: string; hint: string; icon: IconKey }[],
-};

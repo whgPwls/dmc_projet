@@ -25,8 +25,6 @@ const staticPaths: { path: string; priority: number; lastModified?: string }[] =
   { path: "/travel", priority: 0.9, lastModified: latest(TRAVEL_DATA_UPDATED, TRAVEL_PAGES_UPDATED) },
   { path: "/travel/compare", priority: 0.7, lastModified: latest(TRAVEL_DATA_UPDATED, TRAVEL_PAGES_UPDATED) },
   { path: "/travel/simulate", priority: 0.7, lastModified: latest(TRAVEL_DATA_UPDATED, TRAVEL_PAGES_UPDATED) },
-  { path: "/spend", priority: 0.8, lastModified: "2026-11-02" },
-  { path: "/spend/simulate", priority: 0.7, lastModified: "2026-11-02" },
   { path: "/about", priority: 0.4, lastModified: "2026-11-30" },
   { path: "/about/data", priority: 0.3, lastModified: "2026-11-30" },
   { path: "/contact", priority: 0.3, lastModified: "2026-11-02" },

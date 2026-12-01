@@ -1,12 +1,11 @@
 import { heroQuery } from "@/data/home";
-import { hobbyOptions, livingOptions, productGroups, spendGuides } from "@/data/spend";
 import { destinationSummaries } from "@/data/travel/destinations";
 import { destinationDetails } from "@/data/travel/details";
 
 /**
  * 사이트 내부 검색 (/search). 데이터가 코드에 있으므로 서버에서 바로 찾는다.
  * 1) 검색어에서 금액·일정·인원·동행·목적 조건을 읽어 조건 찾기 링크를 만들고
- * 2) 나머지 단어로 여행지·소비 정보·페이지를 찾는다 (모든 단어가 들어 있어야 일치).
+ * 2) 나머지 단어로 여행지·페이지를 찾는다 (모든 단어가 들어 있어야 일치).
  */
 
 type Companion = (typeof heroQuery.companion.options)[number]["value"];
@@ -177,52 +176,11 @@ function searchDestinations(words: string[], c: ParsedConditions): SearchHit[] {
   });
 }
 
-function searchSpend(words: string[]): SearchHit[] {
-  if (!words.length) return [];
-  const hits: SearchHit[] = [];
-  const add = (href: string, title: string, eyebrow: string, description: string, fields: Field[]) => {
-    const hit = scoreFields(fields, words);
-    if (hit) hits.push({ href, title, eyebrow, description, ...hit });
-  };
-
-  for (const g of spendGuides) {
-    add(`/spend#${g.key}`, `${g.label} — ${g.question}`, "소비 가이드", g.intro, [
-      { text: g.label, weight: 10 },
-      { text: "소비 예산 비용", weight: 2 },
-      ...g.drivers.map((d) => ({ label: "비용 요인", text: d.title, weight: 3 })),
-      { text: g.intro, weight: 1 },
-    ]);
-  }
-  for (const o of livingOptions) {
-    add("/spend#living", `${o.name} 월 생활비`, "자취", o.note, [
-      { text: o.name, weight: 8 },
-      { text: "자취 원룸 월세 생활비", weight: 5 },
-      ...o.items.map((i) => ({ label: "항목", text: i.label, weight: 3 })),
-    ]);
-  }
-  for (const p of productGroups) {
-    add("/spend#electronics", `${p.name} 등급별 가격대`, "전자제품", p.tiers.map((t) => `${t.name}: ${t.use}`).join(" / "), [
-      { text: p.name, weight: 10 },
-      { text: "전자제품", weight: 4 },
-      ...p.tiers.map((t) => ({ label: "등급", text: `${t.name} ${t.use}`, weight: 3 })),
-    ]);
-  }
-  for (const h of hobbyOptions) {
-    add("/spend#hobby", `${h.name} 시작 비용과 월 비용`, "취미", h.note, [
-      { text: h.name, weight: 10 },
-      { text: "취미 운동", weight: 4 },
-      { label: "구성", text: `${h.note} ${h.setup.note ?? ""}`, weight: 2 },
-    ]);
-  }
-  return hits;
-}
-
 const pages: { href: string; title: string; description: string; keywords: string }[] = [
   { href: "/travel", title: "여행지 둘러보기", description: "여행지별 1인 예상 경비와 좋은 시기를 한눈에", keywords: "여행지 목록 해외여행 전체" },
   { href: "/travel/recommend", title: "조건으로 찾기", description: "예산·기간·동행·목적에 맞는 여행지 찾기", keywords: "추천 조건 예산 여행 찾기" },
   { href: "/travel/compare", title: "여행지 비교", description: "최대 3곳을 나란히 비교", keywords: "비교 vs 어디가 나을까" },
   { href: "/travel/simulate", title: "여행 경비 시뮬레이션", description: "항공·숙소·식사 수준별 총경비 계산", keywords: "시뮬레이션 경비 계산 비용 예산 항공권 숙소" },
-  { href: "/spend/simulate", title: "이 돈으로?", description: "같은 예산으로 여행·자취·전자제품·취미 비교", keywords: "소비 시뮬레이션 예산 돈 비교" },
   { href: "/about/data", title: "데이터 출처와 기준", description: "가격·날씨 데이터 상태와 평가 기준", keywords: "데이터 출처 기준 샘플 날씨 기상청 지표 일치도" },
   { href: "/about", title: "사이트 소개", description: "만든 이유와 콘텐츠 원칙", keywords: "소개 운영 원칙" },
   { href: "/contact", title: "문의하기", description: "오류 제보·제휴 문의", keywords: "문의 연락 이메일 제보 오류" },
@@ -250,7 +208,7 @@ const byScore = (a: SearchHit, b: SearchHit) => b.score - a.score;
  * "카이로"·"상하이"처럼 원래 단어로 결과가 나오면 그대로 둔다.
  */
 function resolveWord(w: string): string {
-  const hits = searchDestinations([w], {}).length + searchSpend([w]).length + searchPages([w]).length;
+  const hits = searchDestinations([w], {}).length + searchPages([w]).length;
   if (hits > 0) return w;
   const stem = trimSuffix(w);
   return stem || w;
@@ -269,7 +227,6 @@ export function search(query: string) {
     conditions,
     hasConditions,
     destinations: destWords.length || conditions.focus ? searchDestinations(destWords, conditions).sort(byScore) : [],
-    spend: searchSpend(rest).sort(byScore),
     pages: searchPages(rest).sort(byScore),
   };
 }

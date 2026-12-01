@@ -122,7 +122,7 @@ export function advisoryGuide(a: TravelAdvisory): string {
 }
 
 /**
- * 추천에 넣을 수 있는 여행지인지. 2단계 이상·특별여행주의보 지역은 조건 찾기·소비 시뮬레이션·비슷한 여행지·홈 추천에서 뺀다.
+ * 추천에 넣을 수 있는 여행지인지. 2단계 이상·특별여행주의보 지역은 조건 찾기·비슷한 여행지·홈 추천에서 뺀다.
  * (상세 페이지·목록·검색·비교에서는 경보 표시와 함께 계속 볼 수 있다)
  */
 export function isRecommendable(slug: DestinationImageKey): boolean {

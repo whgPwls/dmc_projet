@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { scoreCriteria, scoreLabel } from "@/data/score-criteria";
-import { spendSourced } from "@/data/spend";
 import { destinationDetails } from "@/data/travel/details";
 import { WEIGHTS, companionAxis } from "@/lib/recommend";
 import { Container } from "@/components/ui/Container";
@@ -14,7 +13,7 @@ import type { DataStatus, Sourced } from "@/lib/types/common";
 export const metadata: Metadata = pageMetadata({
   title: "데이터 출처와 기준",
   description:
-    "WHERE TO?에 표시되는 여행 경비·날씨·소비 가격의 출처와 산정 방법, 데이터 상태 구분, 편집자 참고 지표(1~5)와 조건 일치도 계산 방식을 안내합니다.",
+    "WHERE TO?에 표시되는 여행 경비·날씨의 출처와 산정 방법, 데이터 상태 구분, 편집자 참고 지표(1~5)와 조건 일치도 계산 방식을 안내합니다.",
   path: "/about/data",
 });
 
@@ -33,7 +32,7 @@ const statusRows: { status: DataStatus; body: string }[] = [
   },
 ];
 
-/** 경비·시간 산정 방법 (data/travel/details.ts, data/spend.ts의 조사 방식과 맞춘다) */
+/** 경비·시간 산정 방법 (data/travel/details.ts의 조사 방식과 맞춘다) */
 const methods: { title: string; body: string }[] = [
   {
     title: "항공권",
@@ -53,15 +52,11 @@ const methods: { title: string; body: string }[] = [
   },
   {
     title: "비행시간·공항 교통",
-    body: "비행시간은 항공사 시간표 또는 가격 비교 사이트의 직항 평균 소요시간입니다. 인천 출발 직항이 없는 곳은 대표 경유지를 밝히고 1회 경유를 포함한 총 소요시간으로 표시합니다. 여행지마다 외교부 해외안전여행의 여행경보 단계를 확인한 날짜, 외교부 페이지 링크와 함께 표시하며, 2단계 이상이나 특별여행주의보 지역은 목록·비교 화면에 따로 표시하고, 조건 찾기·소비 시뮬레이션·비슷한 여행지 등 추천에서는 제외합니다. 공항에서 시내까지는 철도·공항 운영사의 공식 안내를 우선했고, 공식 안내가 없으면 여행 가이드를 쓰고 ‘추정’으로 표시합니다.",
+    body: "비행시간은 항공사 시간표 또는 가격 비교 사이트의 직항 평균 소요시간입니다. 인천 출발 직항이 없는 곳은 대표 경유지를 밝히고 1회 경유를 포함한 총 소요시간으로 표시합니다. 여행지마다 외교부 해외안전여행의 여행경보 단계를 확인한 날짜, 외교부 페이지 링크와 함께 표시하며, 2단계 이상이나 특별여행주의보 지역은 목록·비교 화면에 따로 표시하고, 조건 찾기·비슷한 여행지 등 추천에서는 제외합니다. 공항에서 시내까지는 철도·공항 운영사의 공식 안내를 우선했고, 공식 안내가 없으면 여행 가이드를 쓰고 ‘추정’으로 표시합니다.",
   },
   {
     title: "환율",
     body: "외화 금액은 조사일 기준 환율(은행 매매기준율·유럽중앙은행 기준환율 또는 환율 집계 사이트 x-rates·ExchangeRate-API)로 원화로 환산했습니다. 적용한 환율은 각 항목의 계산 메모에 남겨 둡니다.",
-  },
-  {
-    title: "소비 비교",
-    body: "자취 비용은 국토교통부 실거래가 집계·부동산 플랫폼 리포트·통계청 1인가구 통계, 전자제품은 제조사 출고가, 취미는 공공 체육시설·업체의 공개 요금표와 공식 판매 가격을 근거로 했습니다.",
   },
 ];
 
@@ -72,8 +67,7 @@ const travelSourced: Sourced<unknown>[] = Object.values(destinationDetails).flat
   ...Object.values(d.costs),
   ...(d.weather ? [d.weather] : []),
 ]);
-const spendSourcedList: Sourced<unknown>[] = Object.values(spendSourced).flat();
-const allSourced: Sourced<unknown>[] = [...travelSourced, ...spendSourcedList];
+const allSourced = travelSourced;
 const destinationCount = Object.keys(destinationDetails).length;
 const sampleCount = allSourced.filter((x) => x.status === "sample").length;
 const lastRetrieved = allSourced.flatMap((x) => (x.source ? [x.source.retrievedAt] : [])).sort().at(-1);
@@ -100,7 +94,7 @@ export default function AboutDataPage() {
         </ul>
         <p className="mt-5 rounded-ui bg-subtle px-5 py-4 text-[14px] leading-6">
           <strong className="font-semibold">현재 상태:</strong> 여행지 {destinationCount}곳의 경비·비행시간·공항 교통·날씨 값{" "}
-          {travelSourced.length}개와 소비 비교 값 {spendSourcedList.length}개, 모두 {allSourced.length}개 중{" "}
+          {allSourced.length}개 중{" "}
           {sampleCount > 0 ? (
             <>
               <strong className="font-semibold">{sampleCount}개</strong>가 아직 샘플이고 나머지는 출처와 조사일이 붙어 있습니다.
