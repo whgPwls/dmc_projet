@@ -1,36 +1,140 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WHERE TO? — 조건으로 고르는 해외여행지
 
-## Getting Started
+> 어디로 갈지 고민될 때, 조건부터 넣어보세요.
 
-First, run the development server:
+**🔗 사이트 바로가기: [www.whereto.co.kr](https://www.whereto.co.kr)**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+예산·여행 기간·인원·여행 목적을 넣으면 **해외여행지 100곳** 가운데 조건에 맞는 곳을 추천하고,
+1인·일행 전체 예상 경비와 월별 날씨, 비행시간, 공항에서 시내까지 가는 법을 한 번에 보여 주는 한국어 여행 정보 사이트입니다.
+
+![메인 화면 — 조건 검색](docs/screenshots/home.jpg)
+
+<br>
+
+## 이 사이트의 장점
+
+### 1. 여행지 100곳을 같은 기준으로 비교
+
+여행지마다 출처가 제각각이면 숫자를 나란히 놓아도 비교가 되지 않습니다.
+WHERE TO?는 100곳 모두 **같은 방법**으로 조사해서, 어느 여행지끼리 비교해도 의미가 있습니다.
+
+| 항목 | 기준 | 주요 출처 |
+|---|---|---|
+| 항공권 | 인천 출발 왕복 '일반적인 금액' 범위 | KAYAK 노선 페이지 |
+| 숙박 | 3성급 호텔 평균 요금, 2인 1실의 1인 몫 | KAYAK · HotelsCombined · Trip.com |
+| 식비 | 하루 세 끼 (저가 식당 ~ 중급 식당 포함) | Numbeo 도시별 생활비 |
+| 교통·관광 | 대중교통 1일 + 대표 명소 입장료 | 각 도시 교통공사 · 명소 공식 요금표 |
+| 날씨 | 월별 최고·최저 기온, 강수량 (1991~2020 평년값) | 각국 공식 기상청 (일본 JMA, 대만 CWA, 미국 NOAA 등) |
+| 여행 안전 | 국가·지역별 여행경보 단계 | 외교부 해외안전여행 |
+
+### 2. 출처 클릭 한 번에 최신 가격 확인·예약까지
+
+- 사이트의 **모든 숫자에 출처 링크**가 붙어 있습니다.
+- 출처에서 직접 확인한 값은 `출처 확인`, 출처를 바탕으로 계산한 값은 `추정`으로 구분해 표시합니다.
+- 항공권·숙소는 출처가 곧 가격 검색 사이트라서, 출처를 누르면 **바로 최신 가격을 확인하고 예약까지** 이어서 할 수 있습니다.
+- 어떻게 계산했는지, 어떤 값은 구하지 못했는지도 출처 메모에 그대로 남겨 두었습니다.
+
+<br>
+
+## 주요 기능
+
+### 🔍 조건 검색 · 추천
+인원·동행·기간·여행 시기·총예산·여행 목적을 고르면 **조건 일치도** 순으로 여행지를 추천합니다.
+순위마다 "이 순위인 이유"와 "아쉬운 점"을 함께 보여 줍니다.
+
+![조건 검색 결과](docs/screenshots/recommend.jpg)
+
+<details>
+<summary><b>조건 일치도 계산 방식 (100점 만점)</b></summary>
+
+| 항목 | 배점 | 계산 |
+|---|---|---|
+| 여행 목적 | 50 | 고른 목적(맛집·쇼핑·관광·자연·휴양) 지표 1~5를 5로 나눈 비율 |
+| 예산 여유 | 15 | 최대 경비까지 예산 안이면 60% + 남는 예산만큼 추가 |
+| 여행 시기 | 15 | 고른 달이 여행하기 좋은 달이면 만점, 바로 앞뒤 달이면 절반 |
+| 일정 | 10 | 여행지 추천 일정과 가까울수록 높음 |
+| 비행 부담 | 10 | 여행 일수 대비 비행시간이 짧을수록 높음 |
+
+- 여행 목적이나 여행 시기를 '상관없음'으로 고르면 그 항목을 빼고 나머지 점수를 100점으로 환산합니다.
+- 외교부 여행경보 2단계 이상 지역은 추천에서 제외합니다.
+
+</details>
+
+### 📍 여행지 상세
+여행지마다 예상 경비(항공·숙박·식비·교통), 월별 날씨표, 공항 → 시내 이동 방법, 대표 음식과 볼거리를 정리했습니다.
+일정(박 수)을 바꾸면 경비가 다시 계산됩니다.
+
+![여행지 상세 — 교토](docs/screenshots/detail.jpg)
+
+### ⚖️ 여행지 비교
+최대 3곳을 골라 경비·비행시간·좋은 시기·공항 교통을 나란히 비교합니다.
+
+![여행지 비교](docs/screenshots/compare.jpg)
+
+### 💰 예산 시뮬레이션
+여행지와 예산을 정하고 숙소·교통·식사 수준을 바꿔 가며 남는 금액을 확인합니다.
+
+### 📚 여행 가이드
+월별 추천 여행지, 비행시간별 여행지, 여행 목적별 여행지, 100만 원으로 갈 수 있는 여행지 등을 글로 정리했습니다.
+
+<br>
+
+## 수록 여행지 (100곳)
+
+| 권역 | 여행지 |
+|---|---|
+| 일본 | 도쿄, 오사카, 교토, 후쿠오카, 삿포로, 오키나와, 나고야, 히로시마, 나가사키, 가고시마, 다카마쓰 등 |
+| 중화권 | 타이베이, 가오슝, 타이중, 홍콩, 마카오, 상하이, 베이징, 칭다오, 다롄, 하얼빈, 청두, 시안, 구이린 등 |
+| 동남아 | 방콕, 치앙마이, 푸껫, 크라비, 파타야, 다낭, 하노이, 호치민, 나트랑, 달랏, 세부, 보홀, 씨엠립, 비엔티안·방비엥, 싱가포르, 쿠알라룸푸르, 페낭, 랑카위, 발리 등 |
+| 유럽 | 파리, 니스, 런던, 에든버러, 로마, 피렌체, 베네치아, 밀라노, 바르셀로나, 프라하, 뮌헨, 베를린, 두브로브니크, 아테네, 암스테르담 등 |
+| 미주·대양주 | 뉴욕, 로스앤젤레스, 호놀룰루, 마우이, 괌, 밴쿠버, 밴프, 시드니, 멜버른, 케언스, 오클랜드, 퀸스타운 등 |
+| 중동·기타 | 두바이, 이스탄불, 카이로, 마라케시, 몰디브, 울란바토르 등 |
+
+전체 목록은 [여행지 페이지](https://www.whereto.co.kr/travel)에서 볼 수 있습니다.
+
+<br>
+
+## 사진과 저작권
+
+- 여행지 대표 사진과 음식·볼거리 사진(702장)은 모두 **위키미디어 커먼즈의 자유 라이선스(CC BY · CC BY-SA · CC0 · 퍼블릭 도메인) 사진**입니다.
+- 사진마다 촬영자·라이선스·원본 링크를 사이트에 표시했습니다.
+- 데이터 출처와 계산 기준은 사이트의 [데이터 출처와 기준](https://www.whereto.co.kr/about/data) 페이지에 공개되어 있습니다.
+
+<br>
+
+## 기술 스택
+
+| 구분 | 사용 기술 |
+|---|---|
+| 프레임워크 | [Next.js](https://nextjs.org) 16 (App Router, 정적 생성) |
+| 언어 | TypeScript, React 19 |
+| 스타일 | Tailwind CSS v4, Pretendard 글꼴 |
+| 아이콘 | lucide-react |
+
+## 폴더 구조
+
+```
+app/            페이지 (메인, 여행지, 조건 검색, 비교, 시뮬레이션, 가이드 등)
+components/     화면 컴포넌트
+data/travel/    여행지 데이터 — 요약, 경비·날씨·교통(출처 포함), 여행경보, 사진 정보
+lib/            추천 점수 계산, 검색, 경비 계산 등
+public/images/  여행지 대표 사진, 음식·볼거리 사진
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 직접 실행해 보기
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+브라우저에서 [http://localhost:3000](http://localhost:3000)을 열면 됩니다.
 
-## Learn More
+<br>
 
-To learn more about Next.js, take a look at the following resources:
+## 참고
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- 가격은 **2026년 조사 기준 추정치**이며, 실제 요금은 날짜와 예약 시점에 따라 달라집니다. 조사일은 각 출처 옆에 표시되어 있습니다.
+- 여행지 지표(맛집·쇼핑·관광 등 1~5점)는 편집자 기준의 참고 지표입니다.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+문의: heajin0305@naver.com

@@ -24,8 +24,11 @@ function AdSlot({ slot, className }: { slot: string; className: string }) {
   const ref = useRef<HTMLModElement>(null);
 
   useEffect(() => {
-    // 이미 채워진 칸에 다시 push하면 AdSense가 오류를 낸다 (개발 모드에서 effect가 두 번 실행될 때 등)
-    if (!ref.current || ref.current.getAttribute("data-adsbygoogle-status")) return;
+    // 이미 채워진 칸에 다시 push하면 AdSense가 오류를 낸다 (개발 모드에서 effect가 두 번 실행될 때 등).
+    // AdSense가 data-adsbygoogle-status를 붙이기 전에 effect가 다시 돌 수 있으므로, push한 칸에는 직접 표시를 남긴다.
+    const el = ref.current;
+    if (!el || el.getAttribute("data-adsbygoogle-status") || el.dataset.pushed) return;
+    el.dataset.pushed = "1";
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch {
