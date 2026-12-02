@@ -1,5 +1,23 @@
+import { ArrowUpRight, Scale } from "lucide-react";
 import { Container } from "@/components/ui/Container";
+import { destinationSummaries } from "@/data/travel/destinations";
 import { QueryBuilder } from "./QueryBuilder";
+
+/** 조건 검색 바로 아래에 두는 사이트의 두 가지 장점. highlight는 제목에서 강조색으로 크게 보이는 부분 */
+const strengths = [
+  {
+    Icon: Scale,
+    highlight: `여행지 ${destinationSummaries.length}곳`,
+    title: "같은 기준으로 비교",
+    body: "항공권·숙박·식비·교통비와 월별 날씨를 모든 여행지에서 같은 방법으로 정리해, 나란히 놓고 비교해도 의미가 있습니다.",
+  },
+  {
+    Icon: ArrowUpRight,
+    highlight: "출처 클릭 한 번에",
+    title: "최신 가격 확인·예약까지",
+    body: "모든 숫자에 출처가 붙어 있고, 항공권·숙소는 출처를 누르면 바로 최신 가격을 확인하고 예약까지 이어서 할 수 있습니다.",
+  },
+];
 
 export function Hero() {
   return (
@@ -37,6 +55,25 @@ export function Hero() {
         <div className="mt-10 lg:mt-12">
           <QueryBuilder />
         </div>
+
+        <ul aria-label="WHERE TO?의 장점" className="mt-6 grid gap-3 sm:grid-cols-2 lg:mt-8 lg:gap-4">
+          {strengths.map(({ Icon, highlight, title, body }) => (
+            <li
+              key={title}
+              className="flex gap-4 rounded-card border border-accent/25 bg-accent-soft p-5 sm:p-6"
+            >
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-white shadow-sm">
+                <Icon aria-hidden size={22} strokeWidth={2.25} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[18px] leading-snug font-bold tracking-[-0.03em] sm:text-[20px]">
+                  <span className="text-accent-ink">{highlight}</span> {title}
+                </p>
+                <p className="mt-1.5 text-[14px] leading-6 text-ink/70">{body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </Container>
     </section>
   );
