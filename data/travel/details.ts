@@ -616,7 +616,7 @@ export const destinationDetails = {
       jma("도쿄", 44, 47662),
     ),
     bestMonths: [3, 4, 5, 10, 11],
-    seasonNote: "6~7월은 장마, 7~8월은 무덥고 습하며 9~10월은 태풍 영향이 있을 수 있습니다.",
+    seasonNote: "6~7월은 장마, 7~8월은 무덥고 습합니다. 9~10월은 월 강수량이 220mm 이상으로 가장 많고 태풍 영향이 있을 수 있지만, 10월은 낮 최고 22℃로 선선해 여행하기 좋은 편입니다.",
     transport: verified(
       [
         { route: "나리타공항 → 우에노", mode: "게이세이 스카이라이너", time: "최단 41분" },
@@ -3836,7 +3836,7 @@ export const destinationDetails = {
       "1991~2020",
     ),
     bestMonths: [5, 6, 9],
-    seasonNote: "평균 최고기온이 20~28도 안팎인 5·6·9월이 산행과 근교 여행에 쾌적하며, 4~5월은 월 강수량이 100mm 안팎으로 가장 많고 12~2월은 평균 최저기온이 영하 6~8도까지 내려갑니다.",
+    seasonNote: "평균 최고기온이 23~28도 안팎인 5·6·9월이 산행과 근교 여행에 쾌적합니다. 다만 4~5월은 월 강수량이 100mm 안팎으로 가장 많아 5월에는 비 소식이 잦고, 12~2월은 평균 최저기온이 영하 6~8도까지 내려갑니다.",
     transport: estimate(
       [
         { route: "공항 → 시내(라임베크 바티르 거리 방면)", mode: "시내버스 92번 (1회 120텡게, 오나이 교통카드·앱 결제)", time: "약 25분(교통 상황에 따라 더 걸림)" },
@@ -4501,7 +4501,7 @@ export const destinationDetails = {
       ref1120("네덜란드 기상청(KNMI) WMO 기후평년값 1991~2020 · 암스테르담 스히폴 공항 관측소 (NOAA NCEI 보관)", "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-6-WMO-Normals-9120/Netherlands/CSV/AmsterdamSchipholAp_06240.csv"),
     ),
     bestMonths: [5, 6, 7, 8, 9],
-    seasonNote: "6~9월은 낮 최고 19~23℃로 선선해 걷기 좋지만, 7~11월은 월 강수량이 80mm를 넘어 비가 잦습니다. 4~5월은 비가 가장 적은 편이고, 12~2월은 낮 최고 6~7℃로 춥고 흐립니다.",
+    seasonNote: "5~9월은 낮 최고 18~23℃로 걷기 좋은 시기입니다. 다만 7~9월은 월 강수량이 80~99mm로 비가 잦으니 우산을 챙기세요. 4월은 비가 가장 적지만 낮 최고 14℃로 쌀쌀하고, 12~2월은 낮 최고 6~7℃로 춥고 흐립니다.",
     transport: estimate(
       [
         { route: "스히폴 공항 → 암스테르담 중앙역", mode: "NS 열차 (편도 €4.90)", time: "약 17분" },
@@ -4565,7 +4565,7 @@ export const destinationDetails = {
       FLORENCE_WMO,
     ),
     bestMonths: [4, 5, 9, 10],
-    seasonNote: "분지라 여름이 더워 7~8월은 낮 최고 32℃ 안팎이고, 6월도 29℃까지 오릅니다. 4~5월과 9~10월이 낮 최고 20~27℃로 걷기 좋지만 10~11월은 비가 가장 많습니다. 12~2월은 아침 최저 2℃ 안팎으로 쌀쌀한 대신 관광객이 적습니다.",
+    seasonNote: "분지라 여름이 더워 7~8월은 낮 최고 32℃ 안팎이고, 6월도 29℃까지 오릅니다. 4~5월과 9~10월이 낮 최고 20~27℃로 걷기 좋은데, 10월부터 비가 늘어 10~11월 강수량이 가장 많으니 우산을 챙기세요. 12~2월은 아침 최저 2℃ 안팎으로 쌀쌀한 대신 관광객이 적습니다.",
     transport: estimate(
       [
         { route: "피렌체 공항 → 우니타(산타 마리아 노벨라역)", mode: "트램 T2 (시내 1회권 €2.00)", time: "약 20분" },
@@ -6437,7 +6437,7 @@ export function isIndexable(d: Destination): boolean {
   return costsReady && weatherReady && destinationGuides[d.slug] !== undefined;
 }
 
-/** sitemap·RSS에 내보내는 여행지. 색인 대상(isIndexable)만 포함한다. */
+/** sitemap에 내보내는 여행지. 색인 대상(isIndexable)만 포함한다. (RSS는 네이버 등록용으로 모든 여행지를 내보낸다: app/rss.xml/route.ts) */
 export function getIndexableDestinations(): Destination[] {
   return destinationSummaries
     .map((s) => ({ ...s, ...destinationDetails[s.slug] }))

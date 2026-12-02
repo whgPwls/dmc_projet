@@ -48,14 +48,25 @@ function parseBudget(raw: unknown): number {
 }
 
 export function parseRecommendQuery(sp: SearchParams): RecommendQuery {
+  const { people, with: companion } = matchCompanion(Number(pick(heroQuery.people, sp.people)), pick(heroQuery.companion, sp.with));
   return {
-    people: Number(pick(heroQuery.people, sp.people)),
+    people,
     budget: parseBudget(sp.budget),
     nights: Number(pick(heroQuery.nights, sp.nights)),
-    with: pick(heroQuery.companion, sp.with),
+    with: companion,
     focus: pick(heroQuery.focus, sp.focus),
     month: parseMonth(pick(heroQuery.month, sp.month)),
   };
+}
+
+/**
+ * 인원과 동행을 서로 맞춘다: "혼자"면 1명, 1명이면 "혼자".
+ * 주소를 직접 고쳐 둘이 어긋나면(예: 2명·혼자) "혼자"를 우선해 1명으로 계산한다. 검색 바(QueryBuilder)도 같은 규칙을 쓴다.
+ */
+export function matchCompanion(people: number, companion: Companion): { people: number; with: Companion } {
+  if (companion === "solo") return { people: 1, with: "solo" };
+  if (people === 1) return { people: 1, with: "solo" };
+  return { people, with: companion };
 }
 
 function parseMonth(v: (typeof heroQuery.month.options)[number]["value"]): number | null {

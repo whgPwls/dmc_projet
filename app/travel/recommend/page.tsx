@@ -221,7 +221,7 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
   const focusLabel = optionLabel(heroQuery.focus, q.focus);
   const total = matches.length + others.length;
   const excluded = destinationSummaries.filter((s) => !isRecommendable(s.slug));
-  // 맞는 곳이 3곳보다 적으면 조건을 조금 넘는 곳으로 채운다 (비교 페이지는 2곳 미만이면 기본 조합을 보여주므로)
+  // 맞는 곳이 3곳보다 적으면 조건을 조금 넘는 곳으로 채운다 (비교 페이지는 2곳 이상이어야 비교 표를 보여주므로)
   const compareIds = [...matches, ...others].slice(0, 3).map((r) => r.d.slug);
 
   return (

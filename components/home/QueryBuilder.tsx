@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Form from "next/form";
 import { Search } from "lucide-react";
 import { heroQuery } from "@/data/home";
@@ -18,6 +21,27 @@ export function QueryBuilder({
   initial?: Initial;
   submitLabel?: string;
 }) {
+  // 인원과 동행은 서로 맞춘다: "혼자"를 고르면 1명, 1명을 고르면 "혼자" (결과 페이지 계산도 같은 규칙, lib/recommend.ts matchCompanion)
+  const [people, setPeople] = useState(initial?.people ?? heroQuery.people.defaultValue);
+  const [companion, setCompanion] = useState(initial?.with ?? heroQuery.companion.defaultValue);
+  const linked: Partial<Record<Field["name"], { value: string; onValueChange: (v: string) => void }>> = {
+    people: {
+      value: people,
+      onValueChange: (v) => {
+        setPeople(v);
+        if (v === "1") setCompanion("solo");
+        else if (companion === "solo") setCompanion("friends");
+      },
+    },
+    with: {
+      value: companion,
+      onValueChange: (v) => {
+        setCompanion(v);
+        if (v === "solo") setPeople("1");
+        else if (people === "1") setPeople("2");
+      },
+    },
+  };
   return (
     <Form
       action="/travel/recommend"
@@ -33,6 +57,7 @@ export function QueryBuilder({
             options={f.options}
             defaultValue={initial?.[f.name] ?? f.defaultValue}
             allowCustomAmount={f.name === "budget"}
+            {...linked[f.name]}
           />
         ))}
         <button

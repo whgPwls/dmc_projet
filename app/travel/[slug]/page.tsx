@@ -297,7 +297,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
           )}
           <CostBreakdown costs={d.costs} nights={nights} />
           <div className="mt-6 flex flex-wrap gap-3">
-            <ButtonLink href={`/travel/simulate?dest=${d.slug}`}>내 예산으로 시뮬레이션</ButtonLink>
+            <ButtonLink href={`/travel/simulate?dest=${d.slug}&nights=${nights}`}>내 예산으로 시뮬레이션</ButtonLink>
             <ButtonLink
               href={`/travel/compare?ids=${[d.slug, ...others.slice(0, 2).map((o) => o.slug)].join(",")}&nights=${nights}`}
               variant="ghost"

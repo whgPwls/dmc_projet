@@ -12,7 +12,8 @@ export const heroQuery = {
       { value: "2", label: "2명" },
       { value: "3", label: "3명" },
       { value: "4", label: "4명" },
-      { value: "5", label: "5명 이상" },
+      { value: "5", label: "5명" },
+      { value: "6", label: "6명" },
     ],
   },
   budget: {
@@ -38,6 +39,7 @@ export const heroQuery = {
       { value: "2", label: "2박 3일" },
       { value: "3", label: "3박 4일" },
       { value: "4", label: "4박 5일" },
+      { value: "5", label: "5박 6일" },
       { value: "6", label: "6박 7일" },
     ],
   },

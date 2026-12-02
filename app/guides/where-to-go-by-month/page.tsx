@@ -52,7 +52,7 @@ export default function WhereToGoByMonthPage() {
     <Container className="pt-12 pb-24 lg:pt-16">
       <ArticleHeader article={article}>
         <p>
-          같은 여행지라도 언제 가느냐에 따라 여행이 달라집니다. 달마다 날씨가 좋은 해외여행지를 각국 기상청의 1991~2020년 평년값(기온·강수량)으로
+          같은 여행지라도 언제 가느냐에 따라 여행이 달라집니다. 달마다 날씨가 좋은 해외여행지를 각국 기상청의 평년값(기온·강수량, 대부분 1991~2020년)으로
           골라 정리했습니다. 그달에 알아두면 좋은 축제·우기·성수기 정보도 함께 적었습니다.
         </p>
       </ArticleHeader>

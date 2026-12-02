@@ -11,7 +11,7 @@ import { SearchBar } from "@/components/layout/SearchBar";
 // 검색 결과는 검색어마다 URL이 생기므로 색인하지 않는다 (robots.ts에서 크롤링도 막는다).
 export const metadata: Metadata = { title: "검색", robots: { index: false, follow: true } };
 
-const suggestions = ["100만원 2박 3일", "가족 휴양", "오사카", "야시장", "라멘", "해변", "노트북", "자취 월세", "골프"];
+const suggestions = ["100만원 2박 3일", "가족 휴양", "오사카", "야시장", "라멘", "해변", "온천", "유럽 6박", "4월 벚꽃"];
 
 function conditionChips(c: ParsedConditions): string[] {
   return [

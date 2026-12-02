@@ -11,6 +11,7 @@ type Option = { value: string; label: string };
  * 값은 hidden input으로 폼에 실린다 (JS가 없으면 기본값으로 제출된다).
  * 키보드: ↑↓/Enter/Space로 열기 · ↑↓ Home End로 이동 · Enter/Space로 선택 · Esc로 닫기
  * allowCustomAmount: 목록 아래에 만원 단위 직접 입력칸을 둔다 (값은 원 단위 문자열).
+ * value·onValueChange를 주면 바깥에서 값을 정한다 (인원↔동행처럼 다른 칸과 맞출 때).
  */
 export function QueryField({
   name,
@@ -18,15 +19,24 @@ export function QueryField({
   options,
   defaultValue,
   allowCustomAmount = false,
+  value: controlledValue,
+  onValueChange,
 }: {
   name: string;
   label: string;
   options: readonly Option[];
   defaultValue: string;
   allowCustomAmount?: boolean;
+  value?: string;
+  onValueChange?: (value: string) => void;
 }) {
   const id = useId();
-  const [value, setValue] = useState(defaultValue);
+  const [innerValue, setInnerValue] = useState(defaultValue);
+  const value = controlledValue ?? innerValue;
+  const setValue = (v: string) => {
+    setInnerValue(v);
+    onValueChange?.(v);
+  };
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);

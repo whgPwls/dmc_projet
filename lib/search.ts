@@ -110,7 +110,8 @@ export function recommendHref(c: ParsedConditions): string {
   const people = c.people ?? (c.with === "solo" ? 1 : undefined);
   const params = new URLSearchParams({
     people: people ? nearest(heroQuery.people.options, people) : heroQuery.people.defaultValue,
-    with: c.with ?? heroQuery.companion.defaultValue,
+    // 인원이 1명이면 동행은 "혼자" (예: "1인 100만원")
+    with: c.with ?? (people === 1 ? "solo" : heroQuery.companion.defaultValue),
     nights: c.nights ? nearest(heroQuery.nights.options, c.nights) : heroQuery.nights.defaultValue,
     // 예산은 직접 입력한 금액도 받으므로 검색어의 금액을 그대로 쓴다
     budget: c.budget && c.budget >= 10_000 && c.budget <= 1_000_000_000 ? String(Math.round(c.budget)) : heroQuery.budget.defaultValue,

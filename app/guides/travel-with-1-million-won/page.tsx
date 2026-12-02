@@ -100,7 +100,7 @@ export default function TravelWithOneMillionPage() {
 
       <Section id="within" no="02" title={`넉넉하게 가능한 곳 ${within.length}곳`}>
         <p className="mb-5 text-[15px] leading-7 text-muted">
-          최대 경비 기준으로도 100만원 안에 들어오는 곳입니다. 모두 비행시간이 짧은 일본·중화권·동남아 도시라 항공권 부담이 적습니다.
+          최대 경비 기준으로도 100만원 안에 들어오는 곳입니다. 대부분 일본·중화권·동남아 도시이며, 동남아 일부는 비행시간이 10시간 안팎이라 짧은 일정에는 부담이 될 수 있습니다.
         </p>
         <RowList rows={within} />
       </Section>

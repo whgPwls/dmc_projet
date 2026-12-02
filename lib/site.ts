@@ -19,7 +19,7 @@ function resolveSiteUrl(): string {
 
 export const siteConfig = {
   name: "WHERE TO?",
-  tagline: "어디로 갈지, 무엇을 살지 고민될 때.",
+  tagline: "어디로 갈지 고민될 때.",
   description:
     "여행지 정보를 찾아보고, 조건을 넣어 비교하고, 예산으로 직접 시뮬레이션해보는 선택 가이드.",
   locale: "ko_KR",

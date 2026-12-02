@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 
 const MAX = 3;
@@ -88,12 +88,33 @@ function CompareBar({
   selected: string[];
   onClear: () => void;
 }) {
-  if (selected.length === 0) return null;
+  const barRef = useRef<HTMLDivElement>(null);
+  const visible = selected.length > 0;
+
+  // 화면 아래 고정된 바가 페이지 끝(푸터)을 가리지 않도록, 바가 떠 있는 동안 바 높이만큼 페이지 아래에 여백을 둔다.
+  // 모바일에서 바가 두 줄로 바뀌어도 맞도록 높이를 계속 잰다.
+  useEffect(() => {
+    const el = barRef.current;
+    if (!visible || !el) return;
+    const body = document.body;
+    const apply = () => {
+      body.style.paddingBottom = `${el.offsetHeight}px`;
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      body.style.paddingBottom = "";
+    };
+  }, [visible]);
+
+  if (!visible) return null;
   const ready = selected.length >= 2;
   const href = `/travel/compare?ids=${selected.join(",")}${nights !== undefined ? `&nights=${nights}` : ""}`;
 
   return (
-    <div className="pop-up fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 shadow-float backdrop-blur">
+    <div ref={barRef} className="pop-up fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 shadow-float backdrop-blur">
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
         <p className="text-[14px] font-semibold">
           비교에 담은 여행지 <span className="tabular-nums">{selected.length}</span>/{MAX}

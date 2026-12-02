@@ -13,7 +13,7 @@ import { SimMock } from "./SimMock";
 
 const mockFrame = "rounded-card border border-line bg-surface p-5";
 
-/** 비교 미리보기: 비교 페이지 기본 조합과 같은 3곳, 같은 일정(3박 4일) 1인 경비 중간값 */
+/** 비교 미리보기: 많이 찾는 3곳을 같은 일정(3박 4일)으로 놓은 1인 경비 중간값 */
 const COMPARE_IDS = ["osaka", "taipei", "danang"];
 const PREVIEW_NIGHTS = 3;
 const mid = (r: { min: number; max: number }) => (r.min + r.max) / 2;
@@ -91,6 +91,7 @@ function InputMock() {
     { label: heroQuery.people.label, value: optionLabel(heroQuery.people, q.people) },
     { label: heroQuery.companion.label, value: optionLabel(heroQuery.companion, q.with) },
     { label: heroQuery.nights.label, value: nightsLabel(q.nights) },
+    { label: heroQuery.month.label, value: q.month === null ? optionLabel(heroQuery.month, "any") : `${q.month}월` },
     { label: heroQuery.budget.label, value: optionLabel(heroQuery.budget, q.budget) },
     { label: heroQuery.focus.label, value: optionLabel(heroQuery.focus, q.focus) },
   ];
@@ -120,7 +121,7 @@ const steps = [
   {
     en: "Input",
     title: "조건 넣기",
-    body: "인원·동행·기간·예산·여행 목적을 고르고 여행지 찾기를 누르세요. 바로 위 검색 바에서 시작합니다.",
+    body: "인원·동행·기간·여행 시기·예산·여행 목적을 고르고 여행지 찾기를 누르세요. 바로 위 검색 바에서 시작합니다.",
     href: "#hero-title",
     cta: "조건 넣으러 가기",
     mock: <InputMock />,
@@ -136,7 +137,7 @@ const steps = [
   {
     en: "Compare",
     title: "나란히 비교",
-    body: "마음에 드는 곳을 최대 3곳까지 골라 항공·숙박·식비를 막대로 나란히 비교합니다.",
+    body: "마음에 드는 곳을 최대 3곳까지 골라 항공·숙박·식비·교통과 날씨를 표로 나란히 비교합니다.",
     href: "/travel/compare",
     cta: "여행지 비교",
     mock: <CompareMock />,

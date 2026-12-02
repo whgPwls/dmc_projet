@@ -51,14 +51,14 @@ export default function DestinationsByPurposePage() {
       <ArticleHeader article={article}>
         <p>
           이 사이트는 여행지마다 맛집·쇼핑·관광·자연·휴양·이동 편의 6개 지표를 5점 만점으로 매깁니다. 그 가운데 여행 목적과 바로 연결되는
-          5개 지표에서 4점 이상을 받은 여행지를 목적별로 모았습니다. {SCORE_DISCLAIMER}.
+          5개 지표에서 4점 이상을 받은 여행지 가운데, 점수가 높고 경비가 낮은 순으로 목적별 상위 {LIMIT}곳을 골랐습니다. {SCORE_DISCLAIMER}.
         </p>
       </ArticleHeader>
 
       {sections.map(({ axis, criterion, rows }, i) => (
         <Section key={axis} id={axis} no={String(i + 1).padStart(2, "0")} title={`${criterion.label} 여행지 추천`}>
           <p className="mb-5 text-[15px] leading-7 text-muted">
-            {criterion.question} 기준으로, &lsquo;{criterion.levels[5]}&rsquo; 수준인 여행지를 높은 점수 순으로 모았습니다.
+            {criterion.question} 기준으로 4점 이상인 여행지 중 상위 {LIMIT}곳입니다. 5점은 &lsquo;{criterion.levels[5]}&rsquo; 수준입니다.
           </p>
           <ul className="divide-y divide-line border-y border-line">
             {rows.map(({ d, score, cost }) => (
