@@ -42,6 +42,11 @@ export type DestinationDetail = {
    * 화면에 "직항" 대신 "○○ 경유"로 표시된다 (flightBasis).
    */
   flightVia?: string;
+  /**
+   * 직항이 계절 운항일 때 (예: 밴프). 화면에 "직항(3~11월 운항)"과 함께
+   * 직항이 없는 달의 경유편을 "12~2월: 밴쿠버 경유 약 16시간 10분"처럼 같이 보여 준다. 근거는 flightTime의 note에 적는다.
+   */
+  flightSeasonal?: { directMonths: string; offMonths: string; via: string; time: string };
   costs: DestinationCosts;
   /** 1월~12월 순서, 12개. 공식 평년값을 확보하기 전에는 비워둔다 (화면에 "준비 중" 표시). */
   weather?: Sourced<MonthlyWeather[]>;
@@ -240,6 +245,191 @@ const FLORENCE_WMO = ref1120(
 const ATHENS_ATH = kayak1120("인천→아테네", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Athens-Eleftherios-Venizelos-ATH");
 const FX_ATHENS = "1EUR=1,460.70원·1USD=1,330.97원 (ExchangeRate-API open.er-api.com, 2026-11-20 00:02 UTC 기준)";
 
+/** 2026-12-02 조사분 (여행지 100곳 확장) */
+const ref1202 = (name: string, url: string): Source => ({ name, url, retrievedAt: "2026-12-02" });
+const kayak1202 = (label: string, url: string) => ref1202(`KAYAK ${label} 노선 페이지`, url);
+
+/** kagoshima (2026-12-02 조사분) */
+const KAGOSHIMA_KAYAK = kayak1202("인천→가고시마", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Kagoshima-KOJ");
+/** 가고시마 환율 */
+const FX_KAGOSHIMA = "100엔=829.66원·1USD=1,327.18원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+/** nagasaki (2026-12-02 조사분) */
+const NAGASAKI_KAYAK = kayak1202("인천→나가사키", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Nagasaki-NGS");
+/** 나가사키 환율 */
+const FX_NAGASAKI = "100엔=829.66원·1USD=1,327.18원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+/** takamatsu (2026-12-02 조사분) */
+const TAKAMATSU_KAYAK = kayak1202("인천→다카마쓰", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Takamatsu-TAK");
+/** 다카마쓰 환율 */
+const FX_TAKAMATSU = "100엔=829.66원·1USD=1,327.18원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+/** cairns (2026-12-02 조사분) */
+const CAIRNS_KAYAK = kayak1202("인천→케언스", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Cairns-CNS");
+/** 케언스 환율 (호주 달러) */
+const FX_CAIRNS = "1AUD=879.66원·1USD=1,327.18원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+const CAIRNS_BOM = ref1202(
+  "호주 기상청(BoM) 평년값 1991~2020 · 케언스 에어로 관측소(031011)",
+  "https://www.bom.gov.au/jsp/ncc/cdio/cvg/av?p_stn_num=031011&p_prim_element_index=0&p_comp_element_index=0&redraw=null&p_display_type=statistics_summary&normals_years=1991-2020&tablesizebutt=normal",
+);
+/** marrakech (2026-12-02 조사분) */
+const MARRAKECH_KAYAK = kayak1202("인천→마라케시", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Marrakech-Menara-RAK");
+/** 마라케시 환율 (모로코 디르함) */
+const FX_MARRAKECH = "1USD=1,327.18원, 1USD=10.0728디르함(1디르함≈131.76원) (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC 기준)";
+const MARRAKECH_WMO = ref1202(
+  "모로코 기상청(DGM) WMO 기후평년값 1991~2020 · 마라케시 관측소(60230) (NOAA NCEI 보관)",
+  "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-1-WMO-Normals-9120/Morocco/CSV/MARRAKECH_60230.csv",
+);
+/** maui (2026-12-02 조사분) */
+const MAUI_KAYAK = kayak1202("인천→마우이(카훌루이)", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Kahului-OGG");
+/** 마우이 환율 */
+const FX_MAUI = "1USD=1,327.18원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+const MAUI_NOAA = ref1202(
+  "미국 해양대기청(NOAA NCEI) 기후평년값 1991~2020 · 카훌루이 공항 (°F·inch를 °C·mm로 환산)",
+  "https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00022516.csv",
+);
+/** banff (2026-12-02 조사분) */
+const BANFF_KAYAK = kayak1202("인천→캘거리", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Calgary-YYC");
+/** 밴프(캘거리) 직항: 웨스트젯 WS87 계절 운항 시간표 */
+const BANFF_DIRECT = ref1202("FlightMapper 웨스트젯 WS87 인천→캘거리 직항 시간표", "https://info.flightmapper.net/route/WestJet_WS_ICN_YYC");
+/** 밴프 환율 (캐나다 달러) */
+const FX_BANFF = "1CAD=930.55원·1USD=1,327.18원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+/** edinburgh (2026-12-02 조사분) */
+const EDINBURGH_KAYAK = kayak1202("인천→에든버러", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Edinburgh-EDI");
+/** 에든버러 환율 (영국 파운드) */
+const FX_EDINBURGH = "1GBP=1,729.41원·1USD=1,327.18원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+/** queenstown (2026-12-02 조사분) */
+const QUEENSTOWN_KAYAK = kayak1202("인천→퀸스타운", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Queenstown-ZQN");
+/** 퀸스타운 환율 (뉴질랜드 달러) */
+const FX_QUEENSTOWN = "1NZD=719.67원·1USD=1,327.18원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+/** krabi (2026-12-02 조사분) */
+const KRABI_KAYAK = kayak1202("인천→크라비", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Krabi-KBV");
+/** 크라비 환율 (밧) */
+const FX_KRABI = "1USD=1,327.18원·1THB=39.15원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+const KRABI_TMD = ref1202(
+  "태국 기상청(TMD) 30년 기후자료(Climatological Data of Thailand 1991-2020) · 크라비 관측소(48563, 1994~2020 자료)",
+  "https://ubonmet.tmd.go.th/files/MetInfo/climate_normal.pdf",
+);
+/** pattaya (2026-12-02 조사분) */
+const PATTAYA_KAYAK = kayak1202("인천→방콕(수완나품)", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Bangkok-Suvarnabhumi-BKK");
+/** 파타야 환율 (밧) */
+const FX_PATTAYA = "1USD=1,327.18원·1THB=39.15원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+const PATTAYA_WMO = ref1202(
+  "태국 기상청(TMD) WMO 기후평년값 1991~2020 · 파타야(Phatthaya, WMO 48461) 관측소 (NOAA NCEI 보관)",
+  "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-2-WMO-Normals-9120/Thailand/CSV/Phatthaya_48461.csv",
+);
+/** penang (2026-12-02 조사분) */
+const PENANG_KAYAK = kayak1202("인천→페낭", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Penang-PEN");
+/** 페낭 환율 (링깃) */
+const FX_PENANG = "1USD=1,327.18원·1MYR=321.14원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+const PENANG_WMO = ref1202(
+  "말레이시아 기상청 WMO 기후평년값 1991~2020 · 바얀르파스(페낭 국제공항, WMO 48601) 관측소 (NOAA NCEI 보관)",
+  "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-5-WMO-Normals-9120/Malaysia/CSV/BayanLepas_48601.csv",
+);
+/** berlin (2026-12-02 조사분) */
+const BERLIN_KAYAK = kayak1202("인천→베를린(브란덴부르크)", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Berlin-Brandenburg-BER");
+/** 베를린 환율 (유로) */
+const FX_BERLIN = "1EUR=1,445.14원·1USD=1,327.18원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+const BERLIN_WMO = ref1202(
+  "독일 기상청(DWD) WMO 기후평년값 1991~2020 · 베를린 템펠호프 관측소 (NOAA NCEI 보관)",
+  "https://www.ncei.noaa.gov/data/oceans/archive/arc0216/0253808/3.3/data/0-data/Region-6-WMO-Normals-9120/Germany/CSV/Berlin-Tempelhof_10384.csv",
+);
+/** dubrovnik (2026-12-02 조사분) */
+const DUBROVNIK_KAYAK = kayak1202("인천→두브로브니크", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Dubrovnik-DBV");
+/** 두브로브니크 환율 (크로아티아는 유로 사용) */
+const FX_DUBROVNIK = "1EUR=1,445.14원·1USD=1,327.18원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+const DUBROVNIK_DHMZ = ref1202(
+  "크로아티아 기상청(DHMZ) 기후평년값 1971~2000 · 두브로브니크 관측소 (크로아티아 기후도 표)",
+  "https://klima.hr/k1/k1_2/dubrovnik.pdf",
+);
+/** munich (2026-12-02 조사분) */
+const MUNICH_KAYAK = kayak1202("인천→뮌헨", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Munich-MUC");
+/** 뮌헨 환율 (유로) */
+const FX_MUNICH = "1EUR=1,445.14원·1USD=1,327.18원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+const MUNICH_WMO = ref1202(
+  "독일 기상청(DWD) WMO 기후평년값 1991~2020 · 뮌헨 시내(München-Stadt) 관측소 (NOAA NCEI 보관)",
+  "https://www.ncei.noaa.gov/data/oceans/archive/arc0216/0253808/3.3/data/0-data/Region-6-WMO-Normals-9120/Germany/CSV/Muenchen-Stadt_10865.csv",
+);
+/** milan (2026-12-02 조사분) */
+const MILAN_KAYAK = kayak1202("인천→밀라노(말펜사)", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Milan-Malpensa-MXP");
+/** 밀라노 환율 */
+const FX_MILAN = "1EUR=1,445.14원·1USD=1,327.18원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+const MILAN_WMO = ref1202(
+  "이탈리아 공군 기상청 WMO 기후평년값 1991~2020 · 밀라노 리나테 관측소 (NOAA NCEI 보관)",
+  "https://www.ncei.noaa.gov/data/oceans/archive/arc0216/0253808/3.3/data/0-data/Region-6-WMO-Normals-9120/Italy/CSV/Milano_Linate_16080.csv",
+);
+/** nice (2026-12-02 조사분) */
+const NICE_KAYAK = kayak1202("인천→니스", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Nice-Cote-d-Azur-NCE");
+/** 니스 환율 */
+const FX_NICE = "1EUR=1,445.14원·1USD=1,327.18원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+const NICE_WMO = ref1202(
+  "프랑스 기상청(Météo-France) WMO 기후평년값 1991~2020 · 니스 관측소 (NOAA NCEI 보관)",
+  "https://www.ncei.noaa.gov/data/oceans/archive/arc0216/0253808/3.3/data/0-data/Region-6-WMO-Normals-9120/France/CSV/NICE_07690.csv",
+);
+/** venice (2026-12-02 조사분) */
+const VENICE_KAYAK = kayak1202("인천→베네치아", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Venice-Marco-Polo-VCE");
+/** 베네치아 환율 */
+const FX_VENICE = "1EUR=1,445.14원·1USD=1,327.18원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+const VENICE_WMO = ref1202(
+  "이탈리아 공군 기상청 WMO 기후평년값 1991~2020 · 베네치아 테세라 관측소 (NOAA NCEI 보관)",
+  "https://www.ncei.noaa.gov/data/oceans/archive/arc0216/0253808/3.3/data/0-data/Region-6-WMO-Normals-9120/Italy/CSV/Venezia_Tessera_16105.csv",
+);
+/** dalian (2026-12-02 조사분) */
+const DALIAN_KAYAK = kayak1202("인천→다롄", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Dalian-DLC");
+/** 다롄 환율 (위안) */
+const FX_DALIAN = "1USD=1,327.18원, 1USD=6.6774위안(1위안≈198.76원) (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC 기준)";
+const DALIAN_WMO = ref1202(
+  "WMO 기후평년값 1991~2020 · 다롄(Dalian, WMO 54662) (NOAA NCEI 보관)",
+  "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-2-WMO-Normals-9120/China/CSV/DALIAN_54662.csv",
+);
+/** harbin (2026-12-02 조사분) */
+const HARBIN_KAYAK = kayak1202("인천→하얼빈", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Harbin-HRB");
+/** 하얼빈 환율 (위안) */
+const FX_HARBIN = "1USD=1,327.18원, 1USD=6.6774위안(1위안≈198.76원) (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC 기준)";
+const HARBIN_WMO = ref1202(
+  "WMO 기후평년값 1991~2020 · 하얼빈(Harbin, WMO 50953) (NOAA NCEI 보관)",
+  "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-2-WMO-Normals-9120/China/CSV/HARBIN_50953.csv",
+);
+/** taichung (2026-12-02 조사분) */
+const TAICHUNG_KAYAK = kayak1202("인천→타이중", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Taichung-RMQ");
+/** 타이중 환율 (대만 달러) */
+const FX_TAICHUNG = "1USD=1,327.18원, 1USD=32.9038TWD(1TWD≈40.34원) (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC 기준)";
+const TAICHUNG_CWA = ref1202(
+  "대만 중앙기상서(CWA) 월평균 기후통계 1991~2020 · 타이중(臺中) 관측소",
+  "https://www.cwa.gov.tw/V8/C/C/Statistics/monthlymean.html",
+);
+/** langkawi (2026-12-02 조사분) */
+const LANGKAWI_KAYAK = kayak1202("인천→랑카위", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Langkawi-LGK");
+const FX_LANGKAWI = "1USD=1,327.18원, 1USD=4.1327링깃(1MYR≈321.14원) (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+/** siemreap (2026-12-02 조사분) */
+/** 씨엠립: KAYAK 한국 사이트에 인천→시엠립(SAI) flight-routes 노선 페이지가 없어(404) 항공권 검색 페이지를 씀 */
+const SIEMREAP_KAYAK = ref1202("KAYAK 인천→시엠레아프 항공권 페이지", "https://www.kayak.co.kr/항공권/서울-인천국제공항-ICN/시엠레아프-KHSI");
+const FX_SIEMREAP = "1USD=1,327.18원, 1USD=4,067.83리엘(1리엘≈0.326원) (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+/** vientiane (2026-12-02 조사분) */
+const VIENTIANE_KAYAK = kayak1202("인천→비엔티안", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Vientiane-Wattay-VTE");
+const FX_VIENTIANE = "1USD=1,327.18원, 1USD=22,445.29킵(1,000킵≈59.13원) (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC)";
+/** bohol (2026-12-02 조사분) */
+const BOHOL_KAYAK = kayak1202("인천→보홀(팡라오)", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Tagbilaran-TAG");
+/** 보홀 환율 */
+const FX_BOHOL = "1USD=1,327.18원, 1USD=63.865페소(1PHP≈20.78원), 1EUR≈1,443.60원 (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC 기준)";
+const BOHOL_PAGASA = ref1202(
+  "필리핀 기상청(PAGASA) 기후평년값 1991~2013년 3월 · 탁빌라란(현 다우이스) 관측소",
+  "https://pubfiles.pagasa.dost.gov.ph/pagasaweb/files/cad/CLIMATOLOGICAL%20NORMALS%20(1991-2020)/TAGBILARAN-DAUIS.pdf",
+);
+/** dalat (2026-12-02 조사분) */
+/** 달랏: KAYAK 노선 페이지 기준 현재 인천 직항 없음(1회 경유 기준) */
+const DALAT_KAYAK = kayak1202("인천→달랏", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Da-Lat-DLI");
+/** 달랏 환율 */
+const FX_DALAT = "1USD=1,327.18원, 1USD=25,971동(1,000동≈51.10원) (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC 기준)";
+const DALAT_QCVN = ref1202(
+  "베트남 건설부 국가기술기준 QCVN 02:2022/BXD 부록 A (수문기상·기후변화연구원 제공 기후자료) · 달랏 관측소",
+  "https://datafiles.chinhphu.vn/cpp/files/vbpq/2022/10/02-bxd.pdf",
+);
+/** guilin (2026-12-02 조사분) */
+const GUILIN_KAYAK = kayak1202("인천→구이린", "https://www.kayak.co.kr/flight-routes/Seoul-Incheon-Intl-ICN/Guilin-KWL");
+/** 구이린 환율 */
+const FX_GUILIN = "1USD=1,327.18원, 1USD=6.6774위안(1위안≈198.76원) (ExchangeRate-API open.er-api.com, 2026-12-02 00:02 UTC 기준)";
+const GUILIN_WMO = ref1202(
+  "WMO 기후평년값 1991~2020 · 구이린(Guilin, WMO 57957) (NOAA NCEI 보관)",
+  "https://www.nodc.noaa.gov/archive/arc0216/0253808/3.3/data/0-data/Region-2-WMO-Normals-9120/China/CSV/GUILIN_57957.csv",
+);
 const jma = (station: string, precNo: number, blockNo: number): Source => ({
   name: `일본 기상청(JMA) 평년값 1991~2020 · ${station} 관측소`,
   url: `https://www.data.jma.go.jp/obd/stats/etrn/view/nml_sfc_ym.php?prec_no=${precNo}&block_no=${blockNo}`,
@@ -4461,6 +4651,1753 @@ export const destinationDetails = {
     ],
     scores: { food: 4, shopping: 3, sightseeing: 5, nature: 3, relaxation: 3, mobility: 4 },
   },
+  kagoshima: {
+    intro:
+      "가고시마는 규슈 남쪽 끝 옛 사쓰마번의 중심 도시로, 바다 건너편에서 연기를 내뿜는 활화산 사쿠라지마가 도시의 상징입니다. 페리로 사쿠라지마에 건너가 용암 지대를 둘러보고, 시마즈 가문의 정원 센간엔과 번화가 덴몬칸을 걸을 수 있습니다. 모래찜질로 유명한 이부스키나 기리시마 온천과 묶어 다녀오기 좋습니다.",
+    recommendedNights: 3,
+    minNights: 2,
+    flightTime: estimate("약 1시간 40분", KAGOSHIMA_KAYAK, "KAYAK 직항 평균 1시간 39분 (대한항공·이스타항공 외 1개사, 매일 운항)"),
+    costs: {
+      flight: estimate(
+        { min: 290_000, max: 430_000 },
+        KAGOSHIMA_KAYAK,
+        "KAYAK '일반적인 금액' 286,269~430,179원 반올림",
+      ),
+      stay: estimate(
+        { min: 70_000, max: 100_000 },
+        ref1202("Trip.com 가고시마 3성급 호텔 평균 요금", "https://kr.trip.com/hotels/star3/city/jp/kagoshima.html"),
+        "3성급 주중 140,571원·주말(금~토) 195,638원의 절반 (원화 표시, 3성급 62곳)",
+      ),
+      food: estimate(
+        { min: 25_000, max: 40_000 },
+        ref1202("Numbeo 가고시마 생활비", "https://www.numbeo.com/cost-of-living/in/Kagoshima-Japan?displayCurrency=KRW"),
+        "저가 식당 2끼+패스트푸드 1끼+생수 ~ 저가 식당 2끼+중급 식당 1끼+커피, 원화 표시 (저가 식당 8,248원×2+패스트푸드 7,011원+생수 0.33L 935원=24,442원 ~ 저가 식당 2끼 16,496원+중급 식당 2인 43,302원의 절반 21,651원+카푸치노 3,918원=42,065원). 최근 18개월 기여자 4명뿐인 표본이 적은 자료(2025-06-27 갱신)",
+      ),
+      local: estimate(
+        { min: 6_000, max: 19_000 },
+        ref1202("가고시마시 교통국 시전·시버스·시티뷰 1일 승차권 · 센간엔 공식 요금", "https://www.city.kagoshima.lg.jp/faq-koutsu/ktkikaku/q74.html"),
+        `노면전차·시버스·시티뷰 버스 1일 승차권 700엔(2026-08-06 갱신 안내 기준) ~ 여기에 센간엔 입장료(고텐·쇼코슈세이칸 포함) 1,600엔(https://www.senganen.jp/about/). ${FX_KAGOSHIMA}`,
+      ),
+    },
+    weather: normals(
+      [
+        [13.1, 4.9, 78.3], [14.6, 5.8, 112.7], [17.5, 8.7, 161.0], [21.8, 12.9, 194.9],
+        [25.5, 17.3, 205.2], [27.5, 21.3, 570.0], [31.9, 25.3, 365.1], [32.7, 26.0, 224.3],
+        [30.2, 23.2, 222.9], [25.8, 18.0, 104.6], [20.6, 12.2, 102.5], [15.3, 6.9, 93.2],
+      ],
+      ref1202("일본 기상청 평년값 1991~2020 · 가고시마 관측소", "https://www.data.jma.go.jp/obd/stats/etrn/view/nml_sfc_ym.php?prec_no=88&block_no=47827&year=&month=&day=&view="),
+    ),
+    bestMonths: [3, 4, 10, 11],
+    seasonNote: "봄(3~4월)과 가을(10~11월)이 낮 최고 18~26℃로 쾌적합니다. 6월은 장마로 비가 매우 많고(약 570mm), 7~8월은 낮 최고 32~33℃로 무덥습니다. 겨울도 낮 최고 13~15℃로 비교적 온화합니다.",
+    transport: verified(
+      [
+        { route: "가고시마 공항 → 가고시마추오역", mode: "공항 리무진버스 (1,500엔)", time: "약 40분" },
+        { route: "가고시마 공항 → 덴몬칸", mode: "공항 리무진버스, 가고시마추오역 경유 (1,500엔)", time: "약 45분" },
+      ],
+      ref1202("가고시마교통 공항 리무진버스 가고시마 시내선 시간표 (난고쿠교통 공동 운행)", "https://www.iwasaki-corp.com/kagoshima_kotsu/airport-bus/airport/"),
+      "요금은 2026-04-01 개정 시간표(PDF)의 대인 1,500엔. 소요 시간은 같은 시간표 기준 공항 8:40발 → 가고시마추오역 9:18(38분) → 덴몬칸 9:26(46분)",
+    ),
+    foods: [
+      { name: "가고시마 흑돼지", note: "돈카츠·샤부샤부로 즐기는 명물 흑돼지" },
+      { name: "시로쿠마", note: "연유 빙수에 과일을 얹은 가고시마식 빙수" },
+      { name: "사쓰마아게", note: "생선살을 반죽해 튀긴 사쓰마 어묵" },
+    ],
+    highlights: [
+      { name: "사쿠라지마", note: "시내 항구에서 페리로 건너가는 활화산 섬과 용암 전망대" },
+      { name: "센간엔", note: "사쿠라지마를 정원 배경으로 삼은 시마즈 가문 별저" },
+      { name: "시로야마 전망대", note: "시가지와 사쿠라지마를 한눈에 보는 언덕" },
+      { name: "이부스키 온천", note: "해변 모래찜질로 유명한 근교 온천" },
+    ],
+    scores: { food: 4, shopping: 2, sightseeing: 4, nature: 5, relaxation: 4, mobility: 3 },
+  },
+  nagasaki: {
+    intro:
+      "나가사키는 규슈 서쪽 끝의 항구 도시로, 쇄국 시대에도 서양·중국과 교역하던 데지마와 글로버 정원, 차이나타운 같은 이국적인 거리가 남아 있습니다. 평화공원과 원폭자료관에서 역사를 돌아보고, 밤에는 이나사야마 전망대에서 항구를 둘러싼 야경을 볼 수 있습니다. 노면전차로 시내 주요 명소를 쉽게 오갈 수 있습니다.",
+    recommendedNights: 2,
+    minNights: 1,
+    flightTime: estimate("약 1시간 30분", NAGASAKI_KAYAK, "KAYAK 직항 평균 1시간 30분 (대한항공, 주 4일 운항)"),
+    costs: {
+      flight: estimate(
+        { min: 240_000, max: 370_000 },
+        NAGASAKI_KAYAK,
+        "KAYAK '일반적인 금액' 236,744~373,005원 반올림",
+      ),
+      stay: estimate(
+        { min: 90_000, max: 110_000 },
+        ref1202("Trip.com 나가사키 3성급 호텔 평균 요금", "https://kr.trip.com/hotels/star3/city/jp/nagasaki.html"),
+        "3성급 주중 177,949원·주말(금~토) 219,709원의 절반 (원화 표시, 3성급 57곳)",
+      ),
+      food: estimate(
+        { min: 20_000, max: 30_000 },
+        ref1202("Numbeo 나가사키 생활비", "https://www.numbeo.com/cost-of-living/in/Nagasaki-Japan?displayCurrency=KRW"),
+        "저가 식당 2끼+패스트푸드 1끼+생수 ~ 저가 식당 2끼+중급 식당 1끼+커피, 원화 표시 (저가 식당 6,598원×2+패스트푸드 6,598원+생수 0.33L 907원=20,702원 ~ 저가 식당 2끼 13,197원+중급 식당 2인 24,744원의 절반 12,372원+카푸치노 4,124원=29,693원). 최근 18개월 기여자 3명뿐인 표본이 적은 자료(2026-11-20 갱신)",
+      ),
+      local: estimate(
+        { min: 5_000, max: 16_000 },
+        ref1202("나가사키 전기궤도 전차 1일 승차권 · 글로버 정원 공식 요금", "https://www.naga-den.com/pages/12/"),
+        `노면전차 1일 승차권 600엔 ~ 여기에 글로버 정원 입장료 1,300엔(2026-04-01 개정, https://glover-garden.jp/guide). ${FX_NAGASAKI}`,
+      ),
+    },
+    weather: normals(
+      [
+        [10.7, 4.0, 63.1], [12.0, 4.5, 84.0], [15.3, 7.5, 123.2], [19.9, 11.7, 153.0],
+        [23.9, 16.1, 160.7], [26.5, 20.2, 335.9], [30.3, 24.5, 292.7], [31.9, 25.3, 217.9],
+        [28.9, 21.9, 186.6], [24.1, 16.5, 102.1], [18.5, 11.0, 100.7], [13.1, 6.0, 74.8],
+      ],
+      ref1202("일본 기상청 평년값 1991~2020 · 나가사키 관측소", "https://www.data.jma.go.jp/obd/stats/etrn/view/nml_sfc_ym.php?prec_no=84&block_no=47817&year=&month=&day=&view="),
+    ),
+    bestMonths: [4, 5, 10, 11],
+    seasonNote: "봄(4~5월)과 가을(10~11월)이 낮 최고 18~24℃로 언덕길을 걷기 좋습니다. 6~7월은 장마로 비가 매우 많고(6월 약 336mm), 8월은 낮 최고 32℃ 가까이 무덥습니다. 겨울은 아침 4~6℃로 비교적 온화합니다.",
+    transport: verified(
+      [
+        { route: "나가사키 공항 → 신치 중화가", mode: "공항 리무진버스 (1,400엔)", time: "약 35분" },
+        { route: "나가사키 공항 → 나가사키역", mode: "공항 리무진버스, 신치 중화가 경유 (1,400엔)", time: "약 45분" },
+      ],
+      ref1202("나가사키 공항 버스 안내·시간표 (나가사키 현영버스·나가사키버스 공동 운행)", "https://nagasaki-airport.jp/access/bus/"),
+      "요금은 공항 공식 안내와 나가사키 현영버스 공식 요금표(공항-나가사키 시 중심부 1,400엔, https://www.keneibus.jp/limousine/nagasaki/) 기준. 소요 시간은 공항 공식 시간표(2026-12-01~2027-01-04) 신치 중화가 경유 편 기준(신치 중화가 35분·나가사키역 앞 43분). 평화공원 경유 편은 나가사키역까지 약 56분",
+    ),
+    foods: [
+      { name: "나가사키 짬뽕", note: "돼지뼈 육수에 해물·채소를 듬뿍 넣은 면 요리" },
+      { name: "사라우동", note: "바삭한 튀김면에 걸쭉한 해물 채소 소스를 얹은 요리" },
+      { name: "카스텔라", note: "포르투갈에서 전해진 나가사키 대표 과자" },
+    ],
+    highlights: [
+      { name: "글로버 정원", note: "항구가 내려다보이는 언덕의 서양식 저택 정원" },
+      { name: "이나사야마", note: "로프웨이로 오르는 산 위 야경 전망대" },
+      { name: "나가사키 평화공원", note: "원폭자료관과 함께 둘러보는 평화 기념 공원" },
+      { name: "군함도", note: "투어 배로 상륙하는 폐광 섬 하시마" },
+    ],
+    scores: { food: 4, shopping: 2, sightseeing: 4, nature: 3, relaxation: 3, mobility: 4 },
+  },
+  takamatsu: {
+    intro:
+      "다카마쓰는 시코쿠 가가와현의 중심 도시로, 세토 내해의 항구에서 페리를 타고 나오시마·데시마 같은 예술의 섬으로 건너가는 관문입니다. 일본을 대표하는 다이묘 정원 리쓰린 공원과 사누키 우동 가게 순례가 대표 즐길 거리이며, 고토덴 전철로 곤피라 신사가 있는 고토히라까지 당일로 다녀올 수 있습니다.",
+    recommendedNights: 3,
+    minNights: 2,
+    flightTime: estimate("약 1시간 45분", TAKAMATSU_KAYAK, "KAYAK 직항 평균 1시간 43분 (에어서울·진에어, 매일 운항)"),
+    costs: {
+      flight: estimate(
+        { min: 230_000, max: 350_000 },
+        TAKAMATSU_KAYAK,
+        "KAYAK '일반적인 금액' 230,672~346,917원 반올림",
+      ),
+      stay: estimate(
+        { min: 110_000, max: 140_000 },
+        ref1202("Trip.com 다카마쓰 3성급 호텔 평균 요금", "https://kr.trip.com/hotels/star3/city/jp/takamatsu.html"),
+        "3성급 주중 224,924원·주말(금~토) 275,968원의 절반 (원화 표시). 다카마쓰시 범위에 섬·교외 리조트형 숙소가 섞여 있어 시내 비즈니스호텔보다 높게 나왔을 수 있음",
+      ),
+      food: estimate(
+        { min: 25_000, max: 45_000 },
+        ref1202("Numbeo 일본 전국 평균 생활비 (다카마쓰 대체)", "https://www.numbeo.com/cost-of-living/country_result.jsp?country=Japan&displayCurrency=KRW"),
+        "Numbeo 다카마쓰 페이지(https://www.numbeo.com/cost-of-living/in/Takamatsu-Japan)는 최근 12개월 입력이 0건이고 식당 항목이 모두 비어 있어 일본 전국 평균으로 대체. 저가 식당 2끼+패스트푸드 1끼+생수 ~ 저가 식당 2끼+중급 식당 1끼+커피, 원화 표시 (저가 식당 8,248원×2+패스트푸드 6,598원+생수 0.33L 1,002원=24,097원 ~ 저가 식당 2끼 16,496원+중급 식당 2인 45,386원의 절반 22,693원+카푸치노 4,222원=43,411원). 전국 평균은 도쿄 등 대도시 비중이 커서 실제보다 다소 높을 수 있음",
+      ),
+      local: estimate(
+        { min: 12_000, max: 17_000 },
+        ref1202("고토덴 디지털 승차권 · 리쓰린 공원 공식 요금", "https://www.kotoden.co.jp/publichtm/kotoden/ticket/digital_ticket/index.html"),
+        `고토덴 전철 전 노선 24시간 자유승차권(디지털) 1,500엔 ~ 여기에 리쓰린 공원 입장료 500엔(https://www.my-kagawa.jp/ritsuringarden/feature/ritsuringarden/guide). 종이 1일 자유승차권은 2026-04-01부터 1,600엔. ${FX_TAKAMATSU}`,
+      ),
+    },
+    weather: normals(
+      [
+        [9.7, 2.1, 39.4], [10.5, 2.2, 45.8], [14.1, 5.0, 81.4], [19.8, 9.9, 74.6],
+        [24.8, 15.1, 100.9], [27.5, 19.8, 153.1], [31.7, 24.1, 159.8], [33.0, 25.1, 106.0],
+        [28.8, 21.2, 167.4], [23.2, 15.1, 120.1], [17.5, 9.1, 55.0], [12.1, 4.3, 46.7],
+      ],
+      ref1202("일본 기상청 평년값 1991~2020 · 다카마쓰 관측소", "https://www.data.jma.go.jp/obd/stats/etrn/view/nml_sfc_ym.php?prec_no=72&block_no=47891&year=&month=&day=&view="),
+    ),
+    bestMonths: [4, 5, 10, 11],
+    seasonNote: "봄(4~5월)과 가을(10~11월)이 낮 최고 18~25℃로 섬 여행과 정원 산책에 좋습니다. 세토 내해 기후라 비가 적은 편이지만 6~7월과 9월에는 월 150~170mm 안팎이 내리고, 8월은 낮 최고 33℃로 무덥습니다. 겨울은 아침 2~4℃로 쌀쌀합니다.",
+    transport: verified(
+      [
+        { route: "다카마쓰 공항 → 리쓰린 공원 앞", mode: "공항 리무진버스 (1,000엔)", time: "약 25분" },
+        { route: "다카마쓰 공항 → 다카마쓰역·페리 터미널", mode: "공항 리무진버스 (1,300엔)", time: "약 45분" },
+      ],
+      ref1202("다카마쓰 공항 버스 안내 (고토덴버스 리무진)", "https://www.takamatsu-airport.com/access/bus/"),
+      "요금·소요 시간은 공항 공식 안내표 기준(리쓰린코엔마에 약 23분, 다카마쓰역/페리 승강장 약 45분). 고토덴은 리무진버스 1회+전철 24시간 자유승차권을 묶은 '레일&리무진 디지털 패스'(2026-10-01부터 2,000엔)도 판매",
+    ),
+    foods: [
+      { name: "사누키 우동", note: "쫄깃한 면발로 유명한 가가와 대표 우동" },
+      { name: "호네쓰키도리", note: "뼈째 통으로 구운 매콤한 닭다리 구이" },
+      { name: "와산본", note: "가가와 전통 설탕으로 만든 화과자" },
+    ],
+    highlights: [
+      { name: "리쓰린 공원", note: "소나무와 연못이 어우러진 다이묘 회유식 정원" },
+      { name: "나오시마", note: "지추 미술관과 호박 조형물로 유명한 예술의 섬" },
+      { name: "다마모 공원", note: "바닷물을 끌어들인 해자가 남은 다카마쓰성 터" },
+      { name: "곤피라 신사", note: "긴 돌계단을 올라가는 고토히라의 신사" },
+    ],
+    scores: { food: 4, shopping: 2, sightseeing: 4, nature: 4, relaxation: 3, mobility: 3 },
+  },
+  cairns: {
+    intro:
+      "케언스는 호주 퀸즐랜드 북부의 열대 해안 도시로, 세계 최대 산호초 지대인 그레이트배리어리프로 나가는 배가 매일 출발합니다. 쿠란다 시닉 레일웨이와 스카이레일을 타고 열대우림 마을 쿠란다에 다녀오거나, 더 북쪽의 데인트리 열대우림까지 둘러볼 수 있습니다. 시내는 작고 걷기 쉬우며, 바다 앞 에스플러네이드 라군에서 무료로 수영할 수 있습니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightVia: "싱가포르",
+    flightTime: estimate(
+      "약 16시간 10분",
+      CAIRNS_KAYAK,
+      "KAYAK 노선 페이지에 '현재 인천국제공항 출발 케언즈행 직항편은 이용할 수 없습니다'라고 표시됨. 1회 경유편 중 싱가포르(SIN) 경유가 86%이며 평균 총 소요 16시간 12분(약 16시간 10분으로 반올림). 나머지 14%는 브리즈번(BNE) 경유로 평균 16시간 51분.",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 1_060_000, max: 1_350_000 },
+        CAIRNS_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 1,056,922~1,354,088원 반올림(경유편 기준). 최근 12개월 평균 1,223,607원, 가장 저렴한 달은 11월(왕복 평균 947,823원).",
+      ),
+      stay: estimate(
+        { min: 120_000, max: 160_000 },
+        ref1202("Trip.com 케언스 호텔 평균 요금 (최근 12개월)", "https://kr.trip.com/hotels/cairns-hotels-list-728/"),
+        "3성급 평일 239,227원(주말 244,797원) ~ 4성급 평일 320,410원(주말 315,526원)의 절반 119,614~160,205원을 반올림. HotelsCombined 케언스 숙소 연평균은 221,721원(가장 저렴한 달 12월 171,872원, 가장 비싼 달 10월 321,739원, https://www.hotelscombined.co.kr/Place/Cairns.htm)으로, 절반이면 약 11만 원이라 범위와 크게 다르지 않음.",
+      ),
+      food: estimate(
+        { min: 70_000, max: 110_000 },
+        ref1202("Numbeo 케언스 생활비", "https://www.numbeo.com/cost-of-living/in/Cairns?displayCurrency=KRW"),
+        "저가 식당 3끼+커피 ~ 저가 식당 2끼+중급 식당 1끼(2인 3코스의 절반)+커피, Numbeo 원화 표시(2026-11-30 갱신). 최소=저가 식당 21,932.51원×3+카푸치노 5,410.02원=71,208원, 최대=저가 식당 2끼+중급 식당 2인 3코스 122,822.04원의 절반+카푸치노=110,686원을 5천 원 단위 반올림. Numbeo는 기여자가 적어 일부 값이 추정이라고 표시함.",
+      ),
+      local: estimate(
+        { min: 1_000, max: 75_000 },
+        ref1202("쿠란다 시닉 레일웨이 공식 요금", "https://www.ksr.com.au/planning-and-pricing/rail-ticket-prices"),
+        `최소=퀸즐랜드주 교통청(Translink) 케언스 버스 1일권(Daily) A$1.00(약 880원, 마지막 운행까지 무제한, https://translink.com.au/tickets-and-fares/fares-and-zones/cairns, 1회권은 A$0.50·2시간 환승 포함), 최대=여기에 쿠란다 시닉 레일웨이 헤리티지 클래스 성인 왕복 A$87(편도 A$58)을 더한 A$88(약 77,410원)을 반올림. 레일웨이 요금은 2027-03-31까지 유효하며 2027-04-01부터 약 3.4% 인상 예정. 그레이트배리어리프 투어는 민간 업체 상품이라 공식 단일 요금이 없어 넣지 않음. ${FX_CAIRNS}`,
+      ),
+    },
+    weather: normals(
+      [
+        [31.7, 24.0, 391.1], [31.5, 24.1, 475.5], [30.9, 23.4, 367.4], [29.6, 22.0, 178.1],
+        [28.0, 20.1, 81.0], [26.6, 18.5, 42.6], [26.2, 17.2, 35.5], [27.0, 17.3, 26.6],
+        [28.7, 18.8, 28.4], [29.9, 20.8, 63.4], [31.1, 22.5, 85.1], [31.8, 23.7, 185.9],
+      ],
+      CAIRNS_BOM,
+    ),
+    bestMonths: [6, 7, 8, 9, 10],
+    seasonNote: "남반구 열대라 12~4월이 우기로, 1~3월은 월 강수량이 367~476mm에 이릅니다. 6~10월은 월 27~63mm로 건조하고 낮 최고 26~30℃라 바다·열대우림 일정에 가장 좋습니다. 1년 내내 아침 최저도 17℃ 이상으로 따뜻합니다.",
+    transport: verified(
+      [
+        { route: "케언스 공항 → 시내·에스플러네이드 라군", mode: "100번 버스 (A$0.50)", time: "약 18~24분" },
+      ],
+      ref1202("케언스 공항 공식 대중교통 안내", "https://www.cairnsairport.com.au/travelling/parking-and-transport/transport-options/public-bus/"),
+      "30분 간격, 오전 4시~오후 10시 매일 운행(성금요일·크리스마스 제외). 차내에서 현금·비접촉 카드로 승차권 구입(고카드 사용 불가). 버스 정류장은 국제선(T1)과 국내선(T2) 터미널 사이 지붕 있는 보행로에 있음. 택시는 각 터미널 앞 승강장에서 탈 수 있고 미터 요금에 공항 진입료(국내선 A$4, 국제선 승차 A$5)가 붙음(https://www.cairnsairport.com.au/travelling/parking-and-transport/transport-options/taxis/).",
+    ),
+    foods: [
+      { name: "바라문디", note: "호주 북부의 대표 흰살 생선 구이" },
+      { name: "머드크랩", note: "열대 해안에서 잡히는 큼직한 진흙게" },
+      { name: "열대 과일", note: "망고·리치 등 퀸즐랜드산 제철 과일" },
+    ],
+    highlights: [
+      { name: "그레이트배리어리프", note: "배로 나가 스노클링·다이빙하는 세계 최대 산호초" },
+      { name: "쿠란다", note: "관광열차와 케이블카로 가는 열대우림 마을" },
+      { name: "데인트리 열대우림", note: "바다와 맞닿은 오래된 열대우림 국립공원" },
+      { name: "에스플러네이드 라군", note: "바다 앞 무료 공공 수영장과 산책로" },
+    ],
+    scores: { food: 3, shopping: 2, sightseeing: 3, nature: 5, relaxation: 4, mobility: 3 },
+  },
+  marrakech: {
+    intro:
+      "마라케시는 아틀라스산맥 아래 붉은 흙빛 성벽으로 둘러싸인 모로코의 옛 왕도로, 메디나(구시가지) 전체가 세계유산입니다. 해가 지면 노점과 공연으로 가득 차는 제마 엘프나 광장, 골목마다 이어지는 수크(시장), 바히아 궁전과 마조렐 정원이 대표 볼거리입니다. 전통 가옥을 고친 숙소 리아드에 머물며 아틀라스산맥이나 사하라 사막 투어로 넘어가기도 합니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightVia: "파리",
+    flightTime: estimate(
+      "약 22시간 40분",
+      MARRAKECH_KAYAK,
+      "KAYAK 노선 페이지에 인천-마라케시 직항이 없으며 직항 비행시간 칸은 '00분'으로 표시됨. 1회 경유편 중 파리(CDG) 경유가 55%로 가장 흔하고 평균 총 소요 22시간 41분(약 22시간 40분으로 반올림). 그 밖에 암스테르담(AMS) 24%·25시간 17분, 이스탄불(IST) 21%·23시간 40분.",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 1_250_000, max: 1_550_000 },
+        MARRAKECH_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 1,249,587~1,547,687원 반올림(경유편 기준). 최근 12개월 왕복 평균 1,425,512원, 가장 저렴한 달은 3월(왕복 평균 1,134,609원).",
+      ),
+      stay: estimate(
+        { min: 80_000, max: 150_000 },
+        ref1202("Trip.com 마라케시 호텔 평균 요금 (최근 12개월)", "https://kr.trip.com/hotels/marrakech-hotels-list-1360/"),
+        `3성급 평일 160,676원(주말 163,407원) ~ 4성급 평일 300,460원(주말 306,326원)의 절반 80,338~150,230원을 반올림. HotelsCombined는 3성급 $57·4성급 $165(연중 평균, 절반이면 약 38,000~109,000원, https://www.hotelscombined.com/Place/Marrakech.htm)로 Trip.com보다 낮음. HotelsCombined의 전체 평균($589, 한국어 페이지 901,961원)과 월별 평균(5월 최고·6~7월 최저)은 고급 리아드·리조트가 섞여 편차가 커 쓰지 않음. ${FX_MARRAKECH}`,
+      ),
+      food: estimate(
+        { min: 20_000, max: 25_000 },
+        ref1202("Numbeo 마라케시 생활비", "https://www.numbeo.com/cost-of-living/in/Marrakech?displayCurrency=KRW"),
+        "저가 식당 3끼+커피 ~ 저가 식당 2끼+중급 식당 1끼(2인 3코스의 절반)+커피, Numbeo 원화 표시(2026-11-25 갱신). 최소=저가 식당 5,269.08원×3+카푸치노 2,806.52원=18,614원, 최대=저가 식당 2끼+중급 식당 2인 3코스 26,345.40원의 절반+카푸치노=26,517원을 5천 원 단위 반올림. 관광객 대상 메디나·광장 식당은 이보다 비싼 편.",
+      ),
+      local: estimate(
+        { min: 3_000, max: 25_000 },
+        ref1202("마조렐 정원 공식 온라인 매표", "https://tickets.jardinmajorelle.com/visite"),
+        `최소=시내버스 1회 5디르함×4회=20디르함(약 2,635원), 최대=여기에 마조렐 정원(정원만) 일반 입장료 170디르함을 더한 190디르함(약 25,034원)을 반올림. 시내버스는 2025년 12월 운영사가 ALSA에서 Supratours(국영철도 ONCF 계열)로 바뀌었고, 5디르함 요금은 Morocco World News 보도(2025-12, 아프리카 네이션스컵 종료 때까지 유지)와 1디르함 인상 예고 보도(Bladi, 2025-12-14)만 있어 현재 요금을 공식 요금표로 확인하지 못함(ALSA 마라케시 페이지는 없어짐). 마조렐 정원 공식 매표 페이지는 방문지·국적·날짜를 고른 뒤에만 가격이 나와 직접 확인하지 못했고, 170디르함은 티켓 비교 사이트 TicketLens(https://www.ticketlens.com/fr/p687565/marrakech/jardin-majorelle) 인용. 정원 입장권은 현장 판매 없이 공식 사이트에서만 판매. ${FX_MARRAKECH}`,
+      ),
+    },
+    weather: normals(
+      [
+        [19.1, 5.9, 25.0], [20.7, 7.6, 25.7], [23.6, 10.3, 35.2], [25.7, 12.4, 26.3],
+        [29.4, 15.2, 10.5], [33.6, 17.9, 3.1], [37.7, 20.6, 2.2], [37.4, 21.1, 4.7],
+        [32.5, 18.6, 15.2], [28.5, 15.7, 19.1], [23.1, 10.7, 29.8], [20.1, 7.3, 24.2],
+      ],
+      MARRAKECH_WMO,
+    ),
+    bestMonths: [3, 4, 10, 11],
+    seasonNote: "3~4월과 10~11월은 낮 최고 23~29℃로 메디나를 걷기 좋습니다. 7~8월은 낮 최고 37℃ 안팎으로 매우 덥고 비가 거의 오지 않으며, 12~1월은 낮에는 19~20℃로 온화하지만 아침 최저가 6~7℃로 쌀쌀합니다. 연 강수량이 221mm로 1년 내내 건조한 편입니다.",
+    transport: estimate(
+      [
+        { route: "마라케시 메나라 공항 → 제마 엘프나 광장", mode: "19번 공항버스 (편도 30디르함·왕복 50디르함)", time: "약 20~25분" },
+        { route: "마라케시 메나라 공항 → 메디나", mode: "택시 (약 70디르함 이하, 야간 할증)", time: "약 15~20분" },
+      ],
+      ref1202("Vanupied 마라케시 공항-시내 교통 안내 (2026-05-26 갱신)", "https://www.vanupied.com/marrakech/venir-marrakech/aeroport-de-marrakech-navette-bus-taxi-et-transfert-pour-le-centre.html"),
+      "공식 출처를 확인하지 못해 여행 안내 사이트 값을 씀. 공항 운영사 ONDA(onda.ma)는 접속이 차단되었고, 옛 버스 운영사 ALSA의 마라케시 공항 노선 페이지(alsa.ma)는 404로 없어짐(2025년 12월 운영사 변경). 19번 버스는 30분 간격·7시~21시 30분(Vanupied 기준)이며 하차는 제마 엘프나 옆 아르셋 엘 빌크 정류장. 공항 택시는 탑승 전 요금을 정하는 편이 좋고, ONDA는 2023년부터 공항에 택시 예약 창구 'kech.cab'를 운영함.",
+    ),
+    foods: [
+      { name: "타진", note: "원뿔 뚜껑 냄비에 고기와 채소를 쪄 낸 스튜" },
+      { name: "쿠스쿠스", note: "좁쌀 모양 파스타에 고기·채소 스튜를 얹은 요리" },
+      { name: "민트티", note: "설탕을 듬뿍 넣은 모로코식 박하차" },
+    ],
+    highlights: [
+      { name: "제마 엘프나 광장", note: "밤이면 노점과 공연으로 가득한 메디나 중심 광장" },
+      { name: "마조렐 정원", note: "선명한 파란 건물과 선인장 정원 (온라인 예매만 가능)" },
+      { name: "바히아 궁전", note: "타일과 조각 장식이 화려한 19세기 궁전" },
+      { name: "쿠투비아 모스크", note: "메디나 어디서나 보이는 높은 첨탑의 모스크" },
+    ],
+    scores: { food: 4, shopping: 5, sightseeing: 5, nature: 3, relaxation: 3, mobility: 3 },
+  },
+  maui: {
+    intro:
+      "마우이는 하와이에서 두 번째로 큰 섬으로, 거대한 할레아칼라 화산과 카아나팔리·와일레아의 해변 리조트가 한 섬에 모여 있습니다. 구름 위로 떠오르는 할레아칼라 일출, 폭포와 해안 절벽을 따라 달리는 하나 하이웨이 드라이브, 몰로키니 스노클링이 대표 일정이며, 호놀룰루보다 한적하게 쉬어 가기 좋습니다. 대중교통이 적어 렌터카로 다니는 섬입니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightVia: "호놀룰루",
+    arrivalAirport: "카훌루이 공항",
+    flightTime: estimate(
+      "약 13시간 30분",
+      MAUI_KAYAK,
+      "KAYAK 노선 페이지에 '현재 인천국제공항 출발 카훌루이행 직항편은 이용할 수 없습니다'라고 표시됨. 1회 경유편 중 호놀룰루(HNL) 경유가 81%이며 평균 총 소요 13시간 28분(약 13시간 30분으로 반올림). 나머지 19%는 시애틀(SEA) 경유로 평균 29시간 34분.",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 1_120_000, max: 1_750_000 },
+        MAUI_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 1,121,457~1,750,942원 반올림(경유편 기준). 최근 12개월 평균 1,437,522원, 가장 저렴한 달은 4월(왕복 평균 986,992원).",
+      ),
+      stay: estimate(
+        { min: 265_000, max: 645_000 },
+        ref1202("Trip.com 마우이 호텔 평균 요금 (최근 12개월)", "https://kr.trip.com/hotels/hawaii-maui-hotels-list-3789/"),
+        "최대=Trip.com 마우이 3성급 평일 평균 1,285,126원(주말 1,335,930원)의 절반 642,563원을 반올림. Trip.com 4성급 평일 평균은 2,916,507원으로 리조트·콘도가 섞여 지나치게 높아 쓰지 않음. 최소=HotelsCombined 카훌루이 지역 가장 저렴한 달(3월) 평균 533,684원의 절반 266,842원을 반올림(https://www.hotelscombined.co.kr/Place/Kahului.htm, 카훌루이 연평균 685,417원·가장 비싼 달 9월 888,130원). HotelsCombined 마우이섬 페이지는 평균 요금 칸이 비어 있었고, KAYAK 마우이섬 페이지에도 성급별 평균이 없음(최근 2주 3성급 224,103~921,377원). 해변 리조트 지역(카아나팔리·와일레아)은 이보다 비쌈.",
+      ),
+      food: estimate(
+        { min: 125_000, max: 180_000 },
+        ref1202("Numbeo 호놀룰루 생활비 (마우이 대체)", "https://www.numbeo.com/cost-of-living/in/Honolulu?displayCurrency=KRW"),
+        "저가 식당 3끼+커피 ~ 저가 식당 2끼+중급 식당 1끼(2인 3코스의 절반)+커피, Numbeo 원화 표시. 마우이(카훌루이) 페이지는 최근 12개월 기여자 3명·40건으로 표본이 적고 저가 식당 한 끼 값이 61,006.25원(범위 13,262~66,311원)으로 비정상적으로 높게 잡혀 있어(같은 식으로 191,003~196,971원), 기여자 24명인 호놀룰루 값(저가 식당 37,134.24원)으로 같은 식을 계산한 125,000~180,000원을 씀. 마우이 리조트 지역 식당은 이보다 비쌀 수 있음.",
+      ),
+      local: estimate(
+        { min: 5_000, max: 25_000 },
+        ref1202("미국 국립공원관리청(NPS) 할레아칼라 국립공원 입장료", "https://www.nps.gov/hale/planyourvisit/fees.htm"),
+        `최소=마우이 버스(Maui Bus, 마우이 카운티 운영) 1일권 $4(약 5,309원), 최대=여기에 할레아칼라 국립공원 도보·자전거 1인 입장료 $15(3일간 유효)를 더한 $19(약 25,216원)를 반올림. 차량 1대 입장료는 $30(탑승자 전원, 3일), 일출 시간대(03:00~07:00) 입장은 차량당 $1 사전 예약 별도. 마우이 카운티 버스 요금 페이지(https://www.mauicounty.gov/609/Maui-Bus-Fixed-Route-Program)는 접속이 차단되어 확인하지 못했고, 1일권 $4는 같은 페이지의 검색엔진 요약 표시('DAILY PASS $ 4.00 Fixed Routes', 2026-07-01 시행 요금표)로 확인. 버스 노선이 적어 실제로는 렌터카 비용이 대부분임. ${FX_MAUI}`,
+      ),
+    },
+    weather: normals(
+      [
+        [27.9, 17.6, 61.5], [27.9, 17.7, 50.8], [28.3, 18.4, 67.1], [29.2, 19.2, 33.5],
+        [30.3, 19.8, 18.0], [31.3, 21.3, 4.3], [31.8, 22.1, 13.5], [32.2, 22.4, 13.5],
+        [32.2, 21.8, 11.4], [31.5, 21.2, 21.1], [29.9, 20.2, 46.0], [28.5, 18.8, 71.1],
+      ],
+      MAUI_NOAA,
+    ),
+    bestMonths: [4, 5, 6, 9, 10],
+    seasonNote: "공항이 있는 카훌루이는 1년 내내 낮 최고 28~32℃입니다. 4~10월은 월 강수량이 4~34mm로 건조하고, 11~3월은 46~71mm로 비가 조금 더 옵니다. 평년값은 해안 공항 기준이라, 할레아칼라 정상은 이보다 훨씬 춥습니다.",
+    transport: estimate(
+      [
+        { route: "카훌루이 공항 → 카아나팔리", mode: "렌터카·택시 (택시 약 $87)", time: "약 50분" },
+        { route: "카훌루이 공항 → 키헤이", mode: "렌터카·택시 (택시 약 $33~55)", time: "약 30분" },
+      ],
+      ref1202("하와이 관광청(Go Hawaii) 마우이 지역 안내 · 카훌루이 공항 기준 운전 시간", "https://www.gohawaii.com/islands/maui/regions"),
+      "소요 시간은 Go Hawaii 'Driving Times from Kahului Airport (OGG)' 기준(와일레아 40분). 택시 요금은 하와이주 공항 공식 택시 안내의 예상 요금(https://airports.hawaii.gov/ogg/getting-to-from/ground-transportation/taxicab/, 보장 요금 아님, 미터 $3.00/마일). 공항에 서는 마우이 버스는 35번(하이쿠)·40번(업컨트리) 노선뿐이며 90분 간격이고 짐은 좌석 아래·무릎 위에 둘 수 있는 22×14×9인치 이하 1개만 허용(https://airports.hawaii.gov/ogg/getting-to-from/ground-transportation/maui-bus/).",
+    ),
+    foods: [
+      { name: "포케", note: "깍둑 썬 생선회를 양념한 하와이식 덮밥" },
+      { name: "셰이브 아이스", note: "곱게 간 얼음에 시럽을 뿌린 하와이 빙수" },
+      { name: "칼루아 피그", note: "땅속 화덕에서 쪄 낸 하와이식 돼지고기" },
+    ],
+    highlights: [
+      { name: "할레아칼라 국립공원", note: "구름 위 일출로 유명한 화산 정상 (일출 입장 예약)" },
+      { name: "하나 하이웨이", note: "폭포와 해안 절벽을 따라가는 드라이브 길" },
+      { name: "카아나팔리 해변", note: "리조트가 늘어선 서쪽 해안 대표 해변" },
+      { name: "몰로키니", note: "보트로 가는 초승달 모양 스노클링 명소" },
+    ],
+    scores: { food: 3, shopping: 2, sightseeing: 3, nature: 5, relaxation: 5, mobility: 1 },
+  },
+  banff: {
+    intro:
+      "밴프는 캐나다 최초의 국립공원인 밴프 국립공원 안에 자리 잡은 산악 마을로, 캐스케이드산을 비롯한 로키 산맥의 봉우리가 마을 어디서나 보입니다. 에메랄드빛의 레이크 루이스와 모레인 호수, 설퍼산 곤돌라와 온천이 대표 명소이며, 아이스필드 파크웨이를 따라 재스퍼까지 이어지는 드라이브와 겨울 스키 여행의 거점이 됩니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    arrivalAirport: "캘거리 공항",
+    flightSeasonal: { directMonths: "3~11월", offMonths: "12~2월", via: "밴쿠버", time: "약 16시간 10분" },
+    flightTime: estimate(
+      "약 10시간 25분",
+      BANFF_DIRECT,
+      "인천→캘거리 직항은 웨스트젯(WS87)이 계절 운항: FlightMapper 시간표 기준 운항 시간 10시간 25분(2026년 3월 30일~10월 말 주 3~6회, 10월 27일부터 화·금 주 2회). 웨스트젯은 2026년 8월 보도자료에서 서울 노선을 11월까지 연장 운항한 뒤 2027년 3월에 재개한다고 밝힘(https://westjet.mediaroom.com/2026-08-17-Chase-the-rays-this-winter-with-WestJets-biggest-sun-destination-schedule-yet). KAYAK 노선 페이지는 '직항편이 없습니다'라고 표시하면서도 웨스트젯 직항 편(10시간 10분~10시간 30분)을 함께 보여 줌. 직항이 없는 겨울(12~2월)에는 밴쿠버(YVR) 1회 경유가 1회 경유편의 97%이며 평균 총 소요 16시간 11분(KAYAK)",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 1_180_000, max: 1_610_000 },
+        BANFF_KAYAK,
+        "KAYAK 인천→캘거리 왕복 '일반적인 금액' 1,175,026~1,605,054원 반올림. 12개월 평균 1,410,164원, 직항 평균 1,441,156원. 가장 저렴한 달은 2월·5월(왕복 중간값 1,035,733원), 가장 비싼 달은 1월(1,678,418원)",
+      ),
+      stay: estimate(
+        { min: 160_000, max: 260_000 },
+        ref1202("HotelsCombined 밴프 월별 평균 호텔 요금", "https://www.hotelscombined.com/Place/Banff.htm"),
+        `가장 저렴한 11월 평균 $244 ~ 연평균 $393(1박, 전체 등급)의 절반. 밴프 페이지에는 등급별 연중 평균이 없어(성급별 값은 최근 3일 검색 기준만 표시) 월별 평균으로 범위를 잡음. 가장 비싼 달은 8월($661)이며, 이번 주말 3성급 최저가는 $127로 안내. 한국어 페이지(hotelscombined.co.kr)는 가장 저렴한 2월 345,249원·가장 비싼 3월 1,237,763원으로 영문 페이지와 차이가 커서 영문 페이지 기준. ${FX_BANFF}`,
+      ),
+      food: estimate(
+        { min: 75_000, max: 95_000 },
+        ref1202("Numbeo 밴프 생활비", "https://www.numbeo.com/cost-of-living/in/Banff?displayCurrency=KRW"),
+        "저가 식당 3끼+커피 ~ 저가 식당 2끼+중급 식당 1끼(2인 3코스의 절반)+커피, 원화 표시(2026-11-20 갱신). 최소=저가 식당 23,230.47원×3+카푸치노 4,413.79원=74,105원, 최대=저가 식당 2끼+중급 식당 2인 92,820.89원의 절반+카푸치노=97,285원을 5천 원 단위 반올림. 최근 18개월 기여자 8명으로 적어 Numbeo가 '일부 추정값'이라고 표시함",
+      ),
+      local: estimate(
+        { min: 5_000, max: 16_000 },
+        ref1202("파크스 캐나다(Parks Canada) 밴프 국립공원 요금 · 롬 트랜짓(Roam Transit) 요금", "https://parks.canada.ca/pn-np/ab/banff/visit/tarifs-fees"),
+        `최소=롬 트랜짓 밴프 시내 노선 1일권 C$5(약 4,653원, 1회 C$2; https://roamtransit.com/fares/ 는 접속이 차단되어 검색 결과 요약으로 확인), 최대=여기에 밴프 국립공원 1일 입장권 성인 C$12.25를 더한 C$17.25(약 16,052원)을 반올림. 국립공원 입장권은 공원에 머무는 날마다 1인당 필요(17세 이하 무료). 레이크 루이스·모레인 호수행 파크스 캐나다 셔틀은 성인 C$12.75, 밴프 어퍼 핫 스프링스는 성인 C$19.75(같은 페이지 기준). ${FX_BANFF}`,
+      ),
+    },
+    weather: {
+      ...normals(
+        [
+          [-3.5, -13.5, 18.8], [-0.5, -12.6, 18.6], [3.7, -8.2, 29.3], [9.0, -3.5, 39.2],
+          [14.3, 0.5, 50.0], [17.9, 4.4, 73.3], [22.5, 6.8, 46.9], [22.1, 5.8, 46.9],
+          [16.7, 2.2, 44.9], [9.1, -2.4, 35.8], [0.6, -8.2, 27.8], [-4.6, -13.4, 22.5],
+        ],
+        ref1202(
+          "캐나다 환경기후변화부 기후평년값 1991~2020 · 밴프 관측소 (BANFF 3050520·BANFF CS 3050519 합성)",
+          "https://climate.weather.gc.ca/climate_normals/results_1991_2020_e.html?searchType=stnName_1991&txtStationName_1991=banff&searchMethod=contains&txtCentralLatMin=0&txtCentralLatSec=0&txtCentralLongMin=0&txtCentralLongSec=0&climate_id=3050519&dispBack=0",
+        ),
+      ),
+      note: "1991~2020년 평년값. 기온은 WMO '3·5 규칙'을 충족한 값(코드 A), 강수량(비+눈의 수량 환산)은 20년 이상 자료로 계산된 값(코드 C). 1991~2020 평년값은 BANFF(3050520)와 BANFF CS(3050519, 해발 1,396.9m) 관측소 자료를 이어 붙인 합성 관측소 기준. 연평균 최고 8.9℃·최저 -3.5℃, 연강수량 454.0mm(적설 183.8cm)",
+    },
+    bestMonths: [6, 7, 8, 9],
+    seasonNote: "7~8월이 낮 최고 22℃ 안팎으로 가장 따뜻하지만 아침 최저는 6~7℃로 쌀쌀하고, 6월은 비가 월 73mm로 가장 많습니다. 9월은 낮 최고 17℃로 단풍이 들기 시작합니다. 12~2월은 낮 최고 -5~0℃, 아침 최저 -13℃ 안팎으로 추워 스키 여행에 맞습니다.",
+    transport: estimate(
+      [
+        { route: "캘거리 공항 → 밴프 시내 호텔", mode: "브루스터 익스프레스(Brewster Express) 셔틀 (90분 간격, 요금은 예약 화면에서 날짜별 확인)", time: "약 2시간" },
+        { route: "캘거리 공항 → 밴프 시내 호텔", mode: "밴프 에어포터(Banff Airporter) 셔틀 (편도 약 C$88.90)", time: "약 2시간" },
+      ],
+      ref1202("브루스터 익스프레스(Pursuit) 공항 셔틀 안내", "https://www.pursuit.com/experiences/brewster-express/"),
+      "브루스터 익스프레스 운행 간격(연중 90분 간격, 09:30~20:00)과 소요시간(밴프-캘거리 공항 약 2시간, 도로 사정에 따라 다름)은 운영사 Pursuit 공식 페이지 기준이며, 공식 페이지에 고정 요금이 없음(2026년 6월 말까지 왕복 예약 시 편도 C$66.75부터 프로모션이 있었음). 밴프 에어포터 요금 C$88.90은 운영사 페이지(banffairporter.com)에서 확인하지 못해 여행 안내 블로그(The Banff Blog, 게시일 없음)를 2차 인용. 입국 심사·수하물에 1시간 안팎이 걸리므로 셔틀 시간을 여유 있게 잡는 것이 좋음",
+    ),
+    foods: [
+      { name: "앨버타 소고기 스테이크", note: "목초와 곡물로 키운 앨버타산 소고기 스테이크" },
+      { name: "푸틴", note: "감자튀김에 치즈 커드와 그레이비를 얹은 캐나다 음식" },
+      { name: "비버테일", note: "넓적하게 튀긴 반죽에 설탕·시나몬을 뿌린 간식" },
+    ],
+    highlights: [
+      { name: "레이크 루이스", note: "빅토리아 빙하 아래 에메랄드빛 호수" },
+      { name: "모레인 호수", note: "텐 피크스 봉우리에 둘러싸인 옥빛 호수" },
+      { name: "밴프 곤돌라", note: "설퍼산 정상에 올라 보 강 계곡을 내려다보는 곤돌라" },
+      { name: "아이스필드 파크웨이", note: "빙하와 호수를 따라 재스퍼까지 이어지는 산악 도로" },
+    ],
+    scores: { food: 2, shopping: 2, sightseeing: 4, nature: 5, relaxation: 4, mobility: 2 },
+  },
+  edinburgh: {
+    intro:
+      "에든버러는 화산암 언덕 위의 에든버러성에서 홀리루드 궁전까지 로열 마일이 이어지는 스코틀랜드의 수도로, 중세 골목이 남은 구시가지와 18세기에 계획된 신시가지가 함께 세계유산에 올라 있습니다. 아서스 시트와 칼턴 힐에 오르면 도시와 바다가 한눈에 들어오고, 8월에는 프린지 페스티벌을 비롯한 축제로 도시 전체가 공연장이 됩니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightVia: "암스테르담",
+    flightTime: estimate(
+      "약 17시간 50분",
+      EDINBURGH_KAYAK,
+      "KAYAK 노선 페이지에 인천-에든버러 직항 요금·시간 정보가 없음(직항 비행시간이 '00분'으로 표시되고 표시된 항공편은 모두 1회 이상 경유). 1회 경유편 중 암스테르담(AMS) 경유가 32%로 가장 많고 평균 총 소요 17시간 51분(약 17시간 50분으로 반올림). 그 밖에 파리 샤를드골(CDG) 17%·18시간 44분, 도하(DOH) 17%(소요시간 표시 없음), 프랑크푸르트(FRA) 16%·19시간 28분. 런던 히드로 직항(약 14시간대)으로 들어가 국내선·열차로 갈아타는 방법도 있음",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 1_210_000, max: 1_680_000 },
+        EDINBURGH_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 1,205,307~1,676,829원 반올림(경유편 기준). 12개월 평균 1,403,305원, 가장 저렴한 달은 11월(왕복 중간값 1,070,877원), 가장 비싼 달은 8월(1,762,848원)",
+      ),
+      stay: estimate(
+        { min: 100_000, max: 180_000 },
+        ref1202("HotelsCombined 에든버러 연평균 호텔 요금", "https://www.hotelscombined.com/Place/Edinburgh.htm"),
+        `연중 평균 3성급 $151·4성급 $270(1박)의 절반. 전체 평균은 $328, 가장 저렴한 달은 1월($143), 가장 비싼 달은 7월($497)로 8월 축제철 전후가 가장 비쌈. 한국어 페이지(hotelscombined.co.kr)는 가장 저렴한 달 2월 177,737원·가장 비싼 달 9월 546,235원으로 월 구분이 조금 다름. ${FX_EDINBURGH}`,
+      ),
+      food: estimate(
+        { min: 100_000, max: 140_000 },
+        ref1202("Numbeo 에든버러 생활비", "https://www.numbeo.com/cost-of-living/in/Edinburgh?displayCurrency=KRW"),
+        "저가 식당 3끼+커피 ~ 저가 식당 2끼+중급 식당 1끼(2인 3코스의 절반)+커피, 원화 표시(2026-11-25 갱신). 최소=저가 식당 31,063원×3+카푸치노 6,693.34원=99,882원, 최대=저가 식당 2끼+중급 식당 2인 138,057.78원의 절반+카푸치노=137,848원을 5천 원 단위 반올림",
+      ),
+      local: estimate(
+        { min: 10_000, max: 50_000 },
+        ref1202("로디언 버스(Lothian Buses) 요금표 · 에든버러성 공식 요금", "https://www.edinburghcastle.scot/tickets"),
+        `최소=로디언 버스·에든버러 트램 시내 1일권 City DAY £6.00(비접촉 카드로 타면 하루 상한 £5.70, 약 9,858원, https://www.lothianbuses.com/tickets/), 최대=여기에 에든버러성 성인(16~64세) 온라인 예매 £23.50(현장 구매 £26.00)을 더한 £29.20(약 50,499원)을 반올림. 구시가지·신시가지는 대부분 걸어서 다닐 수 있음. ${FX_EDINBURGH}`,
+      ),
+    },
+    weather: {
+      ...normals(
+        [
+          [7.3, 1.7, 64.7], [8.0, 1.7, 53.1], [9.7, 2.9, 48.5], [12.2, 4.7, 40.8],
+          [14.9, 7.1, 47.6], [17.4, 9.9, 66.2], [19.3, 11.6, 72.1], [19.1, 11.5, 71.6],
+          [16.9, 9.7, 54.9], [13.4, 6.7, 75.7], [9.9, 3.8, 65.3], [7.3, 1.6, 67.4],
+        ],
+        ref1202(
+          "영국 기상청(Met Office) 기후평년값 1991~2020 · 에든버러 왕립식물원 관측소(Edinburgh, Royal Botanic Garden No 2)",
+          "https://www.metoffice.gov.uk/research/climate/maps-and-data/location-specific-long-term-averages/gcvwr9qb0",
+        ),
+      ),
+      note: "1991~2020년 평년값. Met Office 관측소 표의 소수 둘째 자리 값을 소수 첫째 자리로 반올림(연평균 최고 12.96℃·최저 6.09℃, 연강수량 727.70mm)",
+    },
+    bestMonths: [5, 6, 7, 8, 9],
+    seasonNote: "6~8월이 낮 최고 17~19℃로 가장 따뜻하지만 월 강수량도 66~72mm로 많은 편이고, 8월은 축제철이라 숙박비가 가장 비쌉니다. 4~5월은 비가 월 41~48mm로 가장 적고, 12~2월은 낮 최고 7~8℃·아침 최저 1~2℃로 춥고 해가 짧습니다.",
+    transport: estimate(
+      [
+        { route: "에든버러 공항 → 웨이벌리 브리지(시내)", mode: "에어링크 100 버스 (편도 £6.00)", time: "약 25~30분" },
+        { route: "에든버러 공항 → 프린세스 스트리트", mode: "에든버러 트램 (공항 편도 £7.90)", time: "약 30분" },
+      ],
+      ref1202("로디언 버스 에어링크(Airlink 100) 안내", "https://www.lothianbuses.com/airlink/"),
+      "에어링크 요금(성인 편도 £6.00·왕복 £8.50)과 운행 간격(최대 10분 간격, 03:40~00:20)은 로디언 버스 공식 페이지 기준이며 소요시간은 공식 페이지에 없어 에든버러 공항·에든버러 대학교 안내(25~30분) 기준. 트램 요금(공항 구간 편도 £7.90·왕복 £9.50, 최대 7분 간격)은 에든버러 트램 공식 요금표(https://edinburghtrams.com/tickets) 기준이고, 소요시간 30분은 에든버러 공항 공식 안내(edinburghairport.com, 접속이 차단되어 검색 결과 요약으로 확인) 기준",
+    ),
+    foods: [
+      { name: "해기스", note: "양 내장과 귀리를 다져 익힌 스코틀랜드 전통 요리" },
+      { name: "스카치 위스키", note: "로열 마일의 위스키 체험관·바에서 맛보는 스코틀랜드 술" },
+      { name: "쇼트브레드", note: "버터를 듬뿍 넣어 구운 스코틀랜드식 비스킷" },
+    ],
+    highlights: [
+      { name: "에든버러성", note: "도시 한가운데 바위 언덕 위에 선 옛 왕성" },
+      { name: "로열 마일", note: "성에서 홀리루드 궁전까지 이어지는 구시가지 중심 거리" },
+      { name: "아서스 시트", note: "시내에서 걸어 오르는 사화산 언덕 전망대" },
+      { name: "칼턴 힐", note: "기념비들 사이로 구시가지와 바다를 내려다보는 언덕" },
+    ],
+    scores: { food: 3, shopping: 3, sightseeing: 5, nature: 3, relaxation: 3, mobility: 4 },
+  },
+  queenstown: {
+    intro:
+      "퀸스타운은 뉴질랜드 남섬의 빙하 호수 와카티푸 호숫가에 자리 잡은 산악 휴양 도시로, 리마커블스 산맥이 호수 너머로 병풍처럼 펼쳐집니다. 번지점프가 처음 상업화된 곳답게 제트보트·스카이다이빙 같은 액티비티가 많고, 겨울에는 근교 스키장, 여름에는 밀퍼드 사운드와 애로타운으로 떠나는 거점이 됩니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightVia: "오클랜드",
+    flightTime: estimate(
+      "약 18시간 45분",
+      QUEENSTOWN_KAYAK,
+      "KAYAK에 '현재 인천국제공항 - 퀸스타운 사이에는 직항편이 없습니다'로 명시. 1회 경유편 중 오클랜드(AKL) 경유가 62%이며 평균 총 소요 18시간 43분(약 18시간 45분으로 반올림), 시드니(SYD) 경유는 38%·18시간 24분(시드니 평균 환승 대기 11시간 36분). 인천-오클랜드 직항은 대한항공·에어뉴질랜드가 운항",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 1_550_000, max: 1_860_000 },
+        QUEENSTOWN_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 1,550,566~1,860,733원 반올림(경유편 기준). 12개월 평균 1,734,390원, 가장 저렴한 달은 10월(평균 1,259,160원), 가장 비싼 달은 4월",
+      ),
+      stay: estimate(
+        { min: 95_000, max: 200_000 },
+        ref1202("HotelsCombined 퀸스타운 월별 평균 호텔 요금", "https://www.hotelscombined.com/Place/Queenstown.htm"),
+        `가장 저렴한 6월 평균 $143 ~ 연평균 $304(1박, 전체 등급)의 절반. 퀸스타운 페이지에는 등급별 연중 평균이 없어(성급별 값은 최근 3일 검색 기준만 표시) 월별 평균으로 범위를 잡음. 가장 비싼 달은 2월($489). 한국어 페이지(hotelscombined.co.kr)는 가장 저렴한 6월 147,966원·가장 비싼 12월 548,870원. ${FX_QUEENSTOWN}`,
+      ),
+      food: estimate(
+        { min: 70_000, max: 100_000 },
+        ref1202("Numbeo 퀸스타운 생활비", "https://www.numbeo.com/cost-of-living/in/Queenstown?displayCurrency=KRW"),
+        "저가 식당 3끼+커피 ~ 저가 식당 2끼+중급 식당 1끼(2인 3코스의 절반)+커피, 원화 표시(2026-11-25 갱신). 최소=저가 식당 21,586.47원×3+카푸치노 4,167.39원=68,927원, 최대=저가 식당 2끼+중급 식당 2인 107,932.33원의 절반+카푸치노=101,306원을 5천 원 단위 반올림. 최근 12개월 입력이 116건(기여자 3명)으로 적어 오차가 클 수 있음",
+      ),
+      local: estimate(
+        { min: 7_000, max: 57_000 },
+        ref1202("오타고 지방의회(ORC) 오버스(Orbus) 요금 · 스카이라인 퀸스타운 공식 요금", "https://queenstown.skyline.co.nz/"),
+        `최소=오버스 버스 4회를 비카드(Bee Card)로 타는 요금 NZ$2.50×4=NZ$10(약 7,197원, https://www.orc.govt.nz/orbus/fares; 현금은 회당 NZ$4, 비카드 구입비 NZ$5 별도, 45분 안 환승 무료), 최대=여기에 스카이라인 곤돌라 성인 NZ$69(루지 3회 포함 NZ$99)를 더한 NZ$79(약 56,854원)을 반올림. 퀸스타운은 1일권이 없음. 시내 중심가는 걸어서 다닐 수 있음. ${FX_QUEENSTOWN}`,
+      ),
+    },
+    weather: {
+      ...normals(
+        [
+          [22.0, 9.9, 71.6], [21.8, 9.5, 51.0], [19.1, 7.3, 49.3], [15.2, 4.5, 57.5],
+          [11.9, 2.3, 75.1], [8.6, -0.4, 62.2], [8.2, -1.4, 55.8], [10.2, 0.2, 52.8],
+          [13.0, 2.4, 62.3], [15.4, 4.4, 62.4], [17.5, 6.2, 60.7], [20.2, 8.5, 60.3],
+        ],
+        ref1202(
+          "뉴질랜드 국립수자원대기연구소(NIWA) 기후평년값 1991~2020 · 퀸스타운 공항 관측소(Queenstown Aero AWS)",
+          "https://niwa.co.nz/sites/default/files/inline-images/max_air_temperature_1991-2020.xlsx",
+        ),
+      ),
+      note: "1991~2020년 평년값. NIWA '기후 자료' 페이지(https://niwa.co.nz/climate-and-weather/climate-data-and-activities)에 공개된 1991~2020 평년값 표에서 직접 확인: 평균 최고기온(max_air_temperature_1991-2020.xlsx), 평균 최저기온(min_air_temperature_1991-2020_1.xlsx), 월 강수량(mean_monthly_rainfall_1991-2020_1.xlsx)의 'Queenstown' 행. 관측소 표에 Queenstown Aero AWS(Agent 5451, 해발 357m)로 나옴. NIWA는 2025년 7월 GNS Science와 합쳐져 Earth Sciences New Zealand가 됨",
+    },
+    bestMonths: [12, 1, 2, 3],
+    seasonNote: "남반구라 계절이 반대입니다. 12~3월 여름은 낮 최고 19~22℃로 호숫가 활동과 트레킹에 좋고, 6~8월 겨울은 낮 최고 8~10℃·아침 최저 -1~0℃로 근교 스키장이 문을 엽니다. 비는 연중 월 50~75mm로 고르게 옵니다.",
+    transport: estimate(
+      [
+        { route: "퀸스타운 공항 → 퀸스타운 시내", mode: "오버스(Orbus) 공공 버스 (비카드 NZ$2.50·현금 NZ$10)", time: "약 25분" },
+        { route: "퀸스타운 공항 → 퀸스타운 시내", mode: "택시 (약 NZ$45)", time: "약 15분" },
+      ],
+      ref1202("퀸스타운 공항 공공 버스 안내", "https://www.queenstownairport.co.nz/parking-transport/transport-options/public-bus-transport/"),
+      "버스 요금(공항 구간 성인 현금 NZ$10, 비카드 NZ$2.50)과 운행 간격(낮 약 15분, 저녁 약 30분)은 퀸스타운 공항·오타고 지방의회(ORC) 공식 페이지 기준. 소요시간과 택시 요금은 공항 페이지에 없어 뉴질랜드 관광청(newzealand.com) 퀸스타운 공항 안내 기준(사이트 접속이 차단되어 검색 결과 요약으로 확인, 혼잡 시 버스 최대 30분)",
+    ),
+    foods: [
+      { name: "퍼그버거", note: "늦은 밤까지 줄이 이어지는 퀸스타운 명물 수제 햄버거" },
+      { name: "양갈비", note: "뉴질랜드산 양고기를 구운 대표 요리" },
+      { name: "파블로바", note: "머랭 위에 생크림과 과일을 올린 디저트" },
+    ],
+    highlights: [
+      { name: "스카이라인 곤돌라", note: "밥스 피크에 올라 호수와 리마커블스를 내려다보는 곤돌라" },
+      { name: "밀퍼드 사운드", note: "피오르랜드 국립공원의 빙하 협만 (당일 투어)" },
+      { name: "카와라우 다리 번지점프", note: "세계 최초의 상업 번지점프장" },
+      { name: "애로타운", note: "골드러시 시대 거리가 남은 근교 마을" },
+    ],
+    scores: { food: 3, shopping: 2, sightseeing: 4, nature: 5, relaxation: 4, mobility: 2 },
+  },
+  krabi: {
+    intro:
+      "크라비(끄라비)는 안다만해에 솟은 석회암 절벽과 에메랄드빛 바다로 유명한 태국 남부의 해변 휴양지입니다. 여행자 거리가 있는 아오낭을 거점으로 롱테일 보트를 타고 라일레이 비치와 홍섬·포다섬, 피피섬으로 섬 투어를 떠나기 좋습니다. 푸껫보다 차분한 분위기에서 자연 경관과 휴식을 즐기려는 여행자에게 맞습니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    arrivalAirport: "크라비 공항",
+    flightVia: "방콕",
+    flightTime: estimate(
+      "약 10시간 10분",
+      KRABI_KAYAK,
+      "KAYAK 노선 페이지에 '현재 인천국제공항 - 끄라비 사이에는 직항편이 없습니다'로 표시되어 1회 경유 기준입니다. 방콕 수완나품(BKK) 경유 평균 총 소요시간 10시간 12분(경유 대기 포함)이 가장 짧고, 방콕 돈므앙(DMK) 경유 11시간 1분, 쿠알라룸푸르(KUL) 경유 11시간 52분입니다. 1회 경유편 비중은 쿠알라룸푸르 경유가 46%로 가장 많습니다.",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 320_000, max: 590_000 },
+        KRABI_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 319,842~588,363원(지난 12개월 평균 446,454원)을 1만 원 단위로 반올림했습니다. 직항이 없어 모두 경유편 요금입니다.",
+      ),
+      stay: estimate(
+        { min: 20_000, max: 75_000 },
+        ref1202("HotelsCombined 아오낭 호텔 요금", "https://www.hotelscombined.co.kr/Place/Ao_Nang.htm"),
+        `3성급 평균은 출처에 없어 숙소가 모인 아오낭 기준으로 최저: 가장 저렴한 달(9월) 평균 41,549원/박의 절반(20,774원), 최고: 아오낭 숙소 평균 152,724원/박의 절반(76,362원)을 5천 원 단위로 반올림했습니다(2026-12-01 업데이트). 성수기인 2월 평균은 270,362원/박으로 이보다 훨씬 높습니다. 크라비 전체 페이지 평균(544,054원/박)은 고급 리조트 영향이 커 쓰지 않았고, Trip.com '끄라비 타운 3성급 평일 평균 260,305원'은 피피섬 숙소가 섞여 있고 목록 가격과 맞지 않아 참고하지 않았습니다. 환율: ${FX_KRABI}`,
+      ),
+      food: estimate(
+        { min: 15_000, max: 25_000 },
+        ref1202("Numbeo 크라비 생활비", "https://www.numbeo.com/cost-of-living/in/Krabi-Thailand?displayCurrency=KRW"),
+        "저가 식당 3끼+커피·생수 ~ 저가 식당 2끼+중급 식당 1끼+커피·생수 (Numbeo 원화 표시). 저가 식당 1끼 3,904원·중급 식당 2인 3코스 24,789원·카푸치노 2,342원·생수 1.5L 651원으로 14,704~23,195원이며 5천 원 단위로 반올림했습니다(Numbeo 2026-11-20 업데이트).",
+      ),
+      local: estimate(
+        { min: 5_000, max: 20_000 },
+        ref1202("Numbeo 크라비 교통비 · 핫 놉파랏타라-피피섬 국립공원 입장료 안내(Thai National Parks)", "https://www.thainationalparks.com/hat-noppharat-thara-mu-ko-phi-phi-national-park"),
+        `최저: 썽태우 등 대중교통 4회(Numbeo 편도 1,171원≈30밧, 4회 4,685원)를 5천 원 단위로 반올림. 아오낭·크라비 타운 썽태우는 공식 운영사 요금표가 없어 Numbeo 값을 썼습니다. 최고: 여기에 핫 놉파랏타라-피피섬 국립공원 외국인 성인 입장료 400밧(15,660원)=20,345원을 반올림했습니다. 국립공원청(DNP) 공식 고시는 찾지 못해 안내 사이트·보도 기준이며, 섬 투어 보트 요금은 별도입니다. 환율: ${FX_KRABI}`,
+      ),
+    },
+    weather: normals(
+      [
+        [32.6, 21.5, 96.8], [34.1, 21.5, 35.9], [34.7, 22.4, 108.4], [34.3, 23.1, 142.2],
+        [33.0, 23.5, 210.1], [31.9, 23.1, 224.8], [31.6, 22.8, 221.5], [31.5, 22.7, 273.0],
+        [31.3, 22.5, 286.2], [31.4, 22.1, 292.9], [31.4, 22.3, 198.6], [31.5, 21.7, 90.3],
+      ],
+      KRABI_TMD,
+      "verified",
+      "1994~2020",
+    ),
+    bestMonths: [12, 1, 2, 3],
+    seasonNote: "12~3월은 월 36~108mm로 비가 적은 건기이고, 특히 2월이 가장 건조합니다. 3~4월은 낮 34℃ 안팎으로 가장 덥고, 5~10월은 월 210~293mm의 비가 내리는 우기라 섬 투어가 바다 상태에 따라 취소될 수 있습니다.",
+    transport: estimate(
+      [
+        { route: "크라비 공항 → 아오낭", mode: "공항버스 (150밧)", time: "최대 약 1시간 30분" },
+        { route: "크라비 공항 → 크라비 타운", mode: "공항버스 (약 90~100밧)", time: "약 40분~1시간" },
+        { route: "크라비 공항 → 아오낭", mode: "택시 (약 700~1,000밧)", time: "약 40분" },
+      ],
+      ref1202("Visit Thailand Today 크라비 공항→아오낭 교통 안내 (2026-11-12 업데이트)", "https://www.visitthailandtoday.com/guides/krabi-airport-to-ao-nang"),
+      "크라비 공항(태국 공항국) 공식 교통·요금 안내를 찾지 못해 여행 안내서 기준입니다. 공항버스는 도착층 카운터에서 표를 사며, 일부 버스는 크라비 타운 버스터미널에서 끝나니 탑승 전 확인이 필요합니다. 크라비 타운 버스 소요시간은 안내서에 따로 없어 아오낭 노선(최대 90분)·택시(약 40분)를 근거로 범위로 적었습니다. 택시 카운터는 요금표를 게시하지 않아 미리 요금을 정해야 합니다.",
+    ),
+    foods: [
+      { name: "똠얌꿍", note: "새우를 넣은 맵고 새콤한 태국식 수프" },
+      { name: "마싸만 커리", note: "남부 무슬림 요리에서 온 순한 코코넛 커리" },
+      { name: "카놈찐", note: "쌀국수 면에 남부식 매운 커리를 얹어 먹는 아침 음식" },
+    ],
+    highlights: [
+      { name: "라일레이 비치", note: "배로만 닿는 석회암 절벽 해변" },
+      { name: "피피섬", note: "보트 투어로 가는 국립공원 섬" },
+      { name: "아오낭 비치", note: "여행자 거리와 투어 보트 선착장이 있는 중심 해변" },
+      { name: "왓 탐 쓰아", note: "긴 계단 끝 산 정상에 불상이 있는 타이거 케이브 사원" },
+    ],
+    scores: { food: 3, shopping: 2, sightseeing: 3, nature: 5, relaxation: 5, mobility: 2 },
+  },
+  pattaya: {
+    intro:
+      "파타야는 방콕에서 차로 갈 수 있는 타이만 연안의 해변 휴양 도시입니다. 해변 도로를 따라 호텔과 식당, 워킹 스트리트의 밤 문화가 이어지고, 배를 타고 산호섬(꼬란)으로 건너가 물놀이를 즐길 수 있습니다. 나무로만 지은 진리의 성전과 농눗 빌리지 같은 볼거리가 있어 방콕 일정과 묶어 다녀오기 좋습니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    arrivalAirport: "방콕 수완나품 공항",
+    flightTime: estimate(
+      "약 6시간 5분",
+      PATTAYA_KAYAK,
+      "KAYAK 인천→방콕 수완나품 직항 비행시간 6시간 06분 기준. 파타야는 대부분 수완나품 공항으로 입국한 뒤 공항버스로 약 2시간(롱르엉 코치 공식 안내) 이동합니다.",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 310_000, max: 510_000 },
+        PATTAYA_KAYAK,
+        "KAYAK 인천→방콕 수완나품 왕복 '일반적인 금액' 314,385~511,360원(지난 12개월 평균 405,144원)을 1만 원 단위로 반올림했습니다. 수완나품~파타야 육로 이동비는 포함하지 않았습니다.",
+      ),
+      stay: estimate(
+        { min: 25_000, max: 40_000 },
+        ref1202("HotelsCombined 파타야 호텔 요금", "https://www.hotelscombined.co.kr/Place/Pattaya.htm"),
+        `3성급 51,933원/박 ~ 4성급 82,999원/박의 절반(25,967~41,500원)을 5천 원 단위로 반올림했습니다(2026-12-01 업데이트). 파타야 전체 숙소 평균은 159,160원/박이며, 가장 저렴한 달(5월) 139,284원·가장 비싼 달(2월) 184,263원입니다. 환율: ${FX_PATTAYA}`,
+      ),
+      food: estimate(
+        { min: 15_000, max: 30_000 },
+        ref1202("Numbeo 파타야 생활비", "https://www.numbeo.com/cost-of-living/in/Pattaya?displayCurrency=KRW"),
+        "저가 식당 3끼+커피·생수 ~ 저가 식당 2끼+중급 식당 1끼+커피·생수 (Numbeo 원화 표시). 저가 식당 1끼 3,904원·중급 식당 2인 3코스 35,490원·카푸치노 2,735원·생수 1.5L 542원으로 14,988~28,829원이며 5천 원 단위로 반올림했습니다(Numbeo 2026-12-01 업데이트).",
+      ),
+      local: estimate(
+        { min: 5_000, max: 20_000 },
+        ref1202("Numbeo 파타야 교통비 · 진리의 성전 입장료(여행 안내서)", "https://www.numbeo.com/cost-of-living/in/Pattaya?displayCurrency=KRW"),
+        `최저: 썽태우(바트 버스) 등 대중교통 4회(Numbeo 편도 683원≈17밧, 4회 2,733원)를 5천 원 단위로 올렸습니다. 썽태우는 공식 운영사 요금표가 없어 Numbeo 값을 썼습니다. 최고: 여기에 진리의 성전 성인 주간 입장료 500밧(19,575원)=22,308원을 5천 원 단위로 반올림했습니다. 진리의 성전 공식 사이트(sanctuaryoftruth.com)에는 요금이 게시되어 있지 않아 여러 여행 안내서에서 일치하는 값(성인 500밧, 140cm 미만 어린이 250밧, 야간 700밧)을 썼습니다. 환율: ${FX_PATTAYA}`,
+      ),
+    },
+    weather: normals(
+      [
+        [30.6, 23.5, 16.3], [31.2, 24.5, 19.9], [32.0, 25.5, 47.3], [33.0, 26.4, 67.9],
+        [32.7, 26.6, 121.1], [32.0, 26.4, 132.1], [31.6, 26.2, 103.6], [31.4, 26.1, 91.2],
+        [31.1, 25.4, 213.6], [30.9, 24.7, 224.5], [30.8, 24.3, 56.6], [30.2, 23.3, 11.7],
+      ],
+      PATTAYA_WMO,
+    ),
+    bestMonths: [11, 12, 1, 2],
+    seasonNote: "11~2월은 월 12~57mm로 비가 적고 낮 30~31℃로 가장 지내기 좋습니다. 4~5월은 낮 33℃ 안팎으로 가장 덥고, 9~10월은 월 214~225mm로 비가 가장 많습니다.",
+    transport: verified(
+      [
+        { route: "방콕 수완나품 공항 → 파타야 버스터미널", mode: "롱르엉 코치(RRC) 공항버스 389번 (135밧부터)", time: "약 2시간" },
+        { route: "방콕 수완나품 공항 → 좀티엔", mode: "롱르엉 코치(RRC) 공항버스 389번 (158밧부터)", time: "약 2시간" },
+      ],
+      ref1202("롱르엉 코치(RRC Bus) 공식 사이트 · 수완나품→파타야 공항버스", "https://www.airportpattayabus.com/"),
+      "요금·소요시간은 운영사 공식 사이트 기준입니다. 노선 번호 389번과 승차 위치(공항 1층 8번 게이트·버스터미널), 운행 시간 06:00~22:00은 태국 정부 공식 포털(thailand.go.th/useful-information-detail/001_01_104, 2023-07 업데이트) 기준입니다.",
+    ),
+    foods: [
+      { name: "뿌팟퐁커리", note: "게를 달걀·커리 소스에 볶은 해산물 요리" },
+      { name: "쏨땀", note: "그린 파파야를 찧어 만든 새콤 매콤한 샐러드" },
+      { name: "똠얌꿍", note: "새우를 넣은 맵고 새콤한 태국식 수프" },
+    ],
+    highlights: [
+      { name: "진리의 성전", note: "못 없이 나무로만 짓고 있는 바닷가 사원 건축물" },
+      { name: "산호섬(꼬란)", note: "배로 건너가는 해수욕·해양 스포츠 섬" },
+      { name: "농눗 빌리지", note: "대규모 열대 정원과 공연장" },
+      { name: "워킹 스트리트", note: "밤마다 차량을 막고 열리는 유흥가" },
+    ],
+    scores: { food: 4, shopping: 3, sightseeing: 3, nature: 3, relaxation: 4, mobility: 3 },
+  },
+  penang: {
+    intro:
+      "페낭은 말레이시아 북서부의 섬으로, 중심 도시 조지타운은 영국 식민지 시절의 숍하우스와 중국계 씨족 회관, 모스크와 힌두 사원이 한데 모인 유네스코 세계유산 도시입니다. 차퀘티아우와 아삼 락사 같은 호커(노점) 음식으로 유명하고, 골목마다 그려진 벽화를 찾아 걷는 재미가 있습니다. 페낭 힐과 극락사, 바투 페링기 해변까지 묶어 느긋하게 둘러보기 좋습니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightVia: "쿠알라룸푸르",
+    flightTime: estimate(
+      "약 10시간 40분",
+      PENANG_KAYAK,
+      "KAYAK 노선 페이지에 '현재 인천국제공항 - 페낭 사이에는 직항편이 없습니다'로 표시되어 1회 경유 기준입니다. 쿠알라룸푸르(KUL) 경유가 1회 경유편의 57%로 가장 많고 평균 총 소요시간 10시간 41분(경유 대기 포함)입니다. 싱가포르(SIN) 경유 10시간 47분, 홍콩(HKG) 경유 11시간 30분.",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 410_000, max: 590_000 },
+        PENANG_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 409,592~594,630원(지난 12개월 평균 500,432원)을 1만 원 단위로 반올림했습니다. 직항이 없어 모두 경유편 요금입니다.",
+      ),
+      stay: estimate(
+        { min: 30_000, max: 60_000 },
+        ref1202("momondo 조지타운(페낭) 호텔 평균 요금 · KAYAK 조지타운 호텔 요금", "https://www.momondo.com/hotels/george-town"),
+        `최저: momondo 조지타운 3성급 평균 $44/박의 절반($22≈29,198원), 최고: KAYAK 조지타운 숙소 가장 저렴한 달(9월) 전체 평균 118,127원/박의 절반(59,064원)을 각각 5천 원 단위로 반올림했습니다(KAYAK https://www.kayak.co.kr/George-Town-Hotels.4178.hotel.ksp). 4성급 평균은 두 사이트 모두 표시되지 않았고, HotelsCombined 페낭 섬 페이지는 평균 요금 칸이 비어 있어 쓰지 않았습니다. momondo 전체 평균은 $103/박, KAYAK 가장 비싼 달(4월)은 250,236원/박입니다. 환율: ${FX_PENANG}`,
+      ),
+      food: estimate(
+        { min: 20_000, max: 25_000 },
+        ref1202("Numbeo 페낭 생활비", "https://www.numbeo.com/cost-of-living/in/Penang?displayCurrency=KRW"),
+        "저가 식당 3끼+커피·생수 ~ 저가 식당 2끼+중급 식당 1끼+커피·생수 (Numbeo 원화 표시). 저가 식당 1끼 4,786원·중급 식당 2인 3코스 25,528원·카푸치노 3,821원·생수 1.5L 772원으로 18,953~26,930원이며 5천 원 단위로 반올림했습니다(Numbeo 2026-11-25 업데이트).",
+      ),
+      local: estimate(
+        { min: 5_000, max: 15_000 },
+        ref1202("페낭 힐 공사 공식 입장권 안내 · Numbeo 페낭 교통비", "https://www.penanghill.gov.my/index.php/en/tickets"),
+        `최저: 래피드 페낭 버스 4회(Numbeo 편도 638원≈RM1.99, 4회 2,553원)를 5천 원 단위로 올렸습니다. 래피드 페낭 공식 요금표는 찾지 못해 Numbeo 값을 썼고, 버스 요금은 거리 비례제입니다. 최고: 버스 4회+페낭 힐 푸니쿨라 일반(Standard) 성인 왕복 일반 줄 RM40(12,846원)=15,398원을 5천 원 단위로 반올림했습니다. 급행 줄(Express Lane)은 RM80이며, 공식 페이지에 시행일은 표시되지 않았습니다. 환율: ${FX_PENANG}`,
+      ),
+    },
+    weather: normals(
+      [
+        [31.9, 24.6, 80.3], [32.4, 24.7, 85.8], [32.6, 25.0, 145.5], [32.3, 25.2, 188.4],
+        [32.1, 25.3, 229.1], [32.0, 25.2, 163.5], [31.6, 24.9, 189.8], [31.4, 24.7, 246.3],
+        [31.1, 24.4, 316.4], [31.0, 24.3, 336.6], [31.1, 24.4, 232.8], [31.3, 24.5, 116.5],
+      ],
+      PENANG_WMO,
+    ),
+    bestMonths: [12, 1, 2, 3],
+    seasonNote: "1년 내내 낮 31~33℃, 밤 24~25℃로 덥습니다. 1~2월은 월 80~86mm로 비가 가장 적고, 9~10월은 월 316~337mm로 비가 가장 많습니다.",
+    transport: estimate(
+      [
+        { route: "페낭 국제공항 → 콤타·조지타운", mode: "래피드 페낭 버스 401E (약 RM2~4)", time: "약 45~70분" },
+        { route: "페낭 국제공항 → 조지타운", mode: "공항 택시(조지타운 구역 약 RM38)·그랩(약 RM30)", time: "약 30~45분" },
+      ],
+      ref1202("Trip.com 페낭 공항→조지타운 교통 안내", "https://sg.trip.com/guide/transport/penang-airport-to-george-town.html"),
+      "래피드 페낭·페낭 공항 공식 요금 안내를 찾지 못해 여행 안내서 기준입니다. 401E 소요시간은 Trip.com 본문(45~50분)과 FAQ(50~70분)가 달라 범위로 적었고, 요금은 Trip.com FAQ RM2~4와 이용 후기(railtravelstation.com, 2019) RM2.70 기준입니다(잔돈을 거슬러 주지 않음). 택시 구역 요금과 그랩 요금은 PenangSentral.com 공항 교통 안내 기준이며, 0~6시 택시는 50% 할증입니다. 공항~조지타운 약 18~20km.",
+    ),
+    foods: [
+      { name: "차퀘티아우", note: "새우·꼬막을 넣고 센 불에 볶은 납작 쌀국수" },
+      { name: "아삼 락사", note: "고등어 육수에 타마린드로 새콤한 맛을 낸 페낭식 국수" },
+      { name: "첸돌", note: "코코넛 밀크와 팜 슈거를 얹은 빙수 디저트" },
+    ],
+    highlights: [
+      { name: "조지타운", note: "숍하우스와 벽화 골목이 이어진 세계유산 구시가지" },
+      { name: "페낭 힐", note: "푸니쿨라로 오르는 섬 전망 언덕" },
+      { name: "극락사", note: "탑과 대형 관음상이 있는 말레이시아 최대 불교 사원" },
+      { name: "바투 페링기", note: "섬 북쪽 해변과 야시장" },
+    ],
+    scores: { food: 5, shopping: 3, sightseeing: 4, nature: 3, relaxation: 3, mobility: 3 },
+  },
+  berlin: {
+    intro:
+      "베를린은 독일의 수도로, 브란덴부르크 문과 국회의사당, 곳곳에 남은 베를린 장벽이 냉전과 통일의 역사를 보여 줍니다. 슈프레강의 박물관 섬에는 세계유산으로 지정된 다섯 박물관이 모여 있고, 이스트사이드 갤러리의 벽화와 크로이츠베르크의 카페·클럽 문화도 유명합니다. 지하철과 S반이 촘촘해 대중교통으로 다니기 편합니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightVia: "뮌헨",
+    flightTime: estimate(
+      "약 15시간 50분",
+      BERLIN_KAYAK,
+      "KAYAK에 '현재 인천국제공항 - 베를린 사이에는 직항편이 없습니다'로 명시(FAQ의 직항 시간 '00분'은 자리표시값). 1회 경유 평균 총 소요시간이 가장 짧은 경유지는 뮌헨(MUC) 15시간 51분(약 15시간 50분으로 반올림), 다음은 프랑크푸르트(FRA) 16시간 13분, 코펜하겐(CPH) 16시간 34분. 1회 경유 예약 비중은 암스테르담 23%, 헬싱키 20%, 바르샤바 11%, 뮌헨 11% 순이며 암스테르담·헬싱키 경유 평균 소요시간은 페이지에 없음",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 1_050_000, max: 1_500_000 },
+        BERLIN_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 1,054,283~1,496,952원 반올림(경유편 기준). 가장 저렴한 달은 3월(왕복 중간값 1,042,372원), 가장 비싼 달은 4월(1,691,697원)·9월(1,440,731원)",
+      ),
+      stay: estimate(
+        { min: 60_000, max: 100_000 },
+        ref1202("HotelsCombined 베를린 연평균 호텔 요금", "https://www.hotelscombined.com/Place/Berlin.htm"),
+        `최소=영문 페이지 등급별 연평균 3성급 $93(4성급 $98)의 절반 약 61,714원, 최대=한국어 페이지(https://www.hotelscombined.co.kr/Place/Berlin.htm) 전체 숙소 연평균 203,518원의 절반 101,759원. 한국어 페이지의 가장 저렴한 1월 평균 144,117원의 절반(약 7.2만원)도 이 범위 안. 가장 비싼 달은 9월(366,863원, 영문 $344). ${FX_BERLIN}`,
+      ),
+      food: estimate(
+        { min: 70_000, max: 100_000 },
+        ref1202("Numbeo 베를린 생활비", "https://www.numbeo.com/cost-of-living/in/Berlin?displayCurrency=KRW"),
+        "저가 식당 3끼+커피 ~ 저가 식당 2끼+중급 식당 1끼(2인 3코스의 절반)+커피 (Numbeo 원화 표시, 2026-11-27 갱신). 최소=저가 식당 21,590.06원×3+카푸치노 5,490.65원=70,261원, 최대=저가 식당 2끼 43,180.12원+중급 식당 2인 3코스 100,753.62원의 절반+카푸치노=99,048원을 5천 원 단위 반올림",
+      ),
+      local: estimate(
+        { min: 16_000, max: 51_000 },
+        ref1202("BVG(베를린 교통공사) 24시간권 요금 · 베를린 국립박물관(SMB) 박물관 섬 1일권 요금", "https://www.bvg.de/de/abos-und-tickets/alle-tickets/24-stunden-karten/24-stunden-karte"),
+        `최소=BVG 24시간권(베를린 AB 구간) €11.20(약 16,186원), 최대=여기에 박물관 섬 1일권(Museumsinsel-Ticket, 섬 안 모든 전시 포함) €24(https://www.smb.museum/en/plan-your-visit/prices-tickets/)를 더한 €35.20(약 50,869원). 공항(BER)이 있는 C구간까지 포함하면 24시간권 €12.90. 페르가몬 박물관은 대규모 보수로 2027-07-04 재개관 예정(SMB 안내). ${FX_BERLIN}`,
+      ),
+    },
+    weather: normals(
+      [
+        [3.6, -1.4, 47.7], [5.1, -0.8, 36.0], [9.0, 1.4, 40.5], [15.1, 5.2, 29.3],
+        [19.6, 9.3, 52.3], [23.1, 12.8, 58.2], [25.2, 15.1, 71.7], [24.9, 14.7, 58.1],
+        [19.9, 10.9, 46.6], [14.0, 6.6, 43.9], [8.0, 2.7, 41.7], [4.4, -0.1, 44.2],
+      ],
+      BERLIN_WMO,
+    ),
+    bestMonths: [5, 6, 7, 8, 9],
+    seasonNote: "5~9월은 낮 최고 20~25℃로 야외를 다니기 좋고, 연 강수량이 572mm로 적은 편이라 가장 비가 많은 7월도 72mm 정도입니다. 12~2월은 낮 최고 4~5℃, 아침 최저 -1~0℃로 춥고 해가 짧지만 12월에는 크리스마스 마켓이 열립니다.",
+    transport: estimate(
+      [
+        { route: "베를린 브란덴부르크 공항(BER) → 중앙역", mode: "공항 특급열차 FEX (베를린 ABC 1회권 €5.00)", time: "약 23분" },
+      ],
+      ref1202("DB 레기오 베를린-브란덴부르크 공항 특급열차(FEX) 안내", "https://www.dbregio-berlin-brandenburg.de/db-regio-no/flughafenexpress/airport-express"),
+      "FEX는 중앙역에서 시간당 3회 운행, 별도 할증 없이 베를린 ABC 1회권(일반 €5.00·할인 €3.50, 탑승 전 개시 필요)으로 탐. VBB 공식 안내(https://www.vbb.de/en/driving-information/ber-airport/)도 2026-01-01부터 ABC 1회권 €5.00으로 안내. S반(S9·S45)과 지역열차(RE·RB)도 다니지만 공식 페이지에서 소요시간을 확인하지 못했고, 공항(ber.berlin-airport.de) 영문 교통 안내 페이지는 404로 열리지 않음",
+    ),
+    foods: [
+      { name: "커리부어스트", note: "구운 소시지에 카레 케첩을 뿌린 베를린 길거리 음식" },
+      { name: "되네르 케밥", note: "튀르키예계 이민자가 베를린에서 대중화한 빵 케밥" },
+      { name: "아이스바인", note: "소금에 절인 돼지 족을 삶아 자우어크라우트와 먹는 요리" },
+    ],
+    highlights: [
+      { name: "브란덴부르크 문", note: "분단과 통일을 상징하는 베를린의 대표 관문" },
+      { name: "박물관 섬", note: "네페르티티 흉상 등을 소장한 세계유산 박물관 단지" },
+      { name: "이스트사이드 갤러리", note: "베를린 장벽에 그려진 1.3km 야외 벽화 갤러리" },
+      { name: "국회의사당", note: "유리 돔에 올라 시내를 내려다보는 라이히스타크 건물" },
+    ],
+    scores: { food: 3, shopping: 4, sightseeing: 5, nature: 2, relaxation: 3, mobility: 5 },
+  },
+  dubrovnik: {
+    intro:
+      "두브로브니크는 크로아티아 남쪽 끝 아드리아해에 면한 항구 도시로, 중세 성벽이 붉은 지붕의 구시가지를 빙 둘러싸고 있어 '아드리아해의 진주'로 불립니다. 성벽 위를 한 바퀴 걸으며 바다와 시가지를 내려다보고, 스르지산 케이블카에서 노을을 보거나 배로 로크룸섬에 다녀올 수 있습니다. 구시가지 전체가 세계유산이며 차 없이 걸어서 둘러봅니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightVia: "이스탄불",
+    flightTime: estimate(
+      "약 16시간 55분",
+      DUBROVNIK_KAYAK,
+      "KAYAK 노선 페이지에 표시된 항공편이 모두 경유편이며 직항 정보 없음(FAQ의 직항 시간 '00분'은 자리표시값, 비행거리 13,729km). 1회 경유 평균 총 소요시간이 가장 짧은 경유지는 이스탄불(IST) 16시간 54분(약 16시간 55분으로 반올림, 예약 비중 19%). 가장 흔한 경유지는 헬싱키(HEL) 51%로 평균 18시간 21분, 뮌헨(MUC) 16%는 19시간 50분, 암스테르담(AMS) 5%는 소요시간 미표시",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 1_190_000, max: 1_650_000 },
+        DUBROVNIK_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 1,187,450~1,645,280원 반올림(경유편 기준). 최근 12개월 평균 1,297,844원, 가장 저렴한 달은 1월(평균 1,002,351원). FAQ는 가장 비싼 달을 2월로 적었으나 함께 적힌 차액(2,371,515원)이 위 범위와 맞지 않아 쓰지 않음",
+      ),
+      stay: estimate(
+        { min: 70_000, max: 215_000 },
+        ref1202("HotelsCombined 두브로브니크 숙소 평균 요금", "https://www.hotelscombined.co.kr/Place/Dubrovnik.htm"),
+        `HotelsCombined 한국어 페이지의 가장 저렴한 12월 평균 135,973원 ~ 연평균 431,913원(1박)의 절반. 등급별 연평균은 HotelsCombined에 없음. 비교값: Booking.com 도시 페이지(https://www.booking.com/city/hr/dubrovnik.html) 3성급 평균 $134·4성급 $245의 절반은 약 8.9만~16.3만원으로 이 범위 안. 성수기 편차가 매우 커서 가장 비싼 8월은 810,432원(영문 페이지는 7월 $539)까지 오름. ${FX_DUBROVNIK}`,
+      ),
+      food: estimate(
+        { min: 70_000, max: 95_000 },
+        ref1202("Numbeo 두브로브니크 생활비", "https://www.numbeo.com/cost-of-living/in/Dubrovnik?displayCurrency=KRW"),
+        "저가 식당 3끼+커피 ~ 저가 식당 2끼+중급 식당 1끼(2인 3코스의 절반)+커피 (Numbeo 원화 표시, 2026-11-25 갱신, 최근 18개월 기여자 25명). 최소=저가 식당 21,590.06원×3+카푸치노 3,622.33원=68,393원, 최대=저가 식당 2끼 43,180.12원+중급 식당 2인 3코스 95,284.14원의 절반+카푸치노=94,445원을 5천 원 단위 반올림",
+      ),
+      local: estimate(
+        { min: 8_000, max: 65_000 },
+        ref1202("리베르타스 두브로브니크(시내버스 운영사) 요금표", "https://www.libertasdubrovnik.hr/en/price-list"),
+        `최소=리베르타스 시내버스 1일권(첫 개시 후 24시간) €5.31(약 7,674원, 차내 1회권 €2.50), 최대=여기에 성벽 투어 성인 입장료 €40을 더한 €45.31(약 65,479원). 성벽 운영 단체(두브로브니크 고적 애호가 협회, DPDS) 공식 사이트(citywallsdubrovnik.hr)는 접속이 거부되어 직접 확인하지 못했고, €40은 2025-03-01 인상을 보도한 크로아티아 Dnevnik.hr 기사(검색 요약으로만 확인, 본문은 접속 차단)와 PiNCAMP 매거진(2025-09-08) 기준. 이 보도에 따르면 겨울철 요금은 성인 €15이고, 2026년부터 성벽 관람에 사전 예약이 필요하다고 함(PiNCAMP). €35로 적은 여행 안내 사이트도 있어 방문 전 공식 요금 확인 필요. ${FX_DUBROVNIK}`,
+      ),
+    },
+    weather: {
+      ...normals(
+        [
+          [12.3, 6.6, 98.3], [12.6, 6.8, 97.9], [14.4, 8.4, 93.1], [16.9, 11.0, 91.4],
+          [21.5, 15.3, 70.1], [25.3, 18.9, 44.0], [28.2, 21.4, 28.3], [28.5, 21.6, 72.5],
+          [25.1, 18.4, 86.1], [21.1, 14.9, 120.1], [16.6, 10.7, 142.3], [13.4, 7.8, 119.8],
+        ],
+        DUBROVNIK_DHMZ,
+        "verified",
+        "1971~2000",
+      ),
+      note: "1971~2000년 평년값. 크로아티아 기상청(DHMZ) 기후도의 두브로브니크 관측소 표에서 평균 최고(tmax)·평균 최저(tmin)·월 강수량(R)을 직접 확인. WMO 1991~2020 평년값(NOAA NCEI 보관)에는 크로아티아 관측소가 스플리트·자그레브 두 곳뿐이라 두브로브니크가 없고, DHMZ 월별 값 페이지(1961~2025)는 평균기온만 있고 평균 최고·최저가 없어 쓰지 않음. DHMZ 1991~2020 평년값 표는 찾지 못함",
+    },
+    bestMonths: [5, 6, 9],
+    seasonNote: "5~6월과 9월은 낮 최고 21~25℃로 성벽을 걷거나 바다에 들어가기 좋습니다. 7~8월은 낮 최고 28℃ 안팎에 비가 적지만 크루즈 관광객으로 가장 붐빕니다. 10~1월은 비가 가장 많아(월 98~142mm) 흐린 날이 잦고, 겨울에도 아침 최저 6~8℃로 온화합니다.",
+    transport: estimate(
+      [
+        { route: "두브로브니크 공항 → 플로체 문(구시가지)", mode: "플라타누스 공항 셔틀버스 (편도 €10·왕복 €15)", time: "약 30분" },
+        { route: "두브로브니크 공항 → 그루지 버스터미널", mode: "플라타누스 공항 셔틀버스 (편도 €10)", time: "약 35분" },
+      ],
+      ref1202("플라타누스(Platanus) 두브로브니크 공항 셔틀버스 안내", "https://platanus.hr/?p=462"),
+      "두브로브니크 공항 공식 페이지(https://www.dbv.hr/hr/kako-do-nas/54)는 플라타누스를 '공식 교통편'으로 안내하며 비행기 도착 직후 출발한다고만 적었고 요금·소요시간은 없어, 요금·시간은 운영사 안내 기준. 승차권은 탑승 전 온라인이나 판매처에서 구매, 6세 미만 무료. 리베르타스 시내버스 11·27·38번도 공항에 다닌다고 공항 페이지에 적혀 있으나 소요시간은 확인하지 못함",
+    ),
+    foods: [
+      { name: "먹물 리소토", note: "오징어 먹물로 검게 지은 달마티아식 해산물 리소토" },
+      { name: "페카", note: "고기·문어와 채소를 종 모양 뚜껑 아래 숯불로 익힌 요리" },
+      { name: "로자타", note: "장미 리큐어 향을 낸 두브로브니크식 커스터드 푸딩" },
+    ],
+    highlights: [
+      { name: "두브로브니크 성벽", note: "구시가지를 둘러싼 약 2km 성벽 위 산책" },
+      { name: "스트라둔", note: "필레 문과 플로체 문을 잇는 대리석 중심 거리" },
+      { name: "스르지산 케이블카", note: "구시가지와 아드리아해를 내려다보는 전망대" },
+      { name: "로크룸섬", note: "구항에서 배로 가는 숲과 바위 해변의 섬" },
+    ],
+    scores: { food: 4, shopping: 2, sightseeing: 5, nature: 4, relaxation: 4, mobility: 3 },
+  },
+  munich: {
+    intro:
+      "뮌헨은 독일 남부 바이에른주의 주도로, 마리엔 광장의 신시청사와 비텔스바흐 왕가의 궁전 레지덴츠가 구시가지 한가운데 모여 있습니다. 호프브로이하우스 같은 비어홀과 가을의 옥토버페스트로 유명하며, 노이슈반슈타인 성과 바이에른 알프스로 떠나는 당일 여행의 거점이기도 합니다. 인천에서 직항편이 다닙니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate(
+      "약 13시간 15분",
+      MUNICH_KAYAK,
+      "KAYAK 직항 평균 13시간 15분. 직항은 루프트한자가 주 5일 운항(KAYAK 기준 이 노선의 유일한 직항 항공사)",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 1_110_000, max: 1_570_000 },
+        MUNICH_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 1,108,341~1,568,834원 반올림. 직항은 1,187,822~1,690,313원(최저가 직항 1,097,935원, 루프트한자). 가장 저렴한 달은 12월(왕복 중간값 1,165,889원), 가장 비싼 달은 9월(1,499,001원)·10월(1,479,014원)",
+      ),
+      stay: estimate(
+        { min: 80_000, max: 135_000 },
+        ref1202("HotelsCombined 뮌헨 숙소 평균 요금", "https://www.hotelscombined.co.kr/Place/Munich.htm"),
+        `HotelsCombined 한국어 페이지의 가장 저렴한 1월 평균 155,697원 ~ 연평균 271,836원(1박)의 절반. 뮌헨은 HotelsCombined에 등급별 연평균이 없어 전체 숙소 평균 기준. 비교값: Trip.com 3성급 평균 평일 US$183·주말 US$191(https://www.trip.com/hotels/star3/city/de/munich.html, 기간 표시 없음)의 절반은 약 12.1만~12.7만원으로 이 범위 안. Booking.com 도시 페이지는 3성급 평균 $258(절반 약 17.1만원)로 더 높게 나옴. 가장 비싼 달은 한국어 페이지 11월(563,028원), 영문 페이지 9월($491)로 박람회·옥토버페스트 시기에 크게 오름. ${FX_MUNICH}`,
+      ),
+      food: estimate(
+        { min: 75_000, max: 105_000 },
+        ref1202("Numbeo 뮌헨 생활비", "https://www.numbeo.com/cost-of-living/in/Munich?displayCurrency=KRW"),
+        "저가 식당 3끼+커피 ~ 저가 식당 2끼+중급 식당 1끼(2인 3코스의 절반)+커피 (Numbeo 원화 표시, 2026-11-28 갱신). 최소=저가 식당 22,309.73원×3+카푸치노 5,594.84원=72,524원, 최대=저가 식당 2끼 44,619.46원+중급 식당 2인 3코스 107,950.31원의 절반+카푸치노=104,189원을 5천 원 단위 반올림",
+      ),
+      local: estimate(
+        { min: 15_000, max: 36_000 },
+        ref1202("뮌헨시 공식 포털 MVV 요금 안내 · 레지덴츠 뮌헨 공식 입장료", "https://residenz-muenchen.de/englisch/tourist/admiss.htm"),
+        `최소=MVV 싱글 1일권(Single-Tageskarte, 존 M) €10.10(약 14,596원, 2026-01-01 시행, 뮌헨시 공식 포털 https://www.muenchen.de/verkehr/aktuell/mvv-tickets-aktuelle-preise-fuer-fahrkarten-muenchen 기준. MVV 공식 페이지는 요금표가 스크립트로만 표시되어 직접 확인하지 못함), 최대=여기에 레지덴츠 박물관+보물관 통합권 €15(2026년 일반 요금)을 더한 €25.10(약 36,273원). 박물관·보물관 단독은 각 €10. MVV는 2027-01-01부터 1일권을 €10.80으로 올린다고 발표함. ${FX_MUNICH}`,
+      ),
+    },
+    weather: normals(
+      [
+        [4.0, -1.8, 51.9], [5.6, -1.4, 45.5], [10.1, 1.7, 61.2], [15.2, 5.3, 56.0],
+        [19.4, 9.3, 107.0], [22.9, 12.9, 120.9], [24.9, 14.7, 118.9], [24.7, 14.5, 116.5],
+        [19.6, 10.4, 78.1], [14.5, 6.5, 66.9], [8.2, 2.1, 58.4], [4.8, -0.8, 58.5],
+      ],
+      MUNICH_WMO,
+    ),
+    bestMonths: [5, 6, 7, 8, 9],
+    seasonNote: "6~8월은 낮 최고 23~25℃로 쾌적하지만 소나기가 잦아 월 강수량이 117~121mm로 가장 많습니다. 9월은 낮 최고 19.6℃에 비가 줄어(78mm) 걷기 좋고 옥토버페스트가 열립니다. 12~2월은 낮 최고 4~6℃, 아침 최저는 영하 안팎으로 춥습니다.",
+    transport: estimate(
+      [
+        { route: "뮌헨 공항 → 중앙역(마리엔 광장 경유)", mode: "S반 S1·S8 (Airport-City-Day-Ticket 1인 €16.30)", time: "약 40분" },
+        { route: "뮌헨 공항 → 중앙역", mode: "루프트한자 익스프레스 버스 (편도 온라인 €12.50·차내 €13.50)", time: "약 45분" },
+      ],
+      ref1202("뮌헨 공항 공식 대중교통 안내", "https://www.munich-airport.com/public-transport-260822"),
+      "S1·S8은 번갈아 10분 간격, 중앙역까지 약 40분(뮌헨 공항 공식 안내). Airport-City-Day-Ticket(존 M~5, 다음 날 오전 6시까지 무제한) €16.30은 DB S반 뮌헨 안내(https://www.bahn.de/angebot/s-bahn-muc/mvv-airport-city-day-ticket) 본문 기준이며, 같은 페이지 상단에는 €17.50으로 표시되어 엇갈림. MVV 공식 페이지는 요금이 스크립트로만 표시되어 확인하지 못함. 버스 요금·소요시간은 운영사 공식 사이트(https://www.airportbus-muenchen.de/en/) 기준",
+    ),
+    foods: [
+      { name: "바이스부어스트", note: "단 겨자와 프레첼을 곁들이는 바이에른식 흰 소시지" },
+      { name: "슈바인스학세", note: "돼지 정강이를 통째로 구운 비어홀 대표 요리" },
+      { name: "프레첼", note: "굵은 소금을 뿌린 매듭 모양 빵, 맥주와 함께" },
+    ],
+    highlights: [
+      { name: "마리엔 광장", note: "신시청사 시계탑 인형극(글로켄슈필)이 열리는 중심 광장" },
+      { name: "레지덴츠", note: "바이에른 비텔스바흐 왕가의 화려한 도심 궁전" },
+      { name: "영국 정원", note: "도심 속 거대한 공원과 강에서 서핑하는 아이스바흐" },
+      { name: "노이슈반슈타인 성", note: "디즈니 성의 모델로 알려진 근교 고성 (당일 여행)" },
+    ],
+    scores: { food: 4, shopping: 4, sightseeing: 4, nature: 4, relaxation: 3, mobility: 5 },
+  },
+  milan: {
+    intro:
+      "밀라노는 이탈리아 북부 롬바르디아의 중심 도시이자 패션·디자인의 수도로, 수많은 첨탑을 얹은 고딕 대성당 두오모가 도심 한가운데 서 있습니다. 유리 지붕 아케이드 갤러리아와 몬테나폴레오네 거리에서 쇼핑을 하고, 산타 마리아 델레 그라치에 성당에서 레오나르도 다빈치의 「최후의 만찬」을 볼 수 있습니다. 코모 호수나 베네치아·피렌체로 기차를 타고 이어 가기 좋은 교통 거점이기도 합니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    arrivalAirport: "말펜사 공항",
+    flightTime: estimate("약 13시간 50분", MILAN_KAYAK, "KAYAK 직항(대한항공·아시아나항공) 평균 13시간 50분"),
+    costs: {
+      flight: estimate(
+        { min: 770_000, max: 1_280_000 },
+        MILAN_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 767,195~1,281,799원 반올림. 직항 평균 운임은 1,396,016원. 가장 저렴한 달은 10월(왕복 678,214원), 가장 비싼 달은 7월(1,289,807원)",
+      ),
+      stay: estimate(
+        { min: 70_000, max: 120_000 },
+        ref1202("HotelsCombined 밀라노 호텔 평균 요금", "https://www.hotelscombined.co.kr/Place/Milan.htm"),
+        `HotelsCombined 한국어판 연평균 3성급 1박 136,962원 ~ 4성급 242,585원의 절반. 영문판(https://www.hotelscombined.com/Place/Milan.htm)은 3성급 $86·4성급 $329로 4성급이 훨씬 높게, KAYAK 3성급 페이지(https://www.kayak.com/Milan-Hotels_3-stars.Hts.53596.hotel.ksp)는 3성급 $86~$111(절반 약 5.7만~7.4만원)로 표시. 박람회(밀라노 디자인 위크 등) 기간에는 크게 오름. ${FX_MILAN}`,
+      ),
+      food: estimate(
+        { min: 90_000, max: 120_000 },
+        ref1202("Numbeo 밀라노 생활비", "https://www.numbeo.com/cost-of-living/in/Milan?displayCurrency=KRW"),
+        "저가 식당 3끼+커피 ~ 저가 식당 2끼+중급 식당 1끼(2인 3코스의 절반)+커피 (Numbeo 원화 표시, 2026-12-01 갱신). 최소=저가 식당 28,786.75원×3+카푸치노 2,691.56원=89,052원, 최대=저가 식당 2끼 57,573.50원+중급 식당 2인 3코스 115,146.99원의 절반 57,573.50원+카푸치노=117,839원을 5천 원 단위 반올림",
+      ),
+      local: estimate(
+        { min: 10_000, max: 50_000 },
+        ref1202("ATM(밀라노 대중교통공사) 승차권 요금", "https://www.atm.it/en/ViaggiaConNoi/Biglietti/Pages/tickets_milan.aspx"),
+        `최소=ATM 지하철·트램·버스 1일권(24시간, Mi1-Mi3 구역) €7.60(약 10,983원). 1회권은 €2.20(90분). 최대=여기에 두오모 패스 리프트(대성당+엘리베이터 테라스) 일반 약 €26을 더한 €33.60(약 48,557원). 두오모 공식 예매 사이트(ticket.duomomilano.it)는 대기열 페이지로 넘어가 요금을 직접 확인하지 못해 MilanoFree(2026-07-24 갱신, https://www.milanofree.it/milano/turismo/terrazze-duomo-di-milano-prezzi-orari-ascensore-o-scale-e-prenotazioni.html)의 공식 사이트 기준 요금(계단 이용 약 €22)을 인용. 「최후의 만찬」은 일반 €15(사전 예약 필수, 여행 안내 사이트 기준). ${FX_MILAN}`,
+      ),
+    },
+    weather: normals(
+      [
+        [7.3, -0.4, 37.1], [10.2, 0.6, 38.2], [15.5, 4.4, 42.2], [19.3, 8.4, 57.7],
+        [23.9, 12.8, 70.3], [28.1, 17.2, 67.4], [30.7, 19.3, 44.2], [29.9, 18.8, 59.4],
+        [25.5, 14.9, 73.8], [18.9, 10.2, 82.0], [12.4, 5.2, 104.2], [7.5, 0.6, 45.9],
+      ],
+      MILAN_WMO,
+    ),
+    bestMonths: [4, 5, 6, 9],
+    seasonNote: "4~6월과 9월은 낮 최고 19~28℃로 다니기 좋습니다. 7~8월은 낮 최고 30℃ 안팎으로 덥고 8월에는 휴가로 문을 닫는 가게가 많습니다. 10~11월은 비가 가장 많고(월 82~104mm), 12~1월은 아침 최저 0℃ 안팎으로 춥고 안개가 잦습니다.",
+    transport: estimate(
+      [
+        { route: "말펜사 공항 → 밀라노 카도르나역", mode: "말펜사 익스프레스 열차 (편도 €15)", time: "약 37분" },
+        { route: "말펜사 공항 → 밀라노 중앙역", mode: "말펜사 익스프레스 열차 (편도 €15)", time: "약 50~57분" },
+      ],
+      ref1202("MilanoFree 말펜사 익스프레스 안내 (2026-10-16 갱신)", "https://www.milanofree.it/milano/trasporti/malpensa-express-in-treno-tra-milano-e-malpensa.html"),
+      "카도르나·중앙역 모두 30분 간격 운행, 소요시간은 제1터미널 기준(중앙역은 제2터미널 약 57분). 요금 €15는 2025-08-01 인상분으로 Trenord 안내와도 같음. 운영사 Trenord·malpensaexpress.it 공식 페이지는 접속이 차단되어 확인하지 못함. ATM 시내 승차권으로는 탈 수 없음",
+    ),
+    foods: [
+      { name: "리소토 알라 밀라네세", note: "사프란으로 노랗게 물들인 밀라노식 리소토" },
+      { name: "코톨레타 알라 밀라네세", note: "뼈 붙은 송아지 고기를 버터에 튀긴 커틀릿" },
+      { name: "파네토네", note: "건포도·과일 절임을 넣은 밀라노의 크리스마스 빵" },
+    ],
+    highlights: [
+      { name: "밀라노 대성당(두오모)", note: "135개 첨탑을 얹은 고딕 대성당과 지붕 테라스" },
+      { name: "최후의 만찬", note: "산타 마리아 델레 그라치에 성당의 레오나르도 다빈치 벽화" },
+      { name: "비토리오 에마누엘레 2세 갤러리아", note: "유리 돔 아래 명품 매장이 늘어선 아케이드" },
+      { name: "스포르체스코 성", note: "미켈란젤로의 「론다니니 피에타」를 소장한 옛 성" },
+    ],
+    scores: { food: 4, shopping: 5, sightseeing: 4, nature: 2, relaxation: 2, mobility: 5 },
+  },
+  nice: {
+    intro:
+      "니스는 남프랑스 코트다쥐르의 중심 도시로, 천사의 만을 따라 몇 km나 이어지는 프롬나드 데 장글레와 자갈 해변이 상징입니다. 좁은 골목과 꽃시장이 있는 구시가지, 마티스·샤갈 미술관을 둘러보고, 성 언덕에 올라 바다와 붉은 지붕을 내려다볼 수 있습니다. 기차와 버스로 모나코, 에즈, 칸 같은 근교 도시를 당일로 다녀오기 좋습니다.",
+    recommendedNights: 5,
+    minNights: 4,
+    flightVia: "파리",
+    flightTime: estimate(
+      "약 17시간 15분",
+      NICE_KAYAK,
+      "KAYAK 노선 페이지에 직항 비행시간이 '00분'으로만 표시되고 표시된 항공편·요금이 모두 경유편이라 직항 없음으로 판단. 1회 경유편 중 가장 흔한 파리 샤를드골(CDG) 경유 29%, 평균 총 소요 17시간 14분(약 17시간 15분으로 반올림). 그 밖에 뮌헨(MUC) 19%(평균 17시간 19분), 두바이(DXB) 16%, 암스테르담(AMS) 11%. 경유지별 최단 평균은 바르셀로나(BCN) 경유 16시간 34분",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 1_080_000, max: 1_500_000 },
+        NICE_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 1,084,572~1,504,628원 반올림(경유편 기준). 최근 12개월 평균 1,297,521원. 가장 저렴한 달은 12월(왕복 중간값 942,782원), 가장 비싼 달은 3월(1,785,975원)",
+      ),
+      stay: estimate(
+        { min: 55_000, max: 80_000 },
+        ref1202("HotelsCombined 니스 연평균 호텔 요금", "https://www.hotelscombined.com/Place/Nice.htm"),
+        `3성급 $83·4성급 $122(연중 평균)의 절반. KAYAK 3성급 페이지(https://www.kayak.com/Nice-Hotels_3-stars.Hts.3472.hotel.ksp)는 3성급 평균 $139(절반 약 9.2만원), 가장 싼 달 3월 $61·가장 비싼 달 6월 $219로 표시. HotelsCombined 한국어판 전체 숙소 평균은 1박 429,653원(가장 싼 달 1월 251,962원, 가장 비싼 달 6월 680,385원)으로 여름 성수기에는 이 범위보다 훨씬 비쌈. ${FX_NICE}`,
+      ),
+      food: estimate(
+        { min: 70_000, max: 105_000 },
+        ref1202("Numbeo 니스 생활비", "https://www.numbeo.com/cost-of-living/in/Nice?displayCurrency=KRW"),
+        "저가 식당 3끼+커피 ~ 저가 식당 2끼+중급 식당 1끼(2인 3코스의 절반)+커피 (Numbeo 원화 표시, 2026-11-25 갱신). 최소=저가 식당 21,590.06원×3+카푸치노 4,986.82원=69,757원, 최대=저가 식당 2끼 43,180.12원+중급 식당 2인 3코스 115,146.99원의 절반 57,573.50원+카푸치노=105,740원을 5천 원 단위 반올림",
+      ),
+      local: estimate(
+        { min: 10_000, max: 25_000 },
+        ref1202("니스 코트다쥐르 관광청 Lignes d'Azur 요금 안내 · 니스시 마티스 미술관 요금", "https://explorenicecotedazur.com/en/info/bus-lignes-d-azur-en"),
+        `최소=Lignes d'Azur 버스·트램 1일권 €7(약 10,116원). 1회권(Solo)은 €1.70. 최대=여기에 마티스 미술관 일반 €10(니스시 공식 페이지 https://www.nice.fr/fr/culture/musees-et-galeries/musee-matisse)을 더한 €17(약 24,567원). 같은 페이지 기준 샤갈 미술관을 뺀 시립 박물관 10곳 4일 통합권은 €15. 운영사 lignesdazur.com 요금 페이지는 접속이 차단되어 관광청 안내로 대체. ${FX_NICE}`,
+      ),
+    },
+    weather: normals(
+      [
+        [13.3, 5.8, 73.5], [13.5, 6.1, 53.6], [15.4, 8.3, 51.0], [17.4, 10.8, 68.8],
+        [21.0, 14.5, 40.3], [24.7, 18.1, 35.7], [27.5, 20.8, 13.6], [27.9, 21.1, 17.2],
+        [24.8, 17.7, 81.0], [21.0, 14.0, 127.9], [17.0, 9.7, 138.4], [14.1, 6.6, 90.3],
+      ],
+      NICE_WMO,
+    ),
+    bestMonths: [5, 6, 7, 8, 9],
+    seasonNote: "5~9월은 낮 최고 21~28℃에 비가 적어(7~8월 월 14~17mm) 해변과 산책로를 즐기기 좋고, 7~8월이 가장 붐빕니다. 10~11월은 비가 가장 많은 달(월 128~138mm)입니다. 겨울도 낮 최고 13~14℃로 온화해 비수기 여행지로도 괜찮습니다.",
+    transport: estimate(
+      [
+        { route: "니스 공항 → 장 메드생·포르 림피아(시내)", mode: "트램 2호선 (1회권 €1.70, 공항 왕복권 €10)", time: "약 30분 이내" },
+      ],
+      ref1202("니스 코트다쥐르 공항 대중교통 안내", "https://www.nice.aeroport.fr/en/directions/public-transport"),
+      "트램 2호선은 제1·2터미널에서 평일 7~8분 간격 운행, 소요시간과 공항 왕복권(AERO, €10)은 공항 공식 안내 기준. 1회권(Solo) €1.70은 니스 코트다쥐르 관광청 안내(https://explorenicecotedazur.com/en/info/bus-lignes-d-azur-en) 기준. 그 밖에 12+번 급행버스가 제1터미널 앞 정류장(약 150m)에서 프롬나드 데 장글레·마세나 광장·구시가지로 가지만 공식 안내에 소요시간이 없어 표에서 뺌. 승차권은 탑승 전 구입",
+    ),
+    foods: [
+      { name: "니스식 샐러드(살라드 니수아즈)", note: "참치·달걀·올리브·채소를 곁들인 니스의 대표 샐러드" },
+      { name: "소카", note: "병아리콩 가루 반죽을 화덕에 얇게 구운 길거리 음식" },
+      { name: "라타투이", note: "가지·호박·토마토를 올리브유에 뭉근히 익힌 프로방스 채소 요리" },
+    ],
+    highlights: [
+      { name: "프롬나드 데 장글레", note: "천사의 만을 따라 이어지는 해변 산책로" },
+      { name: "니스 구시가지", note: "살레야 꽃시장과 좁은 골목이 있는 옛 시가지" },
+      { name: "성 언덕(콜린 뒤 샤토)", note: "바다와 붉은 지붕을 내려다보는 전망 공원" },
+      { name: "모나코", note: "기차·버스로 가는 카지노와 왕궁의 도시국가 (당일 여행)" },
+    ],
+    scores: { food: 4, shopping: 3, sightseeing: 4, nature: 4, relaxation: 5, mobility: 4 },
+  },
+  venice: {
+    intro:
+      "베네치아는 석호 위 118개 섬을 운하와 다리로 이은 물의 도시로, 자동차 대신 수상버스(바포레토)와 곤돌라가 다닙니다. 산마르코 대성당과 두칼레 궁전이 있는 산마르코 광장, 대운하를 가로지르는 리알토 다리가 대표 명소이며, 유리 공예의 무라노와 알록달록한 집이 늘어선 부라노 섬도 배로 다녀올 수 있습니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightVia: "이스탄불",
+    flightTime: estimate(
+      "약 17시간",
+      VENICE_KAYAK,
+      "KAYAK 노선 페이지에 직항 비행시간이 '00분'으로만 표시되고 표시된 항공편·요금이 모두 경유편이라 직항 없음으로 판단(여행 안내 사이트 트립스토어도 2026년 현재 인천-베네치아 직항 정기편 없음으로 안내). 1회 경유편 중 가장 흔한 이스탄불(IST) 경유 20%, 평균 총 소요 17시간 2분(약 17시간으로 반올림). 그 밖에 두바이(DXB) 16%, 상하이 푸둥(PVG) 12%, 코펜하겐(CPH) 11%. 경유지별 최단 평균은 취리히(ZRH) 경유 15시간 13분, 뮌헨(MUC) 경유 16시간 5분. 밀라노 말펜사 직항(약 13시간 50분)이나 로마 직항으로 들어가 기차로 오는 방법도 많이 씀",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 1_060_000, max: 1_340_000 },
+        VENICE_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 1,056,229~1,335,790원 반올림(경유편 기준). 최근 12개월 평균 1,203,198원. 가장 저렴한 달은 1월(왕복 중간값 1,008,661원), 가장 비싼 달은 4월(1,441,706원)",
+      ),
+      stay: estimate(
+        { min: 50_000, max: 85_000 },
+        ref1202("KAYAK 베네치아 3성급 호텔 평균 요금", "https://www.kayak.com/Venice-Hotels_3-stars.Hts.8997.hotel.ksp"),
+        `KAYAK 3성급 평균 $78(예약 동향 항목) ~ $125(FAQ 항목)의 절반. 같은 페이지 기준 3성급이 가장 싼 달은 11월($71), 가장 비싼 달은 6월($230). 베네치아 검색 결과에는 본섬보다 저렴한 메스트레(본토) 숙소가 많이 섞여 있어, 본섬 숙소는 이보다 비싼 편. HotelsCombined 연평균은 3성급 $78·4성급 $229(4성급 절반은 약 15.2만원), 한국어판 전체 숙소 평균은 1박 444,359원. ${FX_VENICE}`,
+      ),
+      food: estimate(
+        { min: 90_000, max: 120_000 },
+        ref1202("Numbeo 베네치아 생활비", "https://www.numbeo.com/cost-of-living/in/Venice?displayCurrency=KRW"),
+        "저가 식당 3끼+커피 ~ 저가 식당 2끼+중급 식당 1끼(2인 3코스의 절반)+커피 (Numbeo 원화 표시, 2026-11-25 갱신). 최소=저가 식당 28,786.75원×3+카푸치노 2,677.17원=89,037원, 최대=저가 식당 2끼 57,573.50원+중급 식당 2인 3코스 115,146.99원의 절반 57,573.50원+카푸치노=117,824원을 5천 원 단위 반올림",
+      ),
+      local: estimate(
+        { min: 35_000, max: 85_000 },
+        ref1202("베네치아 우니카(Venezia Unica) ACTV 1일권 · 베네치아 시립박물관재단(MUVE) 산마르코 광장 박물관 통합권 요금", "https://www.visitmuve.it/en/tickets"),
+        `최소=ACTV 수상버스·버스 24시간권 Venezia Daily Pass €25(약 36,129원, https://www.veneziaunica.it/it/acquista-i-biglietti/trasporto-pubblico-a-venezia/actv-biglietto-1-giorno-venezia-daily-pass). 수상버스 1회권은 €9.50(75분)이라 하루 3회 이상 타면 1일권이 유리. 최대=여기에 두칼레 궁전이 포함된 산마르코 광장 박물관 통합권 일반 €35(30일 전 온라인 예매 €30)를 더한 €60(약 86,708원). 2026-01-01부터 €30→€35로 인상(Finestre sull'Arte 2026-01-06 보도). 당일치기 방문객 입도세(Access Fee, €5~10)는 2026년 시범 기간(4~7월 60일)이 7월 26일로 끝났고, 숙박객은 원래 면제라 포함하지 않음(https://cda.veneziaunica.it/en/access-fee). ${FX_VENICE}`,
+      ),
+    },
+    weather: {
+      ...normals(
+        [
+          [7.7, 0.2, 40.2], [9.3, 0.9, 56.5], [13.2, 4.4, 60.5], [17.6, 8.8, 70.5],
+          [22.2, 13.5, 80.2], [26.4, 17.5, 64.2], [29.0, 19.4, 57.9], [28.6, 18.8, 65.8],
+          [24.2, 14.9, 73.3], [18.7, 10.4, 72.0], [13.1, 5.7, 71.5], [8.4, 1.1, 49.8],
+        ],
+        VENICE_WMO,
+        "estimate",
+      ),
+      note: "1991~2020년 평년값. WMO 자료(베네치아 테세라 16105)에 3월 평균 최고기온만 비어 있어, 3월 최고 13.2℃는 이탈리아 환경보호연구원(ISPRA) 기후평년값 1991~2020(https://valori-climatici-normali.isprambiente.it/)을 인용한 영문 위키백과 Venice 기후표에서 2차 인용. 나머지 11개월 최고기온과 12개월 최저기온·강수량은 WMO 자료에서 직접 확인(소수 1자리 반올림)",
+    },
+    bestMonths: [4, 5, 6, 9, 10],
+    seasonNote: "4~6월과 9~10월은 낮 최고 18~26℃로 골목과 운하를 걷기 좋습니다. 7~8월은 낮 최고 29℃ 안팎에 습하고 관광객이 가장 많습니다. 비는 연중 월 40~80mm로 고르게 오고, 12~2월은 아침 최저 0~1℃로 춥습니다.",
+    transport: estimate(
+      [
+        { route: "마르코폴로 공항 → 피아찰레 로마", mode: "ATVO 공항 급행버스 (편도 €12)", time: "약 20분" },
+        { route: "마르코폴로 공항 → 피아찰레 로마", mode: "ACTV 5번 에어로버스 (편도 €10)", time: "약 25분" },
+      ],
+      ref1202("Europe for Visitors 베네치아 공항버스(ATVO) 안내", "https://europeforvisitors.com/venice/articles/venice_airport_buses_atvo.htm"),
+      "피아찰레 로마는 버스가 들어가는 마지막 지점이라 여기서 수상버스로 갈아탐. 공항(veniceairport.it)·ATVO·Alilaguna 공식 페이지는 접속이 차단되거나 페이지를 찾지 못해 확인하지 못함. 요금은 사이트마다 달라 Telepass(베네치아 우니카 판매처) 페이지는 ATVO·ACTV 편도 €8로 표시(갱신일 미상). ACTV 5번 요금은 Europe for Visitors ACTV 안내(https://www.europeforvisitors.com/venice/articles/venice_airport_buses_actv.htm), 소요시간은 Telepass 안내 기준. 공항에서 수상버스 Alilaguna로 산마르코까지 바로 가면 약 1시간 12분(Telepass 안내)",
+    ),
+    foods: [
+      { name: "치케티", note: "바카로(선술집)에서 와인과 곁들이는 베네치아식 한입 안주" },
+      { name: "오징어 먹물 파스타", note: "갑오징어 먹물로 검게 버무린 베네치아 대표 파스타" },
+      { name: "티라미수", note: "베네토 지방에서 유래했다고 알려진 커피 디저트" },
+    ],
+    highlights: [
+      { name: "산마르코 광장·대성당", note: "황금 모자이크로 덮인 비잔틴 양식 대성당과 광장" },
+      { name: "두칼레 궁전", note: "베네치아 공화국 총독 관저와 '탄식의 다리'" },
+      { name: "리알토 다리", note: "대운하를 가로지르는 가장 오래된 돌다리" },
+      { name: "부라노 섬", note: "알록달록한 집과 레이스 공예로 유명한 석호의 섬" },
+    ],
+    scores: { food: 4, shopping: 3, sightseeing: 5, nature: 2, relaxation: 3, mobility: 3 },
+  },
+  dalian: {
+    intro:
+      "다롄은 랴오둥반도 끝자락의 항구 도시로, 바다를 따라 이어지는 빈하이루 해안 도로와 아시아 최대급 광장인 싱하이 광장이 시원하게 펼쳐집니다. 러시아·일본 조차 시기의 근대 건축이 남은 중산 광장과 라오후탄 해양공원을 둘러볼 수 있고, 근교 뤼순에는 안중근 의사가 순국한 뤼순 감옥 옛터가 있어 한국인 여행자에게도 뜻깊은 곳입니다.",
+    recommendedNights: 3,
+    minNights: 2,
+    flightTime: estimate(
+      "약 1시간 25분",
+      DALIAN_KAYAK,
+      "KAYAK 직항 평균 1시간 24분 (중국남방항공 주 21회·아시아나항공 주 7회·대한항공 주 7회, 주당 약 35편)",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 150_000, max: 260_000 },
+        DALIAN_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 146,134~264,159원(지난 12개월 평균 206,517원, 왕복 최저 204,232원)을 1만 원 단위로 반올림했습니다.",
+      ),
+      stay: estimate(
+        { min: 50_000, max: 65_000 },
+        ref1202("HotelsCombined 다롄 숙소 요금", "https://www.hotelscombined.co.kr/Place/Dalian.htm"),
+        `최저: 가장 저렴한 달(12월) 1박 평균 95,956원의 절반(47,978원), 최고: 다롄 지역 숙소 평균 요금 129,579원/박의 절반(64,790원)을 각각 5천 원 단위로 반올림. 2인 1실 기준 1인 몫입니다. 가장 비싼 달(7월)은 평균 191,182원이라 여름 성수기에는 1인 9만 원대가 됩니다. 페이지에 3성급 평균 요금은 따로 나오지 않습니다(2026-12-01 업데이트). 환율: ${FX_DALIAN}`,
+      ),
+      food: estimate(
+        { min: 15_000, max: 30_000 },
+        ref1202("Numbeo 다롄 생활비", "https://www.numbeo.com/cost-of-living/in/Dalian?displayCurrency=KRW"),
+        "저가 식당 3끼+커피·생수 ~ 저가 식당 2끼+중급 식당 1끼+커피·생수 (Numbeo 원화 표시). 저가 식당 1끼 3,980원·중급 식당 2인 3코스 35,823원(1인 17,911원)·카푸치노 3,184원·생수 1.5L 846원으로 약 16,000~29,900원이며 5천 원 단위로 반올림했습니다(Numbeo 2026-11-20 업데이트).",
+      ),
+      local: estimate(
+        { min: 5_000, max: 50_000 },
+        ref1202("라오후탄 해양공원 공식 요금표 · Numbeo 다롄 교통비", "https://www.laohutan.com.cn/channel.php?id=7"),
+        `최저: 지하철 4회(Numbeo 1회 398원, 거리 비례제로 1회 2~6위안)를 최소 단위 5천 원으로 잡았습니다. 최고: 지하철 4회 상한 24위안(약 4,770원)+라오후탄 해양공원 성수기 성인 입장료 220위안(약 43,730원)=약 48,500원을 5천 원 단위로 반올림했습니다. 공식 요금표의 비수기(11월 1일~이듬해 4월 9일) 성인 요금은 190위안(극지관·산호관·해수관·조류관 포함)이며, 성수기 요금 220위안은 같은 페이지의 '성수기 9할 할인 198위안'에서 역산했습니다. 싱하이 광장·빈하이루는 무료입니다. 지하철 요금 범위는 TravelChinaGuide 기준(공식 운영사 요금표는 접속하지 못함). 환율: ${FX_DALIAN}`,
+      ),
+    },
+    weather: normals(
+      [
+        [0.0, -6.0, 5.7], [2.5, -3.7, 8.1], [8.2, 1.2, 11.0], [15.1, 7.4, 34.2],
+        [21.2, 13.2, 56.4], [24.8, 17.8, 71.4], [27.3, 21.7, 120.3], [27.9, 22.3, 172.0],
+        [24.5, 18.2, 51.8], [17.8, 11.2, 37.6], [9.8, 3.3, 26.2], [2.9, -3.4, 9.5],
+      ],
+      DALIAN_WMO,
+    ),
+    bestMonths: [5, 6, 9, 10],
+    seasonNote: "5~6월과 9~10월이 낮 18~25℃로 해안 산책에 가장 좋습니다. 7~8월은 낮 27~28℃로 해수욕철이지만 월 120~170mm의 비가 몰리고, 12~2월은 낮 0~3℃·밤 -3~-6℃로 춥고 바닷바람이 셉니다.",
+    transport: estimate(
+      [
+        { route: "저우수이쯔 국제공항 → 중산 광장", mode: "지하철 2호선 (거리제 2~6위안)", time: "약 35분" },
+        { route: "저우수이쯔 국제공항 → 다롄역", mode: "택시 (약 30~40위안)", time: "약 30분" },
+      ],
+      ref1202("TravelChinaGuide 다롄 공항 교통 안내", "https://www.travelchinaguide.com/cityguides/liaoning/dalian/airport.htm"),
+      "공식 공항·지하철 교통 안내를 찾지 못해 TravelChinaGuide 기준(지하철 2호선 05:55~22:05, 4~5분 간격, 2~6위안 / 공항버스 중산 광장 방면 10위안 / 택시 다롄역 30~40위안·약 30분, 북역 40~50위안). 지하철 소요시간 약 35분(중산 광장)은 ANA 다롄 공항 안내의 검색 요약 값이며, ANA 페이지는 접속이 차단되어 직접 확인하지 못했습니다. 공항은 시내에서 가까운 편입니다.",
+    ),
+    foods: [
+      { name: "해산물 요리", note: "성게·조개·해삼 등 다롄 앞바다 해산물" },
+      { name: "먼쯔", note: "녹말묵을 지져 마늘 소스를 얹은 다롄 길거리 음식" },
+      { name: "궈바오러우", note: "새콤달콤한 소스의 둥베이식 찹쌀 탕수육" },
+    ],
+    highlights: [
+      { name: "싱하이 광장", note: "바다를 마주한 거대한 원형 광장" },
+      { name: "빈하이루", note: "해안 절벽을 따라 이어지는 드라이브·산책로" },
+      { name: "라오후탄 해양공원", note: "극지관·해수관이 있는 해안 테마파크" },
+      { name: "뤼순 감옥 옛터", note: "안중근 의사가 순국한 근대 감옥 유적" },
+    ],
+    scores: { food: 4, shopping: 3, sightseeing: 3, nature: 3, relaxation: 3, mobility: 3 },
+  },
+  harbin: {
+    intro:
+      "하얼빈은 중국 최북단 헤이룽장성의 성도로, 한겨울 얼음과 눈으로 거대한 성과 조각을 쌓아 올리는 빙설대세계로 세계에 이름난 도시입니다. 러시아풍 건물이 늘어선 중앙대가와 비잔틴 양식의 성 소피아 성당이 이국적인 분위기를 더하고, 하얼빈역에는 안중근 의사 기념관이 있습니다. 여름에는 쑹화강 변과 타이양다오에서 선선한 날씨를 즐길 수 있습니다.",
+    recommendedNights: 3,
+    minNights: 2,
+    flightTime: estimate(
+      "약 2시간 25분",
+      HARBIN_KAYAK,
+      "KAYAK 직항 평균 2시간 25분 (중국남방항공 주 14회·아시아나항공 주 7회·제주항공 주 3회 등, 주당 약 24편)",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 280_000, max: 460_000 },
+        HARBIN_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 278,535~462,022원(지난 12개월 평균 359,180원)을 1만 원 단위로 반올림했습니다. 같은 페이지의 왕복 최저 추천 요금은 291,569원(제주항공)입니다.",
+      ),
+      stay: estimate(
+        { min: 40_000, max: 75_000 },
+        ref1202("HotelsCombined 하얼빈 숙소 요금", "https://www.hotelscombined.co.kr/Place/Harbin.htm"),
+        `최저: 가장 저렴한 달(4월) 1박 평균 82,617원의 절반(41,309원), 최고: 하얼빈 지역 숙소 평균 요금 148,481원/박의 절반(74,240원)을 각각 5천 원 단위로 반올림. 2인 1실 기준 1인 몫입니다. 가장 비싼 달은 5월(평균 249,621원)로 나오며, 페이지에 3성급 평균 요금은 따로 나오지 않습니다(2026-12-01 업데이트). 빙설제 기간(12~2월)에는 요금이 오를 수 있습니다. 환율: ${FX_HARBIN}`,
+      ),
+      food: estimate(
+        { min: 15_000, max: 25_000 },
+        ref1202("Numbeo 하얼빈 생활비", "https://www.numbeo.com/cost-of-living/in/Harbin-China?displayCurrency=KRW"),
+        "저가 식당 3끼+커피·생수 ~ 저가 식당 2끼+중급 식당 1끼+커피·생수 (Numbeo 원화 표시). 저가 식당 1끼 2,985원·중급 식당 2인 3코스 29,852원(1인 14,926원)·카푸치노 3,848원·생수 1.5L 862원으로 약 13,700~25,600원이며 5천 원 단위로 반올림했습니다(Numbeo 2026-11-20 업데이트). Numbeo 주소는 Harbin이 아니라 Harbin-China입니다.",
+      ),
+      local: estimate(
+        { min: 5_000, max: 65_000 },
+        ref1202("광명일보(光明网) 제27회 하얼빈 빙설대세계 개장·입장권 안내", "https://m.gmw.cn/2025-12/15/content_1304263828.htm"),
+        `최저: 지하철·버스 4회(Numbeo 1회 398원, 약 1,600원)를 최소 단위 5천 원으로 잡았습니다. 최고: 4회 약 1,600원+하얼빈 빙설대세계 표준 성인권 328위안(약 65,190원)=약 66,800원을 5천 원 단위로 반올림했습니다. 328위안은 2025~26 시즌(제27회, 2025-12-17 개장, 12-24부터 정가) 요금으로, 제28회(2026~27 시즌) 요금은 아직 확인하지 못했습니다. 공식 판매처는 빙설대세계 위챗 공식 계정·공식 미니프로그램이라 웹에서 직접 확인할 수 없어 공식 발표를 전한 광명일보 기사를 썼습니다. 빙설대세계는 겨울(대개 12월 중순~2월)에만 열리며, 그 밖의 계절에는 중앙대가·성 소피아 성당 광장 등 무료 명소 위주라 비용이 크게 줄어듭니다. 환율: ${FX_HARBIN}`,
+      ),
+    },
+    weather: normals(
+      [
+        [-11.8, -22.4, 3.8], [-5.9, -17.8, 4.5], [3.2, -8.2, 11.5], [14.0, 1.9, 19.3],
+        [21.6, 9.6, 51.4], [26.6, 16.0, 100.4], [28.2, 19.3, 137.0], [26.7, 17.4, 112.7],
+        [21.6, 10.2, 52.3], [12.6, 1.6, 24.5], [0.1, -9.0, 14.4], [-9.8, -19.1, 7.6],
+      ],
+      HARBIN_WMO,
+    ),
+    bestMonths: [1, 6, 7, 8, 9],
+    seasonNote: "빙설대세계를 보려면 1월이 대표 시기지만 낮 -12℃·밤 -22℃ 안팎의 혹한이라 방한 대비가 필수입니다. 6~9월은 낮 22~28℃로 선선해 여름 피서지로 좋고, 7~8월에는 월 110~140mm의 비가 내립니다.",
+    transport: estimate(
+      [
+        { route: "타이핑 국제공항 → 하얼빈역·민항빌딩", mode: "공항버스 1호선 (20위안)", time: "약 50~70분" },
+        { route: "타이핑 국제공항 → 시내 중심(중앙대가)", mode: "택시 (약 100~150위안)", time: "약 40~60분" },
+      ],
+      ref1202("Trip.com 하얼빈 공항→시내 교통 안내", "https://sg.trip.com/guide/transport/harbin-airport-to-city.html"),
+      "공항에서 시내 중심까지 약 33km이며 공항에 연결된 지하철은 없습니다(Trip.com, 2026-12-01). 공항버스 요금 20위안은 TravelChinaGuide(2025-08 업데이트)와 일치하며, 노선(1호선 공항~하얼빈역~민항빌딩, 공항 발 07:30~마지막 항공편)과 택시 참고 요금(민항빌딩 일대 106위안, 06:00~22:30 기준, 통행료 별도)은 중국남방항공 하얼빈 공항 안내(https://www.csair.com/h5/cn/guonei/Harbin/1aqoi2jdb1u7p.shtml)로 확인했습니다. Trip.com 안내 안에서도 택시 요금이 100~150위안과 80~130위안으로 엇갈립니다.",
+    ),
+    foods: [
+      { name: "궈바오러우", note: "하얼빈에서 시작된 새콤달콤한 찹쌀 탕수육" },
+      { name: "하얼빈 훙창", note: "러시아식 훈제 붉은 소시지" },
+      { name: "마디얼 아이스크림", note: "중앙대가 마디얼 호텔의 우유 아이스바" },
+    ],
+    highlights: [
+      { name: "하얼빈 빙설대세계", note: "얼음 성과 조각이 빛나는 겨울 축제장" },
+      { name: "중앙대가", note: "러시아풍 건물이 늘어선 돌길 보행자 거리" },
+      { name: "성 소피아 성당", note: "녹색 돔의 비잔틴 양식 옛 정교회 성당" },
+      { name: "안중근 의사 기념관", note: "하얼빈역 의거 현장 옆 기념관" },
+    ],
+    scores: { food: 4, shopping: 3, sightseeing: 4, nature: 3, relaxation: 2, mobility: 3 },
+  },
+  taichung: {
+    intro:
+      "타이중은 대만 중부 최대 도시로, 버블티가 처음 만들어진 곳이자 대만에서 가장 큰 펑자 야시장이 있는 미식 도시입니다. 옛 안과 건물을 고친 궁원안과와 알록달록한 무지개 마을을 둘러보고, 해 질 무렵에는 풍차가 늘어선 가오메이 습지에서 노을을 감상합니다. 르웨탄 같은 중부 산악 명소로 가는 거점으로도 좋습니다.",
+    recommendedNights: 3,
+    minNights: 2,
+    flightTime: estimate(
+      "약 3시간 5분",
+      TAICHUNG_KAYAK,
+      "KAYAK 직항 평균 3시간 5분 (진에어 주 14회·트리니티항공 주 7회·대한항공 주 7회, 2026-11-26 업데이트)",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 250_000, max: 350_000 },
+        TAICHUNG_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 245,334~346,738원(지난 12개월 평균 291,502원)을 1만 원 단위로 반올림했습니다. 가장 저렴한 달은 4월(중간값 236,480원), 가장 비싼 달은 2월(348,001원)입니다(2026-11-26 업데이트).",
+      ),
+      stay: estimate(
+        { min: 55_000, max: 95_000 },
+        ref1202("HotelsCombined 타이중 호텔 요금", "https://www.hotelscombined.co.kr/Place/Taichung.htm"),
+        `최저: 3성급 예상 요금 1박 106,760원의 절반(53,380원), 최고: 최근 3일간 타이중 호텔 평균 1박 188,570원의 절반(94,285원)을 각각 5천 원 단위로 반올림. 2인 1실 기준 1인 몫입니다. 가장 저렴한 달은 9월(154,343원), 가장 비싼 달은 11월(256,847원)입니다(2026-12-01 업데이트). 환율: ${FX_TAICHUNG}`,
+      ),
+      food: estimate(
+        { min: 25_000, max: 40_000 },
+        ref1202("Numbeo 타이중 생활비", "https://www.numbeo.com/cost-of-living/in/Taichung?displayCurrency=KRW"),
+        "저가 식당 3끼+커피·생수 ~ 저가 식당 2끼+중급 식당 1끼+커피·생수 (Numbeo 원화 표시). 저가 식당 1끼 6,041원·중급 식당 2인 3코스 40,276원(1인 20,138원)·카푸치노 3,705원·생수 1.5L 1,638원으로 약 23,500~37,600원이며 5천 원 단위로 반올림했습니다(Numbeo 2026-11-25 업데이트).",
+      ),
+      local: estimate(
+        { min: 5_000, max: 10_000 },
+        ref1202("타이중 MRT(臺中捷運) 공식 승차권 안내 · 국립자연과학박물관 공식 요금", "https://www.tmrt.com.tw/metro-life/ticket-types"),
+        `최저: 타이중 MRT 1일권 NT$120(약 4,840원)을 5천 원 단위로 반올림. 최고: 1일권 NT$120+국립자연과학박물관 전시장 일반 입장료 NT$120(https://www.nmns.edu.tw/ch/visit/ticket/)=NT$240(약 9,680원)을 5천 원 단위로 반올림. 가오메이 습지·무지개 마을·펑자 야시장은 입장료가 없습니다. MRT는 그린라인 1개 노선이라 시내 이동은 버스를 함께 쓰게 되며, 비시민 버스 요금은 전자교통카드 거리제입니다. 환율: ${FX_TAICHUNG}`,
+      ),
+    },
+    weather: normals(
+      [
+        [22.3, 13.4, 36.6], [22.9, 14.2, 63.0], [25.2, 16.4, 86.9], [28.1, 20.1, 126.8],
+        [30.7, 23.1, 249.6], [32.3, 24.9, 329.0], [33.3, 25.5, 303.3], [32.7, 25.3, 340.8],
+        [32.2, 24.6, 147.5], [30.3, 22.2, 25.0], [27.6, 19.0, 23.8], [23.9, 15.1, 30.5],
+      ],
+      TAICHUNG_CWA,
+    ),
+    bestMonths: [10, 11, 12, 1, 2, 3],
+    seasonNote: "10~12월은 낮 24~30℃에 월 강수량 24~31mm로 가장 건조하고 쾌적하며, 1~3월도 낮 22~25℃로 걷기 좋습니다. 5~8월은 낮 31~33℃로 덥고 월 250~340mm의 비가 내리며 태풍 영향을 받을 수 있습니다.",
+    transport: estimate(
+      [
+        { route: "타이중 국제공항 → 타이중역", mode: "시내버스 (302번 등, 전자교통카드 거리제 요금)", time: "약 50분" },
+        { route: "타이중 국제공항 → 시정부·신광미츠코시 일대", mode: "타이완하오싱 555 공항 쾌속선 (순환 노선)", time: "약 30분" },
+      ],
+      ref1202("타이중시 관광여행국 공식 교통 안내 (Getting Here)", "https://taichung.travel/en/traffic/gettinghere"),
+      "소요시간은 타이중시 관광 공식 사이트(공항→버스→타이중역 50분, 공항→차오마 버스터미널 30분) 기준. 555 공항 쾌속선은 2026년 3월 개통한 순환 노선으로 공항·국립대만미술관(綠美圖)·MRT 원화고중역·시정부역·도심 상권을 약 30분에 잇고 하루 약 48회(05:00~23:00) 운행한다는 타이중시 발표(자유시보 2026-03-19 보도, 시 업무보고서) 기준입니다. 302번이 공항~타이중역을 잇는다는 것은 시 교통국 자료를 인용한 2차 자료로 확인했습니다. 555·302번의 정확한 요금은 공식 페이지에서 확인하지 못했습니다(비시민은 전자교통카드 거리제로 승차 시 기본 요금 차감).",
+    ),
+    foods: [
+      { name: "버블티", note: "타이중 춘수당에서 시작된 쩐주나이차" },
+      { name: "태양병", note: "엿을 넣은 얇은 겹 페이스트리 타이중 명물 과자" },
+      { name: "펑자 야시장 먹거리", note: "대만 최대 야시장의 길거리 간식" },
+    ],
+    highlights: [
+      { name: "가오메이 습지", note: "풍차와 갯벌 너머로 지는 노을 명소" },
+      { name: "펑자 야시장", note: "펑자 대학 옆 대만 최대 규모 야시장" },
+      { name: "무지개 마을", note: "옛 군인 마을 벽을 채운 알록달록 벽화" },
+      { name: "궁원안과", note: "옛 안과 건물을 고친 디저트 명소" },
+    ],
+    scores: { food: 5, shopping: 3, sightseeing: 3, nature: 3, relaxation: 3, mobility: 3 },
+  },
+  langkawi: {
+    intro:
+      "랑카위는 말레이시아 북서쪽 안다만해에 흩어진 여러 섬으로 이루어진 휴양지로, 섬 전체가 면세 지역입니다. 케이블카를 타고 마칭창산에 올라 곡선형 스카이브리지를 걷고, 킬림 지오포레스트 공원의 맹그로브 숲을 배로 누빈 뒤 판타이 체낭 해변에서 노을을 봅니다. 인천에서 직항이 없어 쿠알라룸푸르를 거쳐 들어갑니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightVia: "쿠알라룸푸르",
+    flightTime: estimate(
+      "약 10시간 50분",
+      LANGKAWI_KAYAK,
+      "KAYAK 노선 페이지 기준 인천→랑카위 직항은 없고, 1회 경유편의 약 95%가 쿠알라룸푸르(KUL), 약 5%가 싱가포르(SIN) 경유입니다. 쿠알라룸푸르 경유 평균 총 소요시간(환승 대기 포함) 10시간 49분을 반올림했으며, 페이지에 표시된 가장 짧은 일정은 9시간 40분(에어아시아)입니다.",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 440_000, max: 840_000 },
+        LANGKAWI_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 442,385~835,403원(지난 12개월 평균 604,504원)을 1만 원 단위로 반올림했습니다. 모두 1~2회 경유편 기준이며, 가장 저렴한 달은 5월(왕복 평균 390,406원)입니다.",
+      ),
+      stay: estimate(
+        { min: 30_000, max: 95_000 },
+        ref1202("KAYAK 랑카위 3성급 호텔 · Trip.com 랑카위 3성급 호텔 평균 요금", "https://www.kayak.com/Langkawi-Hotels_3-stars.Hts.45113.hotel.ksp"),
+        `최저: KAYAK 3성급 평균 $47(약 62,377원)의 절반 31,189원, 최고: Trip.com 3성급 평일 평균 US$146(약 193,768원, 주말 US$151, https://www.trip.com/hotels/star3/city/my/langkawi.html)의 절반 96,884원을 각각 5천 원 단위로 반올림. 2인 1실 기준 1인 몫. 두 사이트 차이가 크며, KAYAK은 3성급이 1월에 가장 싸고(평균 $15) 10월에 가장 비싸다($97)고 적었습니다. HotelsCombined 랑카위 페이지에는 평균 요금 숫자가 표시되지 않았습니다(2026-11-27 업데이트). 환율: ${FX_LANGKAWI}`,
+      ),
+      food: estimate(
+        { min: 15_000, max: 25_000 },
+        ref1202("Numbeo 랑카위 생활비", "https://www.numbeo.com/cost-of-living/in/Langkawi-Malaysia?displayCurrency=KRW"),
+        "저가 식당 3끼+커피·생수 ~ 저가 식당 2끼+중급 식당 1끼+커피·생수 (Numbeo 원화 표시). 저가 식당 1끼 4,307.78원·중급 식당 2인 3코스 25,527.60원·카푸치노 2,127.30원·생수(1.5L 값이 없어 식당 0.33L) 723.28원으로 약 15,770~24,230원이며 5천 원 단위로 반올림했습니다(Numbeo 2026-11-20 업데이트). 최근 12개월 기여자가 1명뿐이라 표본이 매우 작습니다.",
+      ),
+      local: estimate(
+        { min: 5_000, max: 35_000 },
+        ref1202("랑카위 스카이캡(Panorama Langkawi) 공식 예약 사이트 · Trip.com 랑카위 공항 교통 안내", "https://langkawiskycab.my/"),
+        `랑카위에는 노선버스가 사실상 없어 그랩(호출 차량) 기준으로 잡았습니다. 최저: 그랩 단거리 2회(회당 RM10~15 중 하한, Trip.com 안내 2026-05-21 https://my.trip.com/guide/transport/langkawi-airport-to-city.html) RM20≈6,423원. 최고: 그랩 2회 RM30+스카이캡(케이블카) 외국인 성인 RM82=RM112≈35,968원. 각각 5천 원 단위로 반올림. 스카이캡 공식 예약 사이트는 'RM33부터'라는 시작 요금만 표시해 외국인 요금은 확인하지 못했고, RM82는 Klook에 게시된 외국인(Non-Malaysian) 성인 일반 줄 요금입니다. 환율: ${FX_LANGKAWI}`,
+      ),
+    },
+    weather: normals(
+      [
+        [33.0, 24.3, 19.2], [33.2, 24.3, 34.4], [33.0, 24.7, 99.1], [32.3, 25.0, 191.1],
+        [31.7, 25.2, 210.5], [31.5, 24.9, 250.4], [31.1, 24.6, 267.0], [30.8, 24.6, 326.3],
+        [30.6, 24.4, 335.3], [30.7, 24.3, 362.9], [31.3, 24.5, 192.6], [31.5, 24.3, 56.2],
+      ],
+      ref1202(
+        "말레이시아 기상청(MetMalaysia) 기후값 · 랑카위 관측소 (WMO 세계기상정보서비스 WWIS 제공)",
+        "https://worldweather.wmo.int/en/city.html?cityId=85",
+      ),
+      "verified",
+      "1987~2000",
+    ),
+    bestMonths: [12, 1, 2, 3],
+    seasonNote: "12~2월은 월 강수량 19~56mm로 가장 건조하고 낮 31~33℃로 바다 놀이에 좋으며, 3월도 99mm로 비교적 적습니다. 8~10월은 월 326~363mm로 비가 가장 많습니다.",
+    transport: estimate(
+      [
+        { route: "랑카위 국제공항 → 판타이 체낭", mode: "공항 쿠폰 택시 (RM20~30)", time: "약 15분" },
+        { route: "랑카위 국제공항 → 쿠아 타운", mode: "공항 쿠폰 택시 (RM30~45)", time: "약 20~30분" },
+      ],
+      ref1202("Trip.com 랑카위 공항→시내 교통 안내 (2026-05-21)", "https://my.trip.com/guide/transport/langkawi-airport-to-city.html"),
+      "공항 공식 페이지에서 요금을 확인하지 못해 여행 안내서 기준. 공항 카운터에서 목적지별 정액 쿠폰을 사서 타며, 같은 안내서 안에서도 구간별 요금이 조금씩 다르게 적혀 있습니다(판타이 체낭 RM20~25/RM20~30). 공항에서 출발하는 공공 버스는 없고, 그랩은 판타이 체낭까지 RM10~30입니다.",
+    ),
+    foods: [
+      { name: "이칸 바카르", note: "바나나 잎에 삼발을 발라 숯불에 구운 생선" },
+      { name: "나시 르막", note: "코코넛 밥에 삼발 소스를 곁들인 말레이시아 국민 음식" },
+      { name: "아삼 락사", note: "새콤한 생선 육수의 말레이 반도 북부식 국수" },
+    ],
+    highlights: [
+      { name: "랑카위 스카이브리지", note: "케이블카로 올라 걷는 마칭창산 정상 부근의 곡선형 현수교" },
+      { name: "판타이 체낭", note: "노을이 아름다운 랑카위 대표 해변" },
+      { name: "킬림 지오포레스트 공원", note: "랑카위 세계지질공원의 맹그로브 숲·석회암 지형을 배로 둘러보는 곳" },
+      { name: "독수리 광장", note: "쿠아 항구 앞 거대한 독수리 조형물 광장" },
+    ],
+    scores: { food: 3, shopping: 3, sightseeing: 3, nature: 5, relaxation: 5, mobility: 2 },
+  },
+  siemreap: {
+    intro:
+      "씨엠립은 캄보디아 북서부, 크메르 제국의 수도였던 앙코르 유적군으로 들어가는 관문 도시입니다. 해자 너머로 해가 떠오르는 앙코르와트와 거대한 얼굴탑의 바욘 사원, 나무뿌리가 사원을 휘감은 타프롬을 툭툭을 타고 돌아봅니다. 저녁에는 펍 스트리트와 야시장에서 크메르 요리를 맛보고, 톤레삽 호수의 수상 마을도 다녀올 수 있습니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightSeasonal: { directMonths: "12월 말~3월 초", offMonths: "3~12월 중순", via: "하노이 등", time: "최단 약 8시간 25분" },
+    flightTime: estimate(
+      "약 5시간 45분",
+      SIEMREAP_KAYAK,
+      "KAYAK 항공권 페이지에 표시된 트리니티항공(구 티웨이항공) 직항 소요시간: 인천→시엠립 5시간 45분, 시엠립→인천 5시간 15분. 이 직항은 2026-12-24~2027-03-03 매일 운항하는 동계 계절편입니다(The Star/신화통신, 2026-10-28 보도: https://www.thestar.com.my/aseanplus/aseanplus-news/2026/10/28/cambodia-expands-air-links-to-siem-reap-with-new-south-korea-flights). 그 밖의 기간에는 하노이·싱가포르·쿤밍 등을 거치는 1회 경유편(KAYAK 표시 최단 8시간 25분, 비엣젯)을 이용해야 합니다. KAYAK flight-routes 노선 페이지가 없어 직항 평균 소요시간은 확인하지 못했습니다. 도착 공항은 신공항인 시엠립-앙코르 국제공항(SAI)입니다.",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 370_000, max: 730_000 },
+        SIEMREAP_KAYAK,
+        "KAYAK 한국 사이트에 인천→시엠립 flight-routes 노선 페이지가 없어(404) 항공권 검색 페이지 통계를 썼습니다. 최저: 최근 5일간 확인된 왕복 최저가 372,501원(비엣젯, 4월 3일~12일), 최고: 가장 비싼 달인 12월의 왕복 평균 734,397원(2월은 703,908원)을 각각 1만 원 단위로 반올림했습니다. 같은 페이지는 '4월 왕복 일반적인 금액 640,278~759,584원'과 '가장 저렴한 달 5월 평균 319,476원(복귀편)'도 표시하나 기간이 한정된 값이라 범위로 쓰지 않았습니다.",
+      ),
+      stay: estimate(
+        { min: 25_000, max: 40_000 },
+        ref1202("KAYAK 시엠립 3성급 호텔 · Trip.com 시엠립 3성급 호텔 평균 요금", "https://www.kayak.com/Siem-Reap-Hotels_3-stars.Hts.32645.hotel.ksp"),
+        `최저: KAYAK 3성급 평균 $41(약 54,414원)의 절반 27,207원, 최고: Trip.com 3성급 평일 평균 US$64(약 84,939원, 주말 US$65, https://www.trip.com/hotels/star3/city/kh/siem-reap.html)의 절반 42,470원을 각각 5천 원 단위로 반올림. 2인 1실 기준 1인 몫. KAYAK 페이지는 같은 화면에 3성급 평균을 $41(예약 동향)과 $23(FAQ)로 달리 적고 있어 높은 쪽을 썼습니다. HotelsCombined 시엠립 평균(382,359원/박, 2월 평균 2,112,194원, 2026-12-01 업데이트)은 고가 숙소에 크게 치우친 값이라 쓰지 않았습니다. 환율: ${FX_SIEMREAP}`,
+      ),
+      food: estimate(
+        { min: 15_000, max: 25_000 },
+        ref1202("Numbeo 시엠립 생활비", "https://www.numbeo.com/cost-of-living/in/Siem-Reap?displayCurrency=KRW"),
+        "저가 식당 3끼+커피·생수 ~ 저가 식당 2끼+중급 식당 1끼+커피·생수 (Numbeo 원화 표시). 저가 식당 1끼 3,315.56원·중급 식당 2인 3코스 30,503.12원·카푸치노 2,188.27원·생수 1.5L 1,149.39원으로 약 13,280~25,220원이며 5천 원 단위로 반올림했습니다(Numbeo 2026-11-25 업데이트, 최근 12개월 기여자 16명).",
+      ),
+      local: estimate(
+        { min: 10_000, max: 60_000 },
+        ref1202("앙코르 엔터프라이즈(Angkor Enterprise) 앙코르 패스 공식 요금", "https://www.angkorenterprise.gov.kh/en/available-tickets"),
+        `시엠립에는 노선버스 같은 대중교통이 사실상 없어 툭툭 기준으로 잡았습니다. 최저: 시내 툭툭 4회(1회 약 $2, HelloAngkor 공항·교통 안내 2026-02-10 업데이트 https://helloangkor.com/attractions/siem-reap-angkor-international-airport) $8≈10,617원. 최고: 여기에 앙코르 패스 1일권 공식 요금 $37(3일권 $62, 7일권 $72)을 더한 $45≈59,723원. 각각 5천 원 단위로 반올림. 유적 순회용 툭툭 하루 대절 요금은 공식 요금표를 찾지 못해 넣지 않았습니다. 환율: ${FX_SIEMREAP}`,
+      ),
+    },
+    weather: normals(
+      [
+        [30.9, 20.0, 4.3], [32.3, 21.3, 3.8], [34.6, 22.6, 41.3], [34.8, 23.9, 47.5],
+        [35.3, 24.6, 143.0], [32.7, 25.1, 194.9], [32.8, 23.7, 169.9], [31.8, 24.8, 169.7],
+        [31.9, 24.6, 305.2], [31.3, 22.4, 227.0], [31.6, 22.3, 61.8], [30.7, 20.3, 7.4],
+      ],
+      ref1202(
+        "캄보디아 수자원기상부(MOWRAM) 기후값 · 시엠립 관측소 (WMO 세계기상정보서비스 WWIS 제공)",
+        "https://worldweather.wmo.int/en/city.html?cityId=347",
+      ),
+      "estimate",
+      "1982~2024",
+    ),
+    bestMonths: [11, 12, 1, 2],
+    seasonNote: "11~2월은 월 강수량 4~62mm의 건기로 낮 31~32℃, 밤 20~22℃라 유적을 돌기 가장 좋습니다. 3~5월은 낮 35℃ 안팎으로 가장 덥고, 9~10월은 월 227~305mm로 비가 집중됩니다.",
+    transport: estimate(
+      [
+        { route: "시엠립-앙코르 국제공항(SAI) → 시엠립 시내", mode: "공항 셔틀버스 (편도 $8)", time: "약 60~90분" },
+        { route: "시엠립-앙코르 국제공항(SAI) → 시엠립 시내", mode: "공항 정액 택시 (1~3인 $35)", time: "약 60~80분" },
+      ],
+      ref1202("HelloAngkor 시엠립-앙코르 국제공항 안내 (2026-02-10 업데이트)", "https://helloangkor.com/attractions/siem-reap-angkor-international-airport"),
+      "공항 공식 페이지에서 요금을 확인하지 못해 현지 안내 사이트 기준. 신공항은 시내에서 약 50km 떨어져 있습니다. 셔틀버스 공항→시내 출발 7:30·9:30·11:00·12:30·15:00·16:00·17:00·17:30·19:00·20:00·22:00(2026년 2월 기준), 캄보디아 우정청(EMS Cambodia Post) 셔틀은 편도 $9입니다.",
+    ),
+    foods: [
+      { name: "아목", note: "코코넛 밀크 커리에 생선을 쪄 낸 캄보디아 대표 요리" },
+      { name: "록락", note: "후추·라임 소스에 찍어 먹는 소고기 볶음" },
+      { name: "꾸이띠우", note: "맑은 육수의 캄보디아식 쌀국수 아침 식사" },
+    ],
+    highlights: [
+      { name: "앙코르와트", note: "해자 너머 일출로 유명한 세계 최대 규모의 사원" },
+      { name: "앙코르톰", note: "미소 띤 얼굴탑이 늘어선 바욘 사원의 왕도" },
+      { name: "타프롬", note: "거대한 나무뿌리가 사원을 휘감은 유적" },
+      { name: "톤레삽 호수", note: "수상 가옥 마을을 배로 둘러보는 동남아 최대 호수" },
+    ],
+    scores: { food: 3, shopping: 2, sightseeing: 5, nature: 3, relaxation: 3, mobility: 2 },
+  },
+  vientiane: {
+    intro:
+      "비엔티안은 메콩강을 사이에 두고 태국과 마주한 라오스의 수도로, 황금빛 탑 파탓루앙과 개선문 빠뚜싸이, 오래된 사원들을 느긋하게 둘러볼 수 있는 도시입니다. 라오-중 철도 고속열차를 타면 석회암 봉우리와 쏭강이 어우러진 방비엥까지 금방 닿아 카약·튜빙·블루라군 수영 같은 자연 액티비티를 즐길 수 있습니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate("약 5시간 40분", VIENTIANE_KAYAK, "KAYAK 직항 평균 5시간 39분 (직항: 라오항공·제주항공·트리니티항공(구 티웨이항공))"),
+    costs: {
+      flight: estimate(
+        { min: 390_000, max: 640_000 },
+        VIENTIANE_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 394,844~640,685원(지난 12개월 평균 512,360원)을 1만 원 단위로 반올림했습니다. 가장 저렴한 달은 3월(왕복 중간값 390,735원)입니다.",
+      ),
+      stay: estimate(
+        { min: 30_000, max: 55_000 },
+        ref1202("Trip.com 비엔티안 3성급 호텔 평균 요금 · HotelsCombined 비엔티안 숙소 요금", "https://www.trip.com/hotels/star3/city/la/vientiane.html"),
+        `최저: Trip.com 3성급 평균 US$46(평일·주말 같음, 약 61,050원)의 절반 30,525원, 최고: HotelsCombined 비엔티안 지역 숙소 평균 106,890원/박(https://www.hotelscombined.co.kr/Place/Vientiane.htm, 2026-12-01 업데이트)의 절반 53,445원을 각각 5천 원 단위로 반올림. 2인 1실 기준 1인 몫. HotelsCombined 기준 가장 저렴한 달은 8월(84,642원), 가장 비싼 달은 7월(216,541원)입니다. 방비엥 숙소 요금은 따로 조사하지 않았습니다. 환율: ${FX_VIENTIANE}`,
+      ),
+      food: estimate(
+        { min: 15_000, max: 20_000 },
+        ref1202("Numbeo 비엔티안 생활비", "https://www.numbeo.com/cost-of-living/in/Vientiane?displayCurrency=KRW"),
+        "저가 식당 3끼+커피·생수 ~ 저가 식당 2끼+중급 식당 1끼+커피·생수 (Numbeo 원화 표시). 저가 식당 1끼 3,521.59원·중급 식당 2인 3코스 23,477.24원·카푸치노 2,357.51원·생수 1.5L 572.26원으로 약 13,490~21,710원이며 5천 원 단위로 반올림했습니다(Numbeo 2026-11-30 업데이트).",
+      ),
+      local: estimate(
+        { min: 5_000, max: 15_000 },
+        ref1202("Numbeo 비엔티안 교통비", "https://www.numbeo.com/cost-of-living/in/Vientiane?displayCurrency=KRW"),
+        `비엔티안 시영버스(VCSBE) 공식 요금표를 찾지 못해 Numbeo 값을 썼습니다. 최저: 시내버스 4회(1회 586.93원)≈2,350원을 최소 단위 5천 원으로 잡았습니다. 최고: 시내 이동이 대개 택시·호출앱(Loca 등)이라 택시 5km 2회(기본 1,467.33원+1km 1,173.86원×5, 회당 약 7,337원)≈14,670원+파탓루앙 입장료 약 30,000킵(약 1,774원)=약 16,450원을 5천 원 단위로 반올림했습니다. 파탓루앙 외국인 입장료는 공식 요금표를 찾지 못했고 안내서마다 5,000~50,000킵으로 달라 가장 흔히 인용되는 30,000킵을 썼습니다. 방비엥 왕복 열차비는 포함하지 않았습니다. 환율: ${FX_VIENTIANE}`,
+      ),
+    },
+    weather: normals(
+      [
+        [29.0, 18.2, 7.4], [31.0, 19.3, 16.8], [33.4, 21.7, 43.8], [34.8, 24.2, 89.4],
+        [33.6, 25.0, 225.6], [32.6, 25.4, 263.8], [31.8, 25.3, 299.8], [31.4, 25.0, 340.8],
+        [31.7, 24.6, 265.0], [31.7, 23.9, 87.4], [30.8, 21.5, 18.4], [28.9, 19.2, 5.0],
+      ],
+      ref1202(
+        "WMO 기후평년값 1991~2020 · 비엔티안 관측소(WMO 48940) (NOAA NCEI 보관)",
+        "https://www.ncei.noaa.gov/data/oceans/archive/arc0216/0253808/3.3/data/0-data/Region-2-WMO-Normals-9120/Laos/CSV/VientianeCapital_48940.csv",
+      ),
+    ),
+    bestMonths: [11, 12, 1, 2],
+    seasonNote: "11~2월은 낮 29~31℃·밤 18~21℃에 월 강수량 5~18mm로 건조해 다니기 좋습니다. 4월은 낮 34.8℃로 가장 덥고, 5~9월은 월 226~341mm(8월 최다)의 우기입니다.",
+    transport: estimate(
+      [
+        { route: "왓따이 국제공항 → 비엔티안 시내", mode: "공항 셔틀버스 (편도 40,000킵)", time: "약 35분" },
+        { route: "왓따이 국제공항 → 비엔티안 시내", mode: "공항 택시 쿠폰 (승용차 US$7 또는 57,000킵)", time: "약 35분" },
+        { route: "비엔티안역 → 방비엥역", mode: "라오-중 철도 고속열차", time: "약 55분~1시간 15분" },
+      ],
+      ref1202("Vientiane Airport Guide 공항 교통 안내", "https://www.vientianeairport.com/transportation/"),
+      "공항 운영사 공식 페이지를 찾지 못해 공항 안내 사이트(제3자 운영) 기준 요금. 소요시간과 거리(공항~시내 약 8km)는 Gecko Routes(2026-05-08 업데이트, https://geckoroutes.com/laos/vientiane-airport/) 기준이며, 같은 곳은 공항 정액 택시를 약 140,000킵, 호출앱(Loca·inDrive)을 약 70,000킵으로 적어 요금이 엇갈립니다. 열차 소요시간은 seat61 시간표(2026-11-30 업데이트, https://www.seat61.com/Laos.htm) 기준이고, 비엔티안역은 시내에서 약 14km(택시 약 30분) 떨어져 있습니다. 비엔티안~방비엥 구간 요금은 공식 요금표를 확인하지 못했습니다(2026-04-01부터 전 구간 약 9% 인상).",
+    ),
+    foods: [
+      { name: "랍", note: "다진 고기에 허브·라임·볶은 쌀가루를 버무린 라오스 대표 요리" },
+      { name: "카오삐약", note: "쫄깃한 쌀면을 걸쭉한 닭 육수에 말아 먹는 국수" },
+      { name: "카오지 빠떼", note: "프랑스 식민 시절에서 이어진 라오스식 바게트 샌드위치" },
+    ],
+    highlights: [
+      { name: "파탓루앙", note: "라오스의 상징인 황금빛 대불탑" },
+      { name: "빠뚜싸이", note: "전망대에 오를 수 있는 비엔티안의 개선문" },
+      { name: "왓 시사켓", note: "회랑에 작은 불상 수천 개가 모셔진 옛 사원" },
+      { name: "블루라군", note: "방비엥 석회암 동굴 아래 에메랄드빛 물웅덩이" },
+    ],
+    scores: { food: 3, shopping: 2, sightseeing: 3, nature: 4, relaxation: 4, mobility: 2 },
+  },
+  bohol: {
+    intro:
+      "보홀은 세부 남동쪽의 섬으로, 공항이 있는 팡라오섬의 알로나 비치 리조트에 머물며 발리카삭 섬 호핑과 스노클링을 즐기는 휴양형 여행지입니다. 하루는 섬 내륙으로 나가 원뿔 모양 언덕이 끝없이 펼쳐진 초콜릿 힐과 손바닥만 한 안경원숭이, 로복 강 크루즈를 묶어 돌아보는 컨트리사이드 투어가 대표 코스입니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate(
+      "약 5시간",
+      BOHOL_KAYAK,
+      "KAYAK 직항(제주항공·진에어·대한항공) 평균 5시간. 인천 출발편은 세 항공사 모두 5시간, 팡라오 출발편은 4시간 25~35분으로 표시됩니다.",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 310_000, max: 470_000 },
+        BOHOL_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 306,099~467,042원(지난 12개월 평균 366,671원)을 1만 원 단위로 반올림했습니다. 가장 저렴한 달은 9월(311,788원), 가장 비싼 달은 11월(494,331원)·7월(449,028원)입니다(2026-12-02 확인).",
+      ),
+      stay: estimate(
+        { min: 50_000, max: 80_000 },
+        ref1202("Trip.com 팡라오 3~4성급 호텔 평균 요금", "https://us.trip.com/hotels/star3/city/ph/panglao.html"),
+        `세부와 같은 기준으로 3성급 평일 평균 $73(주말 $75)의 절반(약 48,440원) ~ 4성급 평일 평균 $122(주말 $123, https://us.trip.com/hotels/star4/city/ph/panglao.html)의 절반(약 80,960원)을 5천 원 단위로 반올림. 2인 1실 기준 1인 몫입니다. 참고로 HotelsCombined 팡라오 전체 숙소 평균은 281,775원/박(가장 저렴한 9월 161,256원, 가장 비싼 4월 577,244원, 2026-12-01 업데이트)으로 리조트 비중이 높아 더 비쌉니다. 환율: ${FX_BOHOL}`,
+      ),
+      food: estimate(
+        { min: 20_000, max: 30_000 },
+        ref1202("Numbeo 탁빌라란 생활비", "https://www.numbeo.com/cost-of-living/in/Tagbilaran-City-Philippines?displayCurrency=KRW"),
+        "저가 식당 3끼+커피·생수 ~ 저가 식당 2끼+중급 식당 1끼+커피·생수 (Numbeo 원화 표시). 저가 식당 1끼 5,378원·중급 식당 2인 3코스 30,258원·카푸치노 3,212원·생수 1.5L 755원으로 약 20,100~29,850원이며 5천 원 단위로 반올림했습니다. 팡라오는 Numbeo에 없어 주도 탁빌라란 값을 썼고, 최근 18개월 기여자 1명(2026-06-12 업데이트)이라 일부 값은 Numbeo 추정치입니다.",
+      ),
+      local: estimate(
+        { min: 5_000, max: 35_000 },
+        ref1202("Numbeo 탁빌라란 택시 요금 · Bohol-Philippines.com 초콜릿 힐 입장료 안내", "https://bohol-philippines.com/chocolate-hills-tour-private-shared-or-diy/"),
+        `보홀은 관광객이 쓸 만한 대중교통이 사실상 없어 세부처럼 택시·차량 기준으로 잡았습니다. 최저: 택시 4회(Numbeo 기본요금 1,036원+1km 280원, 회당 5km 가정)를 2인이 나눈 약 4,870원. 최고: 기사 포함 8시간 승용차 대절(1~3인) €46.05의 절반(약 33,240원, Klook 상품가를 검색 결과로만 확인 — Klook 페이지는 접속 차단)+초콜릿 힐 입장료 ₱150(약 3,120원)=약 36,360원을 5천 원 단위로 반올림했습니다. 초콜릿 힐 입장료는 카르멘시 조례(2023년 제27호)로 보홀 외 성인 ₱150이 2025-10-01부터 적용될 예정이었으나 주지사 요청으로 연기됐다는 보도(Bohol Island News 2025-09-27)도 있어, 기존 ₱100일 수 있습니다. 환율: ${FX_BOHOL}`,
+      ),
+    },
+    weather: normals(
+      [
+        [31.2, 22.9, 114.0], [31.6, 22.9, 104.8], [32.4, 23.1, 104.7], [33.4, 23.9, 76.5],
+        [33.4, 24.7, 91.7], [32.9, 24.6, 155.0], [32.5, 24.5, 143.9], [32.9, 24.7, 124.5],
+        [33.0, 24.6, 121.9], [32.5, 24.2, 176.5], [32.1, 23.7, 179.9], [31.5, 23.4, 160.9],
+      ],
+      BOHOL_PAGASA,
+      "verified",
+      "1991~2013",
+    ),
+    bestMonths: [1, 2, 3, 4, 5],
+    seasonNote: "1~5월이 월 강수량 77~114mm로 비가 적고, 특히 4월이 가장 건조하지만 낮 33℃ 안팎으로 덥습니다. 10~12월은 월 160~180mm로 비가 가장 많으며 태풍 영향이 있을 수 있습니다. 밤 기온은 연중 23~25℃로 일정합니다.",
+    transport: estimate(
+      [
+        { route: "보홀-팡라오 국제공항 → 팡라오섬 숙소", mode: "공항 정액 택시: 승용차(1~3인) ₱700·밴(1~8인) ₱800", time: "약 15~20분" },
+      ],
+      ref1202("Interaksyon(필리핀 스타) 팡라오 공항 택시 요금표 보도", "https://interaksyon.philstar.com/trends-spotlights/2025/11/13/304884/business-owner-fare-two-kilometer-drive-panglao/"),
+      "공항 운영사·관광청 공식 요금표를 찾지 못해, 도착장 밖에 게시된 'Panglao Transfer Rates' 사진을 인용한 2025-11-13 보도를 썼습니다. 밴 ₱800은 알로나 지역을 제외한 팡라오 내 목적지 기준이며, 알로나행 요금은 기사에 없습니다. 소요시간은 Klook 공항 픽업 안내의 '알로나까지 약 15~20분'(검색 결과로 확인) 기준입니다.",
+    ),
+    foods: [
+      { name: "칼라마이", note: "코코넛 껍데기에 담아 파는 보홀 찹쌀 과자" },
+      { name: "우베 할라야", note: "보홀산 자색 참마로 만든 달콤한 잼 디저트" },
+      { name: "키닐라우", note: "생선을 식초·라임에 절인 필리핀식 회 무침" },
+    ],
+    highlights: [
+      { name: "초콜릿 힐", note: "원뿔 모양 풀 언덕이 끝없이 이어진 전망대" },
+      { name: "안경원숭이 보호구역", note: "세계에서 가장 작은 영장류 중 하나를 보는 숲" },
+      { name: "로복 강", note: "뷔페를 곁들인 정글 강 크루즈" },
+      { name: "발리카삭 섬", note: "거북이와 산호를 보는 호핑·스노클링 명소" },
+    ],
+    scores: { food: 2, shopping: 1, sightseeing: 3, nature: 5, relaxation: 5, mobility: 2 },
+  },
+  dalat: {
+    intro:
+      "달랏은 해발 1,500m 고원에 자리한 베트남 남부의 휴양 도시로, 일 년 내내 선선한 날씨 덕분에 '영원한 봄의 도시'로 불립니다. 도심의 쑤언흐엉 호수와 프랑스 식민지 시절의 빌라·기차역, 동화 같은 크레이지 하우스를 걷고, 밤에는 야시장에서 반짱느엉을 맛보며 근교의 폭포와 꽃 농장, 커피 농장을 돌아보는 여행지입니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    arrivalAirport: "리엔크엉 국제공항",
+    flightVia: "호치민",
+    flightTime: estimate(
+      "약 9시간 40분",
+      DALAT_KAYAK,
+      "KAYAK 노선 페이지에 '현재 인천-달랏 직항편 없음'으로 표시되어 1회 경유 기준. 지난 3개월 인기 경유지는 호치민(SGN) 47%·하노이(HAN) 36%·다낭(DAD) 17%이고, 경유 대기를 포함한 평균 총 소요시간은 호치민 경유 9시간 42분, 다낭 경유 9시간 23분, 하노이 경유 17시간 20분입니다. 리엔크엉 공항은 활주로 공사로 2026-03-04~08-19 폐쇄 후 재개항했고, 베트남 현지 보도(투오이째 2026-08)는 한국·말레이시아 국제선이 점차 복원될 것이라고만 전해 직항 재개 일정은 확인하지 못했습니다(예전에는 제주항공·비엣젯 직항이 있었음). 나트랑(깜라인) 직항 후 육로로 가는 방법도 있습니다.",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 290_000, max: 400_000 },
+        DALAT_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 285,690~404,507원(지난 12개월 평균 344,262원)을 1만 원 단위로 반올림했습니다. 모두 경유편 기준이며, 지난 3개월 가장 저렴한 경유지는 하노이(왕복 평균 303,189원)입니다(2026-12-02 확인).",
+      ),
+      stay: estimate(
+        { min: 45_000, max: 55_000 },
+        ref1202("Trip.com 달랏 3성급 호텔 평균 요금 · HotelsCombined 달랏 숙소 요금", "https://us.trip.com/hotels/star3/city/vn/dalat.html"),
+        `최저: Trip.com 달랏 3성급 평일 평균 $71(주말 $77, 281곳)의 절반(약 47,120원), 최고: HotelsCombined 달랏 전체 숙소 평균 109,662원/박의 절반(54,831원)을 각각 5천 원 단위로 반올림. 2인 1실 기준 1인 몫입니다. HotelsCombined 기준 가장 저렴한 달은 9월(62,602원), 가장 비싼 달은 3월(188,211원)이며(https://www.hotelscombined.co.kr/Place/Da_Lat.htm, 2026-12-01 업데이트), Trip.com 4성급 평일 평균은 $146입니다. 환율: ${FX_DALAT}`,
+      ),
+      food: estimate(
+        { min: 10_000, max: 20_000 },
+        ref1202("Numbeo 달랏 생활비", "https://www.numbeo.com/cost-of-living/in/Da-Lat?displayCurrency=KRW"),
+        "저가 식당 3끼+커피·생수 ~ 저가 식당 2끼+중급 식당 1끼+커피·생수 (Numbeo 원화 표시). 저가 식당 1끼 3,069원·중급 식당 2인 3코스 25,573원·카푸치노 2,146원·생수 1.5L 511원으로 약 11,860~21,580원이며 5천 원 단위로 반올림했습니다(Numbeo 2026-11-20 업데이트, 최근 12개월 기여자 4명·28건).",
+      ),
+      local: estimate(
+        { min: 5_000, max: 15_000 },
+        ref1202("Numbeo 달랏 교통비 · Vinpearl 크레이지 하우스 입장료 안내", "https://vinpearl.com/vi/biet-thu-hang-nga"),
+        `최저: 시내버스 4회(Numbeo 1회 460원, 약 1,840원)를 최소 단위 5천 원으로 잡았습니다. 최고: 시내버스 노선이 적어 택시 4회(Numbeo 기본요금 767원+1km 1,458원, 회당 4km 가정)를 2인이 나눈 약 13,200원+크레이지 하우스(항응아 빌라) 성인 입장료 80,000동(약 4,090원)=약 17,280원을 5천 원 단위로 반올림했습니다. 공식 운영사 요금표를 찾지 못해 Vinpearl 안내(참고용 명시)와 검색 결과의 여행 안내 값(80,000동으로 일치)을 썼습니다. 환율: ${FX_DALAT}`,
+      ),
+    },
+    weather: {
+      ...normals(
+        [
+          [22.3, 11.7, 9.1], [23.9, 11.9, 20.5], [25.1, 13.0, 64.1], [25.3, 14.7, 170.3],
+          [24.7, 16.2, 212.3], [23.6, 16.4, 203.5], [23.0, 16.2, 232.7], [22.7, 16.2, 238.3],
+          [22.9, 16.0, 283.4], [22.8, 15.3, 244.7], [21.9, 14.6, 93.5], [21.4, 13.2, 36.2],
+        ],
+        DALAT_QCVN,
+      ),
+      note: "베트남 공식 기후자료 월평균값(QCVN 02:2022/BXD 표 A.3·A.4·A.25). 관측 기간이 문서에 밝혀져 있지 않아 1991~2020년 평년값인지 확인하지 못함",
+    },
+    bestMonths: [12, 1, 2, 3],
+    seasonNote: "12~3월 건기에는 월 강수량 9~64mm로 맑은 날이 많고 낮 21~25℃·밤 12~13℃로 선선합니다. 5~10월은 월 200~280mm의 비가 내리는 우기이며, 연중 낮 기온이 21~25℃에 머물러 밤에는 겉옷이 필요합니다.",
+    transport: estimate(
+      [
+        { route: "리엔크엉 국제공항 → 달랏 중앙시장", mode: "공항 셔틀버스, 50,000~70,000동", time: "약 40~60분" },
+        { route: "리엔크엉 국제공항 → 달랏 시내", mode: "그랩·쌘SM 250,000~350,000동, 택시 300,000~400,000동", time: "약 35~45분" },
+      ],
+      ref1202("Vietnam Tourism 리엔크엉 공항 교통 안내", "https://www.vietnamtourism.com/vi/airports/lien-khuong"),
+      "공항 운영사(ACV) 공식 교통 안내를 찾지 못해 2026-11-12 확인으로 표시된 여행 안내 사이트(운영 주체 미상) 값을 썼습니다. 공항은 시내에서 28~30km 떨어져 있고, 차량 요금은 1대 기준이며 야간·폭우·설 연휴에는 오릅니다. 셔틀버스 요금은 자료마다 30,000~60,000동으로 다르게 나옵니다(베트남항공 안내 50,000동).",
+    ),
+    foods: [
+      { name: "반짱느엉", note: "라이스페이퍼에 달걀·토핑을 올려 구운 '베트남 피자'" },
+      { name: "반깐", note: "작은 틀에 구운 쌀 반죽에 소스를 곁들인 간식" },
+      { name: "아보카도 아이스크림", note: "달랏산 아보카도 스무디에 아이스크림을 얹은 디저트" },
+    ],
+    highlights: [
+      { name: "쑤언흐엉 호수", note: "도심 한가운데 산책하기 좋은 호수" },
+      { name: "크레이지 하우스", note: "나무와 동굴을 본뜬 동화 같은 건축물" },
+      { name: "다딴라 폭포", note: "알파인 코스터를 타고 내려가는 숲속 폭포" },
+      { name: "달랏 야시장", note: "중앙시장 앞 계단에 열리는 먹거리 야시장" },
+    ],
+    scores: { food: 3, shopping: 2, sightseeing: 4, nature: 4, relaxation: 4, mobility: 2 },
+  },
+  guilin: {
+    intro:
+      "구이린은 강가에 솟은 석회암 봉우리들이 수묵화 같은 풍경을 만드는 광시의 관광 도시로, '구이린 산수는 천하제일'이라는 말로 알려져 있습니다. 시내의 상비산과 노적암 동굴을 둘러본 뒤 리강을 따라 내려가 양숴에서 머물며 서가 거리와 위룽강 대나무 뗏목, 자전거 시골길을 즐기는 일정이 대표적입니다.",
+    recommendedNights: 4,
+    minNights: 3,
+    flightTime: estimate(
+      "약 4시간 10분",
+      GUILIN_KAYAK,
+      "KAYAK 직항(진에어·제주항공) 평균 4시간 13분. 진에어 인천 출발편은 4시간 10분, 구이린 출발편은 3시간 40분으로 표시됩니다.",
+    ),
+    costs: {
+      flight: estimate(
+        { min: 280_000, max: 430_000 },
+        GUILIN_KAYAK,
+        "KAYAK 왕복 '일반적인 금액' 284,982~432,749원(지난 12개월 평균 374,690원)을 1만 원 단위로 반올림했습니다. 가장 저렴한 달은 12월, 가장 비싼 달은 10월로 표시됩니다(2026-12-02 확인).",
+      ),
+      stay: estimate(
+        { min: 45_000, max: 55_000 },
+        ref1202("Trip.com 구이린 3성급 호텔 평균 요금 · HotelsCombined 구이린 숙소 요금", "https://us.trip.com/hotels/star3/city/cn/guilin.html"),
+        `최저: HotelsCombined에서 가장 저렴한 달(5월) 1박 평균 88,386원의 절반(44,193원), 최고: Trip.com 구이린 3성급 주말 평균 $80(평일 $79)의 절반(약 53,090원)을 각각 5천 원 단위로 반올림. 2인 1실 기준 1인 몫입니다. HotelsCombined의 구이린 전체 평균(340,887원/박, 가장 비싼 달 8월 1,072,214원)은 고급 리조트가 섞여 비정상적으로 높아 쓰지 않았습니다(https://www.hotelscombined.co.kr/Place/Guilin.htm, 2026-12-01 업데이트). 환율: ${FX_GUILIN}`,
+      ),
+      food: estimate(
+        { min: 10_000, max: 15_000 },
+        ref1202("Numbeo 구이린 생활비", "https://www.numbeo.com/cost-of-living/in/Guilin-China?displayCurrency=KRW"),
+        "청두 등 기존 중국 여행지와 같은 기준(저가 식당 3끼+커피·생수 ~ 저가 식당 2끼+중급 식당 1끼+커피·생수, Numbeo 원화 표시). 저가 식당 1끼 2,587원·중급 식당 2인 3코스 19,902원·카푸치노 1,592원·생수 1.5L 597원으로 약 9,950~17,310원이며 5천 원 단위로 반올림했습니다(Numbeo 2026-11-04 업데이트, 최근 12개월 기여자 2명·48건으로 표본이 적음).",
+      ),
+      local: estimate(
+        { min: 5_000, max: 20_000 },
+        ref1202("Cities Insider 구이린 시내버스 요금 안내 · 대하표무(大河票务) 노적암 입장권 안내", "https://citiesinsider.com/country/china/guilin/guilin-public-buses/zh"),
+        `최저: 시내버스 4회(균일 요금 ¥2, 약 1,590원)를 최소 단위 5천 원으로 잡았습니다. 최고: 버스 4회 ¥8+노적암(芦笛岩) 성인 입장료 ¥82(https://www.dahepiao.com/lvyounews1/20250410509075.html, 2025-04-10 게시)=¥90(약 17,890원)을 5천 원 단위로 반올림했습니다. 구이린 버스 회사·노적암 공식 요금표는 찾지 못했고 Ctrip은 접속이 차단되어, 2차 출처를 썼습니다. 상비산은 2022년부터 무료 개방입니다. 리강 유람선(구이린→양숴)은 별도이며 1일 교통·관광비보다 훨씬 비쌉니다. 환율: ${FX_GUILIN}`,
+      ),
+    },
+    weather: normals(
+      [
+        [11.7, 6.1, 68.9], [14.2, 8.3, 83.9], [17.5, 11.4, 153.0], [23.7, 16.6, 226.7],
+        [27.9, 20.7, 321.1], [30.5, 23.8, 448.7], [32.8, 25.2, 266.3], [33.2, 25.0, 147.6],
+        [30.8, 22.6, 80.9], [26.3, 18.3, 54.9], [20.8, 13.1, 81.9], [14.9, 8.0, 54.1],
+      ],
+      GUILIN_WMO,
+    ),
+    bestMonths: [4, 9, 10, 11],
+    seasonNote: "9~11월이 낮 21~31℃에 월 강수량 55~82mm로 가장 쾌적하고, 4월은 낮 24℃ 안팎이지만 비가 227mm로 늘기 시작합니다. 5~6월은 월 320~450mm의 비가 쏟아지는 우기이고 7~8월은 낮 33℃ 안팎으로 덥습니다. 12~2월은 낮 12~15℃·밤 6~8℃로 쌀쌀합니다.",
+    transport: estimate(
+      [
+        { route: "구이린 량장 국제공항 → 민항빌딩(시내)", mode: "공항버스, 20위안", time: "약 50~60분" },
+        { route: "구이린 량장 국제공항 → 양숴 버스터미널", mode: "공항 직행버스, 50위안 (공항 출발 하루 8회)", time: "약 2시간" },
+      ],
+      ref1202("중국남방항공 구이린 공항 교통 안내", "https://www.csair.com/h5/cn/guonei/Guilin/1apkeigvqc9eh.shtml"),
+      "요금·시간표는 남방항공 안내(참고용 명시) 기준. 소요시간은 공항 공식 안내를 찾지 못해 maigoo 2026년 안내(https://www.maigoo.com/news/659676.html)의 공항→민항빌딩 50~60분, 공항→양숴 서가 입구 110~150분을 썼습니다. maigoo는 양숴행 요금을 30~40위안으로 적어 남방항공 안내(50위안)와 차이가 있습니다.",
+    ),
+    foods: [
+      { name: "구이린 미펀", note: "육수를 자작하게 부어 비벼 먹는 구이린식 쌀국수" },
+      { name: "맥주 생선", note: "리강 생선을 맥주에 조린 양숴 명물" },
+      { name: "유차", note: "찻잎을 볶아 우린 고소한 광시 차 수프" },
+    ],
+    highlights: [
+      { name: "리강", note: "구이린에서 양숴까지 봉우리 사이를 지나는 유람선 코스" },
+      { name: "양숴 서가", note: "카페·식당이 모인 양숴의 옛 거리" },
+      { name: "상비산", note: "코끼리가 코로 물을 마시는 모양의 바위산" },
+      { name: "노적암", note: "조명으로 꾸민 석회암 종유 동굴" },
+    ],
+    scores: { food: 3, shopping: 2, sightseeing: 5, nature: 5, relaxation: 3, mobility: 2 },
+  },
 } satisfies Record<DestinationImageKey, DestinationDetail>;
 
 export const costLabels: Record<CostKey, { label: string; unit: string }> = {
@@ -4516,6 +6453,13 @@ export function getLastUpdated(d: DestinationDetail): string | undefined {
 }
 
 /** 비행시간 기준 문구: 직항이면 "직항", 직항이 없으면 "○○ 경유" (flightVia) */
-export function flightBasis(d: Pick<DestinationDetail, "flightVia">): string {
-  return d.flightVia ? `${d.flightVia} 경유` : "직항";
+export function flightBasis(d: Pick<DestinationDetail, "flightVia" | "flightSeasonal">): string {
+  if (d.flightVia) return `${d.flightVia} 경유`;
+  return d.flightSeasonal ? `직항(${d.flightSeasonal.directMonths} 운항)` : "직항";
+}
+
+/** 직항이 계절 운항일 때, 직항이 없는 달의 경유편 안내 (예: "12~2월: 밴쿠버 경유 약 16시간 10분") */
+export function flightOffSeason(d: Pick<DestinationDetail, "flightSeasonal">): string | undefined {
+  const s = d.flightSeasonal;
+  return s && `${s.offMonths}: ${s.via} 경유 ${s.time}`;
 }

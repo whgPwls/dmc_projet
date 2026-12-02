@@ -5,7 +5,7 @@ import { heroQuery } from "@/data/home";
 import { scoreLabel, type ScoreAxis } from "@/data/score-criteria";
 import { destinationSummaries } from "@/data/travel/destinations";
 import { isRecommendable } from "@/data/travel/advisories";
-import { destinationDetails, type CostKey, type Destination, getDestination } from "@/data/travel/details";
+import { destinationDetails, flightBasis, type CostKey, type Destination, getDestination } from "@/data/travel/details";
 
 /**
  * 조건 검색(/travel/recommend) 계산.
@@ -192,7 +192,7 @@ export function explainResult(r: RecommendResult, q: RecommendQuery): { strength
   const d = r.d;
   const gap = q.nights - d.recommendedNights;
   const hours = flightHours(d);
-  const flightText = `${d.flightVia ? `${d.flightVia} 경유` : "직항"} ${d.flightTime.value}`;
+  const flightText = `${flightBasis(d)} ${d.flightTime.value}`;
   // text는 강점일 때, weakText는 아쉬운 점일 때 쓰는 문구 (없으면 text)
   const factors: { ratio: number; weight: number; text: string; weakText?: string }[] = [
     {

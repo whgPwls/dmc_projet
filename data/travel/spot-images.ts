@@ -524,6 +524,92 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
       }
     }
   },
+  "banff": {
+    "앨버타 소고기 스테이크": {
+      "src": "/images/spots/banff-5cf13a8a.jpg",
+      "alt": "앨버타 소고기 스테이크",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "NV89119",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Steak_dinner_-_Indianapolis_-_2006.jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "푸틴": {
+      "src": "/images/spots/banff-a63f0b9c.jpg",
+      "alt": "푸틴",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Antonydstevens",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Poutine_from_Windsor,_ON.jpg",
+        "license": "CC0"
+      }
+    },
+    "비버테일": {
+      "src": "/images/spots/banff-62b025f8.jpg",
+      "alt": "비버테일",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Arge300exx",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Fried_Dough_Toppings.jpg",
+        "license": "Public domain"
+      }
+    },
+    "레이크 루이스": {
+      "src": "/images/spots/banff-3b4ed410.jpg",
+      "alt": "레이크 루이스",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Chensiyuan",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:1_lake_louise_pano_2019.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "모레인 호수": {
+      "src": "/images/spots/banff-eab5c075.jpg",
+      "alt": "모레인 호수",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Tobias Alt, Tobi 87",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Moraine_Lake-Banff_NP.JPG",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "밴프 곤돌라": {
+      "src": "/images/spots/banff-d36bf1b9.jpg",
+      "alt": "밴프 곤돌라",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Milan Suvajac",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Banff-National-Park_AB_Banff-Gondola_2022-09-25_(9).jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "아이스필드 파크웨이": {
+      "src": "/images/spots/banff-8582ffb1.jpg",
+      "alt": "아이스필드 파크웨이",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Florian Fuchs",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Bow_Lake_beim_Icefields_Parkway.jpg",
+        "license": "CC BY 3.0"
+      }
+    }
+  },
   "bangkok": {
     "똠얌꿍": {
       "src": "/images/spots/bangkok-a4be382c.jpg",
@@ -868,6 +954,178 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
       }
     }
   },
+  "berlin": {
+    "커리부어스트": {
+      "src": "/images/spots/berlin-2917bb01.jpg",
+      "alt": "커리부어스트",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Richard Mischau, Britta Mischau",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Currywurst-2024.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "되네르 케밥": {
+      "src": "/images/spots/berlin-e00ef90d.jpg",
+      "alt": "되네르 케밥",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "AleGranholm",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:D%C3%B6ner_Kebab,_Berlin,_2010_(01).jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "아이스바인": {
+      "src": "/images/spots/berlin-8a43e223.jpg",
+      "alt": "아이스바인",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Silar",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:020210828_Pilzner_Eisbein,_Taurus.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "브란덴부르크 문": {
+      "src": "/images/spots/berlin-109c5618.jpg",
+      "alt": "브란덴부르크 문",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Thomas Wolf, www.foto-tw.de",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_morgens.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "박물관 섬": {
+      "src": "/images/spots/berlin-4053d886.jpg",
+      "alt": "박물관 섬",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Thomas Wolf, www.foto-tw.de",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Berlin_Museumsinsel_Fernsehturm.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "이스트사이드 갤러리": {
+      "src": "/images/spots/berlin-d02a3cad.jpg",
+      "alt": "이스트사이드 갤러리",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Ank Kumar",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Erwin_Mauer,_East_Side_Gallery_(Ank_Kumar,_INFOSYS_Limited)_12.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "국회의사당": {
+      "src": "/images/spots/berlin-fca3fb8e.jpg",
+      "alt": "국회의사당",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Jürgen Matern",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Reichstag_building_Berlin_view_from_west_before_sunset.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    }
+  },
+  "bohol": {
+    "칼라마이": {
+      "src": "/images/spots/bohol-24895f97.jpg",
+      "alt": "칼라마이",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Obsidian Soul",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Calamay.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "우베 할라야": {
+      "src": "/images/spots/bohol-d39b578a.jpg",
+      "alt": "우베 할라야",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Obsidian Soul",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Ube_halaya_-_mashed_purple_yam_(Philippines)_01.jpg",
+        "license": "CC0"
+      }
+    },
+    "키닐라우": {
+      "src": "/images/spots/bohol-1d85e98b.jpg",
+      "alt": "키닐라우",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "whologwhy",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:KINILAW_(Carcar,_Cebu).jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "초콜릿 힐": {
+      "src": "/images/spots/bohol-a082473c.jpg",
+      "alt": "초콜릿 힐",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "P199",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Chocolate_Hills_overview.JPG",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "안경원숭이 보호구역": {
+      "src": "/images/spots/bohol-4c2375f6.jpg",
+      "alt": "안경원숭이 보호구역",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Charles J. Sharp",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Philippine_tarsier_(Carlito_syrichta_fraterculus)_Bohol.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "로복 강": {
+      "src": "/images/spots/bohol-1a5286aa.jpg",
+      "alt": "로복 강",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Renz Rueda",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Loboc_River_01.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "발리카삭 섬": {
+      "src": "/images/spots/bohol-36952de7.jpg",
+      "alt": "발리카삭 섬",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Ric V Obedencio",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Balicasag_Island,_Panglao,_Bohol.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    }
+  },
   "boracay": {
     "레촌": {
       "src": "/images/spots/boracay-678cfe98.jpg",
@@ -1123,6 +1381,92 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
         "source": "Wikimedia Commons",
         "url": "https://commons.wikimedia.org/wiki/File:Budapest_Sz%C3%A9chenyi_Baths_R01.jpg",
         "license": "CC BY 3.0"
+      }
+    }
+  },
+  "cairns": {
+    "바라문디": {
+      "src": "/images/spots/cairns-4359fc1b.jpg",
+      "alt": "바라문디",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Chris Olszewski",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Barramundi_dish,_Robin_Hood_Hotel,_Orange,_2026.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "머드크랩": {
+      "src": "/images/spots/cairns-41973898.jpg",
+      "alt": "머드크랩",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "megawatts86",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Chilli_crab-02.jpg",
+        "license": "CC BY-SA 2.0"
+      }
+    },
+    "열대 과일": {
+      "src": "/images/spots/cairns-c0c3f16c.jpg",
+      "alt": "열대 과일",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Asamboi",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Vanuatu_Tropical_Fruit_Platter.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "그레이트배리어리프": {
+      "src": "/images/spots/cairns-cc3ba8f2.jpg",
+      "alt": "그레이트배리어리프",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Alphasauce",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Heart_Reef_and_Lagoon_Great_Barrier_Reef.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "쿠란다": {
+      "src": "/images/spots/cairns-61901fc3.jpg",
+      "alt": "쿠란다",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Matt Blank",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Kuranda_Scenic_Railway_01.jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "데인트리 열대우림": {
+      "src": "/images/spots/cairns-82f18929.jpg",
+      "alt": "데인트리 열대우림",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Killerscene",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Daintree_Rainforest_4.jpg",
+        "license": "CC0"
+      }
+    },
+    "에스플러네이드 라군": {
+      "src": "/images/spots/cairns-ee061c53.jpg",
+      "alt": "에스플러네이드 라군",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Chris Olszewski",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Esplanade_Lagoon,_Cairns,_2025,_13.jpg",
+        "license": "CC BY-SA 4.0"
       }
     }
   },
@@ -1556,6 +1900,178 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
       }
     }
   },
+  "dalat": {
+    "반짱느엉": {
+      "src": "/images/spots/dalat-2820ac4b.jpg",
+      "alt": "반짱느엉",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Huutai11791",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Pizzabanhtrangnuong1.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "반깐": {
+      "src": "/images/spots/dalat-228b4a4b.jpg",
+      "alt": "반깐",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "avlxyz",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Frying_Banh_Can_and_meat_balls.jpg",
+        "license": "CC BY-SA 2.0"
+      }
+    },
+    "아보카도 아이스크림": {
+      "src": "/images/spots/dalat-f5046078.jpg",
+      "alt": "아보카도 아이스크림",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Aerous",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Dirty_ice_cream_avocado_flavor.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "쑤언흐엉 호수": {
+      "src": "/images/spots/dalat-653d2784.jpg",
+      "alt": "쑤언흐엉 호수",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "P. Hughes",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Da_Lat_-_Xuan_Huong_Lake.jpg",
+        "license": "CC BY 4.0"
+      }
+    },
+    "크레이지 하우스": {
+      "src": "/images/spots/dalat-73808ff8.jpg",
+      "alt": "크레이지 하우스",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Kelisi",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:HangNgaCrazyHouse2.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "다딴라 폭포": {
+      "src": "/images/spots/dalat-00220cf0.jpg",
+      "alt": "다딴라 폭포",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Du Tran",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Datanla_Waterfall_1.jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "달랏 야시장": {
+      "src": "/images/spots/dalat-d277b452.jpg",
+      "alt": "달랏 야시장",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "The Erica Chang",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Dalat_night_market_-_panoramio.jpg",
+        "license": "CC BY 3.0"
+      }
+    }
+  },
+  "dalian": {
+    "해산물 요리": {
+      "src": "/images/spots/dalian-8c16aaf1.jpg",
+      "alt": "해산물 요리",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Jason M. C., Han",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Autumn_food_1st.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "먼쯔": {
+      "src": "/images/spots/dalian-d4c69998.jpg",
+      "alt": "먼쯔",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "JacobLyu",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Sanxian_Menzi_at_a_Restaurant_in_Dalian_20251122.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "궈바오러우": {
+      "src": "/images/spots/dalian-bdb89a11.jpg",
+      "alt": "궈바오러우",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "N509FZ",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Guobaorou_at_Zhenbutong,_Changchun_(20220826174428).jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "빈하이루": {
+      "src": "/images/spots/dalian-b7344db6.jpg",
+      "alt": "빈하이루",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "燃玉",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:%E6%BB%A8%E6%B5%B7%E4%B8%AD%E8%B7%AF%E7%BA%A65000%E7%B1%B3(retouched).jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "라오후탄 해양공원": {
+      "src": "/images/spots/dalian-a7d81c80.jpg",
+      "alt": "라오후탄 해양공원",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "CEphoto, Uwe Aranas",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Dalian_Liaoning_China_Laohutan-Ocean-Park-01.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "뤼순 감옥 옛터": {
+      "src": "/images/spots/dalian-afc3a8d6.jpg",
+      "alt": "뤼순 감옥 옛터",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "红烧腰果",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:%E6%97%85%E9%A1%BA%E7%9B%91%E7%8B%B1%E5%BB%BA%E7%AD%91.jpg",
+        "license": "CC BY 4.0"
+      }
+    },
+    "싱하이 광장": {
+      "src": "/images/spots/dalian-33295148.jpg",
+      "alt": "싱하이 광장",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "HSJ233",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Xinghai_Square_.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    }
+  },
   "danang": {
     "미꽝": {
       "src": "/images/spots/danang-354d4f18.jpg",
@@ -1811,6 +2327,178 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
         "source": "Wikimedia Commons",
         "url": "https://commons.wikimedia.org/wiki/File:Camello_y_campamento,_Al_Bastakiya,_Dubai,_2009-11-23,_DD_8878.jpg",
         "license": "CC BY-SA 3.0"
+      }
+    }
+  },
+  "dubrovnik": {
+    "먹물 리소토": {
+      "src": "/images/spots/dubrovnik-38fb5735.jpg",
+      "alt": "먹물 리소토",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Micaela &amp; Massimo",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Risotto_al_nero_di_seppia.jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "로자타": {
+      "src": "/images/spots/dubrovnik-7f0e64a5.jpg",
+      "alt": "로자타",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Cary Bass",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Homemade_Flan.jpg",
+        "license": "CC BY-SA 2.5"
+      }
+    },
+    "두브로브니크 성벽": {
+      "src": "/images/spots/dubrovnik-c874bbe1.jpg",
+      "alt": "두브로브니크 성벽",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Bernard Gagnon",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:City_walls_of_Dubrovnik_05.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "스트라둔": {
+      "src": "/images/spots/dubrovnik-55e26892.jpg",
+      "alt": "스트라둔",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "László Szalai (Beyond silence)",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Main_street-Dubrovnik-1.jpg",
+        "license": "Public domain"
+      }
+    },
+    "스르지산 케이블카": {
+      "src": "/images/spots/dubrovnik-a742b67c.jpg",
+      "alt": "스르지산 케이블카",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Dennis G. Jarvis",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Croatia-01758_-_Dubrovnik_Cable_Car_(10090511243).jpg",
+        "license": "CC BY-SA 2.0"
+      }
+    },
+    "로크룸섬": {
+      "src": "/images/spots/dubrovnik-7dbb0f0b.jpg",
+      "alt": "로크룸섬",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Pudelek (Marcin Szala)",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Lokrum_-_former_abbey.JPG",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "페카": {
+      "src": "/images/spots/dubrovnik-af51975d.jpg",
+      "alt": "페카",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Ancula (Robert Belingar)",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Dutch_oven_ispod_peke_2.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    }
+  },
+  "edinburgh": {
+    "해기스": {
+      "src": "/images/spots/edinburgh-bd7d98fb.jpg",
+      "alt": "해기스",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Biology Big Brother",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Haggis_neeps_and_tatties.jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "스카치 위스키": {
+      "src": "/images/spots/edinburgh-d4df7c0b.jpg",
+      "alt": "스카치 위스키",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "JIP",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Macallan_Amber_Scotch_whisky.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "쇼트브레드": {
+      "src": "/images/spots/edinburgh-9c91448c.jpg",
+      "alt": "쇼트브레드",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "User:Dave souza",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Shortbread_fingers.jpg",
+        "license": "CC BY-SA 2.5"
+      }
+    },
+    "에든버러성": {
+      "src": "/images/spots/edinburgh-93c83e3a.jpg",
+      "alt": "에든버러성",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Daniel Kraft",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_from_Esplanade_20211019.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "로열 마일": {
+      "src": "/images/spots/edinburgh-490ca7a3.jpg",
+      "alt": "로열 마일",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Lirazelf",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Street_performer,_Royal_Mile,_Edinburgh.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "아서스 시트": {
+      "src": "/images/spots/edinburgh-3c1640aa.jpg",
+      "alt": "아서스 시트",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "David Monniaux",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Edinburgh_Arthur_Seat_dsc06165.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "칼턴 힐": {
+      "src": "/images/spots/edinburgh-c0eeb49e.jpg",
+      "alt": "칼턴 힐",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Saffron Blaze",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Edinburgh_Calton_Hill.jpg",
+        "license": "CC BY 3.0"
       }
     }
   },
@@ -2072,6 +2760,92 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
       }
     }
   },
+  "guilin": {
+    "구이린 미펀": {
+      "src": "/images/spots/guilin-41c37034.jpg",
+      "alt": "구이린 미펀",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Popo le Chien",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Guilin_mifan.jpg",
+        "license": "CC0"
+      }
+    },
+    "맥주 생선": {
+      "src": "/images/spots/guilin-e924b557.jpg",
+      "alt": "맥주 생선",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Filipe Fortes from United States",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Pijiu_Yu_(Beer_fish)_(253141965).jpg",
+        "license": "CC BY-SA 2.0"
+      }
+    },
+    "유차": {
+      "src": "/images/spots/guilin-77d13649.jpg",
+      "alt": "유차",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Klemhao",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Youcha_of_Sanjiang_%E4%B8%89%E6%B1%9F%E6%B2%B9%E8%8C%B6.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "리강": {
+      "src": "/images/spots/guilin-7be65b0c.jpg",
+      "alt": "리강",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Halaston",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Rzeka_Li.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "양숴 서가": {
+      "src": "/images/spots/guilin-13443cc6.jpg",
+      "alt": "양숴 서가",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "HALUK COMERTEL",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:West_Street_-Yangshuo-Guilin_-_China_-_panoramio.jpg",
+        "license": "CC BY 3.0"
+      }
+    },
+    "상비산": {
+      "src": "/images/spots/guilin-84356128.jpg",
+      "alt": "상비산",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Sevgonlernassau",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Elephant_Trunk_Hill,_2018.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "노적암": {
+      "src": "/images/spots/guilin-39d1aa96.jpg",
+      "alt": "노적암",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "xiquinhosilva",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Reed_Flute_Cave_89061-Guilin_(44264255644).jpg",
+        "license": "CC BY 2.0"
+      }
+    }
+  },
   "hanoi": {
     "문묘": {
       "src": "/images/spots/hanoi-704cbfe7.jpg",
@@ -2155,6 +2929,92 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
         "source": "Wikimedia Commons",
         "url": "https://commons.wikimedia.org/wiki/File:Th%C3%A1p_R%C3%B9a_3.jpg",
         "license": "CC BY-SA 3.0"
+      }
+    }
+  },
+  "harbin": {
+    "궈바오러우": {
+      "src": "/images/spots/harbin-bdb89a11.jpg",
+      "alt": "궈바오러우",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "UjuiUjuMandan",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:%E6%B8%85%E7%9C%9F%E9%94%85%E5%8C%85%E8%82%89.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "하얼빈 훙창": {
+      "src": "/images/spots/harbin-82685aac.jpg",
+      "alt": "하얼빈 훙창",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Quercus acuta",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Red_sausage_-_MARUDAI_FOOD.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "하얼빈 빙설대세계": {
+      "src": "/images/spots/harbin-4d89df51.jpg",
+      "alt": "하얼빈 빙설대세계",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Original uploader was LiYan at zh.wikipedia",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Harbin_Ice_Festival.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "중앙대가": {
+      "src": "/images/spots/harbin-4f16631e.jpg",
+      "alt": "중앙대가",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "N509FZ",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Central_Street_at_West_13th_St_(20230721112501).jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "성 소피아 성당": {
+      "src": "/images/spots/harbin-6d7cfbbd.jpg",
+      "alt": "성 소피아 성당",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Jonashtand",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:201907_Saint_Sophia_Cathedral,_Harbin_under_renovation.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "안중근 의사 기념관": {
+      "src": "/images/spots/harbin-cc8ca1e8.jpg",
+      "alt": "안중근 의사 기념관",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "EditQ",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:An_Jung-geun_Memorial_Hall,_Harbin_6.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "마디얼 아이스크림": {
+      "src": "/images/spots/harbin-c029641a.jpg",
+      "alt": "마디얼 아이스크림",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "闫恩铭 / Enming Yan",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Central_Street_(Zhongyang_Dajie),_Harbin_7_Modern_(Madie%27er)_ice_scream.jpg",
+        "license": "CC BY-SA 4.0"
       }
     }
   },
@@ -2674,6 +3534,92 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
       }
     }
   },
+  "kagoshima": {
+    "사쿠라지마": {
+      "src": "/images/spots/kagoshima-0d996097.jpg",
+      "alt": "사쿠라지마",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "TANAKA Juuyoh (talk)",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Sakurajima55.jpg",
+        "license": "CC BY 3.0"
+      }
+    },
+    "센간엔": {
+      "src": "/images/spots/kagoshima-ca8bf385.jpg",
+      "alt": "센간엔",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "STA3816",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Sengan-en2.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "시로야마 전망대": {
+      "src": "/images/spots/kagoshima-5ade80e4.jpg",
+      "alt": "시로야마 전망대",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "z tanuki",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Sakurajima_from_Shiroyama_observatory_,_%E5%9F%8E%E5%B1%B1%E5%B1%95%E6%9C%9B%E5%8F%B0%E3%81%8B%E3%82%89%E8%A6%8B%E3%81%9F%E6%A1%9C%E5%B3%B6_-_panoramio_(1).jpg",
+        "license": "CC BY 3.0"
+      }
+    },
+    "시로쿠마": {
+      "src": "/images/spots/kagoshima-d2d1d9e7.jpg",
+      "alt": "시로쿠마",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "そらみみ",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Kakigori_%22Shirokuma%22_of_Temmonkan_Mujaki_Restaurant.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "사쓰마아게": {
+      "src": "/images/spots/kagoshima-502dc6e3.jpg",
+      "alt": "사쓰마아게",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Sakurai Midori",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Satsuma_age_Kagoshima.JPG",
+        "license": "CC BY 2.5"
+      }
+    },
+    "이부스키 온천": {
+      "src": "/images/spots/kagoshima-a350d23b.jpg",
+      "alt": "이부스키 온천",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Takasunrise0921",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Sunamushi-wide.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "가고시마 흑돼지": {
+      "src": "/images/spots/kagoshima-aeb85e6a.jpg",
+      "alt": "가고시마 흑돼지",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "T.Tseng",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Grilled_kurobuta_pork_belly_01.jpg",
+        "license": "CC BY 2.0"
+      }
+    }
+  },
   "kaohsiung": {
     "렌츠탄 용호탑": {
       "src": "/images/spots/kaohsiung-587d1f46.jpg",
@@ -2932,6 +3878,92 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
       }
     }
   },
+  "krabi": {
+    "똠얌꿍": {
+      "src": "/images/spots/krabi-a4be382c.jpg",
+      "alt": "똠얌꿍",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Andy Li",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Tom_Yum_Goong_Noodle_Soup_-_Nok_Nok_Kitchen_at_The_Cow_2024-03-28.jpg",
+        "license": "CC0"
+      }
+    },
+    "마싸만 커리": {
+      "src": "/images/spots/krabi-8b5ea367.jpg",
+      "alt": "마싸만 커리",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Vee Satayamas",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Massaman_curry,_Bang_Kapi,_Bangkok.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "카놈찐": {
+      "src": "/images/spots/krabi-4c3f6ecf.jpg",
+      "alt": "카놈찐",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Takeaway",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:2017_0426_Khanom_chin_nam_ya_Ayutthaya_market_02.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "라일레이 비치": {
+      "src": "/images/spots/krabi-ee2a0471.jpg",
+      "alt": "라일레이 비치",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "kallerna",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Railay_Beach_5.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "피피섬": {
+      "src": "/images/spots/krabi-2a346631.jpg",
+      "alt": "피피섬",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Diego Delso",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Isla_Phi_Phi_Lay,_Tailandia,_2013-08-19,_DD_04.JPG",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "아오낭 비치": {
+      "src": "/images/spots/krabi-125763d2.jpg",
+      "alt": "아오낭 비치",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "kallerna",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Ao_Nang_beach_panorama_3.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "왓 탐 쓰아": {
+      "src": "/images/spots/krabi-7080b8d9.jpg",
+      "alt": "왓 탐 쓰아",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Stefan Fussan",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Krabi_-_Wat_Tham_Suea_-_0100.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    }
+  },
   "kualalumpur": {
     "나시르막": {
       "src": "/images/spots/kualalumpur-food-1.jpg",
@@ -3100,6 +4132,92 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
         "author": "Basile Morin",
         "source": "Wikimedia Commons",
         "url": "https://commons.wikimedia.org/wiki/File:Torii_path_with_lantern_at_Fushimi_Inari_Taisha_Shrine,_Kyoto,_Japan.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    }
+  },
+  "langkawi": {
+    "이칸 바카르": {
+      "src": "/images/spots/langkawi-be098661.jpg",
+      "alt": "이칸 바카르",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Gunawan Kartapranata",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Gurame_bakar_kecap_2.JPG",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "나시 르막": {
+      "src": "/images/spots/langkawi-28239365.jpg",
+      "alt": "나시 르막",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "مانفی",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Nasi_lemak_joh.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "아삼 락사": {
+      "src": "/images/spots/langkawi-b2c1756f.jpg",
+      "alt": "아삼 락사",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Ardzun",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Asam_Laksa_at_KLCC_(2).jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "랑카위 스카이브리지": {
+      "src": "/images/spots/langkawi-78c29695.jpg",
+      "alt": "랑카위 스카이브리지",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "CEphoto, Uwe Aranas",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Langkawi_Malaysia_Langkawi-Sky-Bridge-01.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "판타이 체낭": {
+      "src": "/images/spots/langkawi-6db96552.jpg",
+      "alt": "판타이 체낭",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "CyberTroopers",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Pantai_Cenang_3.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "킬림 지오포레스트 공원": {
+      "src": "/images/spots/langkawi-68064755.jpg",
+      "alt": "킬림 지오포레스트 공원",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Leonardo0511",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Langkawi_Mangrove_Forest.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "독수리 광장": {
+      "src": "/images/spots/langkawi-1bd7d176.jpg",
+      "alt": "독수리 광장",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Ttt.Osakanman",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Eagle_square_at_Kuah_Langkawi.jpg",
         "license": "CC BY-SA 4.0"
       }
     }
@@ -3706,6 +4824,92 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
       }
     }
   },
+  "marrakech": {
+    "타진": {
+      "src": "/images/spots/marrakech-29f54b07.jpg",
+      "alt": "타진",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Yanygin Maxim",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Moroccan_tajine.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "쿠스쿠스": {
+      "src": "/images/spots/marrakech-6fdb0d73.jpg",
+      "alt": "쿠스쿠스",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Laurhim",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Couscous_(74111).jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "민트티": {
+      "src": "/images/spots/marrakech-35cd78d2.jpg",
+      "alt": "민트티",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Munfarid1",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Moroccan_mint_tea_on_a_traditional_tray.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "제마 엘프나 광장": {
+      "src": "/images/spots/marrakech-9caaca8a.jpg",
+      "alt": "제마 엘프나 광장",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Herokk",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Jemaa_el-Fnaa_Marrakech_at_sunset.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "마조렐 정원": {
+      "src": "/images/spots/marrakech-df081402.jpg",
+      "alt": "마조렐 정원",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Viault",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Le_jardin_des_majorelle_16.JPG",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "바히아 궁전": {
+      "src": "/images/spots/marrakech-e2b43e8f.jpg",
+      "alt": "바히아 궁전",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Val Traveler",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Bahia_Palace_large_court.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "쿠투비아 모스크": {
+      "src": "/images/spots/marrakech-8254afe5.jpg",
+      "alt": "쿠투비아 모스크",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Baca12",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Mosqu%C3%A9e_de_la_Koutoubia_-_marakesh.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    }
+  },
   "matsuyama": {
     "감귤 주스": {
       "src": "/images/spots/matsuyama-e6588bde-v2.jpg",
@@ -3788,6 +4992,92 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
         "author": "Asturio Cantabrio",
         "source": "Wikimedia Commons",
         "url": "https://commons.wikimedia.org/wiki/File:Matsuyama_Okaido_2021-08_ac_(3).jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    }
+  },
+  "maui": {
+    "포케": {
+      "src": "/images/spots/maui-aa626537.jpg",
+      "alt": "포케",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Mojmir Churavy",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Poke_Bowl_Losos_Zlaty_Klas_2025.jpg",
+        "license": "CC0"
+      }
+    },
+    "셰이브 아이스": {
+      "src": "/images/spots/maui-85c71a9c.jpg",
+      "alt": "셰이브 아이스",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "AlaskaDave",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Hilo_Ice_Shave.JPG",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "칼루아 피그": {
+      "src": "/images/spots/maui-0b7d8404.jpg",
+      "alt": "칼루아 피그",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Pacamah",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Homemade_Kalua_Pig.jpg",
+        "license": "CC BY 4.0"
+      }
+    },
+    "할레아칼라 국립공원": {
+      "src": "/images/spots/maui-184eabdb.jpg",
+      "alt": "할레아칼라 국립공원",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "lamoix",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Haleakala_Crater_-_3527607478_(May_2009).jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "하나 하이웨이": {
+      "src": "/images/spots/maui-1b9c8e8b.jpg",
+      "alt": "하나 하이웨이",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Jonathanking",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Hana_Highway_Overlook.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "카아나팔리 해변": {
+      "src": "/images/spots/maui-f5be3dfc.jpg",
+      "alt": "카아나팔리 해변",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "dronepicr",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Kaanapali_Beach_Hawaii_(44826197345).jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "몰로키니": {
+      "src": "/images/spots/maui-30031a7d.jpg",
+      "alt": "몰로키니",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Bossfrog",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Molokini-crater-maui.jpg",
         "license": "CC BY-SA 4.0"
       }
     }
@@ -3875,6 +5165,264 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
         "source": "Wikimedia Commons",
         "url": "https://commons.wikimedia.org/wiki/File:Street_Art_in_Hosier_Lane_01.jpg",
         "license": "CC BY-SA 4.0"
+      }
+    }
+  },
+  "milan": {
+    "리소토 알라 밀라네세": {
+      "src": "/images/spots/milan-2fa8da88.jpg",
+      "alt": "리소토 알라 밀라네세",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Number55",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Risotto_alla_Milanese.JPG",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "코톨레타 알라 밀라네세": {
+      "src": "/images/spots/milan-9c5b6c61.jpg",
+      "alt": "코톨레타 알라 밀라네세",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "mteson Marcelo Teson Los Angeles, CA, USA",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Milanesa.jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "파네토네": {
+      "src": "/images/spots/milan-d71fcdbc.jpg",
+      "alt": "파네토네",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "N i c o l a from Fiumicino (Rome), Italy",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Panettone_-_Nicolettone_2017_-_IMG_7085_(31752542285).jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "밀라노 대성당(두오모)": {
+      "src": "/images/spots/milan-d9acce8c.jpg",
+      "alt": "밀라노 대성당(두오모)",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Jakub Hałun",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:20110724_Milan_Cathedral_5260.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "최후의 만찬": {
+      "src": "/images/spots/milan-2224922d.jpg",
+      "alt": "최후의 만찬",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Leonardo da Vinci",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Leonardo_da_Vinci_(1452-1519)_-_The_Last_Supper_(1495-1498).jpg",
+        "license": "Public domain"
+      }
+    },
+    "비토리오 에마누엘레 2세 갤러리아": {
+      "src": "/images/spots/milan-0600dfc6.jpg",
+      "alt": "비토리오 에마누엘레 2세 갤러리아",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "C messier",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Galleria_Vittorio_Emanuele_II_2382.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "스포르체스코 성": {
+      "src": "/images/spots/milan-bb923b62.jpg",
+      "alt": "스포르체스코 성",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Terragio67",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Castello_Sforzesco_(Milan)_-_The_main_entrance_heading_west.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    }
+  },
+  "munich": {
+    "바이스부어스트": {
+      "src": "/images/spots/munich-c673f5ef.jpg",
+      "alt": "바이스부어스트",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "No machine-readable author provided. Mattes assumed (base…",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Weisswurst.jpg",
+        "license": "Public domain"
+      }
+    },
+    "슈바인스학세": {
+      "src": "/images/spots/munich-8c2bcb9a.jpg",
+      "alt": "슈바인스학세",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Takeaway",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Schweinshaxe_Chiang_Mai.JPG",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "프레첼": {
+      "src": "/images/spots/munich-d2ca05fa.jpg",
+      "alt": "프레첼",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Fumikas Sagisavas",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Bavarian_pretzels%F0%9F%A5%A8.jpg",
+        "license": "CC0"
+      }
+    },
+    "마리엔 광장": {
+      "src": "/images/spots/munich-22073806.jpg",
+      "alt": "마리엔 광장",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Syced",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:November_2007,_Marienplatz_9.jpg",
+        "license": "CC0"
+      }
+    },
+    "레지덴츠": {
+      "src": "/images/spots/munich-44caadfb.jpg",
+      "alt": "레지덴츠",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Wilfredor",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Antiquarium,_M%C3%BCnchner_Residenz.jpg",
+        "license": "CC0"
+      }
+    },
+    "영국 정원": {
+      "src": "/images/spots/munich-b450c3cd.jpg",
+      "alt": "영국 정원",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "High Contrast",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Monopteros_in_Englischer_Garten,_Munich.JPG",
+        "license": "CC BY 3.0 de"
+      }
+    },
+    "노이슈반슈타인 성": {
+      "src": "/images/spots/munich-b22d1a31.jpg",
+      "alt": "노이슈반슈타인 성",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Ximonic, Simo Räsänen (post-processing) &amp; Tauno Räsän…",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Neuschwanstein_Castle_from_Marienbr%C3%BCcke,_2011_May.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    }
+  },
+  "nagasaki": {
+    "나가사키 짬뽕": {
+      "src": "/images/spots/nagasaki-806c851b.jpg",
+      "alt": "나가사키 짬뽕",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "ノボホショコロトソ",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Champon_in_Nagasaki_01.jpg",
+        "license": "CC BY 4.0"
+      }
+    },
+    "사라우동": {
+      "src": "/images/spots/nagasaki-9253d722.jpg",
+      "alt": "사라우동",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Charles Haynes from Japanese restaurant Harima (播磨) in Ba…",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Sara_udon_by_Charles_Haynes_in_Bangalore,_India.jpg",
+        "license": "CC BY-SA 2.0"
+      }
+    },
+    "카스텔라": {
+      "src": "/images/spots/nagasaki-c7f590be.jpg",
+      "alt": "카스텔라",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Ocdp",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Castella_001.jpg",
+        "license": "CC0"
+      }
+    },
+    "글로버 정원": {
+      "src": "/images/spots/nagasaki-502d44ac.jpg",
+      "alt": "글로버 정원",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Fg2",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Nagasaki-Glover-Garden-5415.jpg",
+        "license": "Public domain"
+      }
+    },
+    "이나사야마": {
+      "src": "/images/spots/nagasaki-71e6f44a.jpg",
+      "alt": "이나사야마",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Tomio344456",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Nagasaki_City_View_from_Mount_Inasa,_Nagasaki_2014.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "나가사키 평화공원": {
+      "src": "/images/spots/nagasaki-0fa9a810.jpg",
+      "alt": "나가사키 평화공원",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "RC-wiki-fr",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Nagasaki_peace_statue.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "군함도": {
+      "src": "/images/spots/nagasaki-e6ce183e.jpg",
+      "alt": "군함도",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Jakub Hałun",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Hashima,_Nagasaki,_Japan,_20240814_1421_3380.jpg",
+        "license": "CC BY 4.0"
       }
     }
   },
@@ -4136,6 +5684,92 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
       }
     }
   },
+  "nice": {
+    "니스식 샐러드(살라드 니수아즈)": {
+      "src": "/images/spots/nice-3c716ade.jpg",
+      "alt": "니스식 샐러드(살라드 니수아즈)",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "cyclonebill from Copenhagen, Denmark",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Salade_ni%C3%A7oise_(7545098258).jpg",
+        "license": "CC BY-SA 2.0"
+      }
+    },
+    "소카": {
+      "src": "/images/spots/nice-7831278a.jpg",
+      "alt": "소카",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Paul Downey from Berkhamsted, UK",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Socca_in_Nice.jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "라타투이": {
+      "src": "/images/spots/nice-8c9ec4b0.jpg",
+      "alt": "라타투이",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Arnaud 25",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Ratatouille_001.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "프롬나드 데 장글레": {
+      "src": "/images/spots/nice-190570e2.jpg",
+      "alt": "프롬나드 데 장글레",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Alexander Migl",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Promenade_des_Anglais_Nice_IMG_1255.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "니스 구시가지": {
+      "src": "/images/spots/nice-ce0f5652.jpg",
+      "alt": "니스 구시가지",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Baptiste Rossi",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Vue_du_Vieux-Nice.jpg",
+        "license": "Public domain"
+      }
+    },
+    "성 언덕(콜린 뒤 샤토)": {
+      "src": "/images/spots/nice-cc80f004.jpg",
+      "alt": "성 언덕(콜린 뒤 샤토)",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Unknown",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Dscn0062-nice-port-castle-hill_crop_1200x600.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "모나코": {
+      "src": "/images/spots/nice-09ee011a.jpg",
+      "alt": "모나코",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Uhooep",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Port_Hercules,_Monaco.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    }
+  },
   "okinawa": {
     "고야 참푸루": {
       "src": "/images/spots/okinawa-8d856e34.jpg",
@@ -4391,6 +6025,178 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
         "source": "Wikimedia Commons",
         "url": "https://commons.wikimedia.org/wiki/File:Croissant-Petr_Kratochvil.jpg",
         "license": "CC0"
+      }
+    }
+  },
+  "pattaya": {
+    "쏨땀": {
+      "src": "/images/spots/pattaya-19a33f4d.jpg",
+      "alt": "쏨땀",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "ssour",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Khmer-style_green_papaya_salad.jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "똠얌꿍": {
+      "src": "/images/spots/pattaya-a4be382c.jpg",
+      "alt": "똠얌꿍",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Andy Li",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Tom_Yum_Goong_Noodle_Soup_-_Nok_Nok_Kitchen_at_The_Cow_2024-03-28.jpg",
+        "license": "CC0"
+      }
+    },
+    "진리의 성전": {
+      "src": "/images/spots/pattaya-e9987224.jpg",
+      "alt": "진리의 성전",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Rolf Heinrich, Köln",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Sanctuary_of_Truth_2016-02-19-02.jpg",
+        "license": "CC BY 3.0"
+      }
+    },
+    "농눗 빌리지": {
+      "src": "/images/spots/pattaya-b6400dd4.jpg",
+      "alt": "농눗 빌리지",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Brenden Brain",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Nong_Nooch_Tropical_Botanical_Garden.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "워킹 스트리트": {
+      "src": "/images/spots/pattaya-7db861c1.jpg",
+      "alt": "워킹 스트리트",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "nakhon100",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Walking_Street,_Pattaya_(3662096253).jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "뿌팟퐁커리": {
+      "src": "/images/spots/pattaya-ac71125c.jpg",
+      "alt": "뿌팟퐁커리",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "User:Takoradee",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Pu_Phat_Phong_Kari.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "산호섬(꼬란)": {
+      "src": "/images/spots/pattaya-99f921d9.jpg",
+      "alt": "산호섬(꼬란)",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Ambralina",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Koh_larn_2022.jpg",
+        "license": "CC0"
+      }
+    }
+  },
+  "penang": {
+    "차퀘티아우": {
+      "src": "/images/spots/penang-cd88a694.jpg",
+      "alt": "차퀘티아우",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Wiki Farazi",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Char_kway_teow_(kuetiau_goreng)_of_Dann_Char_Kuey_Teow_at_Permatang_Tok_Jaya,_SPU_20240915_183329.jpg",
+        "license": "CC0"
+      }
+    },
+    "아삼 락사": {
+      "src": "/images/spots/penang-b2c1756f.jpg",
+      "alt": "아삼 락사",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Ardzun",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Asam_Laksa_at_KLCC_(1).jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "첸돌": {
+      "src": "/images/spots/penang-230fea11.jpg",
+      "alt": "첸돌",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Xlr8ion",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Cendol_in_Penang.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "조지타운": {
+      "src": "/images/spots/penang-c5179005.jpg",
+      "alt": "조지타운",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "CEphoto, Uwe Aranas",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Penang_Malaysia_The-George-Town-Dispensary-01.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "페낭 힐": {
+      "src": "/images/spots/penang-7e5034ef.jpg",
+      "alt": "페낭 힐",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "HundenvonPenang",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Penang_Hill_funicular_railway.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "극락사": {
+      "src": "/images/spots/penang-927b9c6c.jpg",
+      "alt": "극락사",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "CEphoto, Uwe Aranas",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Penang_Malaysia_Kek-Lok-Si-Temple-03.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "바투 페링기": {
+      "src": "/images/spots/penang-0dbca8d5.jpg",
+      "alt": "바투 페링기",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "*angys*",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Batu_Ferringhi_beach_(221002)_04.jpg",
+        "license": "CC BY-SA 4.0"
       }
     }
   },
@@ -4735,6 +6541,92 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
         "source": "Wikimedia Commons",
         "url": "https://commons.wikimedia.org/wiki/File:Grilled_seafood_platter_at_Saizeriya_Tongzhou_Beiyuan_(20210222183156).jpg",
         "license": "CC BY-SA 4.0"
+      }
+    }
+  },
+  "queenstown": {
+    "양갈비": {
+      "src": "/images/spots/queenstown-adfb9740.jpg",
+      "alt": "양갈비",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Acabashi",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Rack_of_lamb_cutlets_dinner_at_Black_Horse_Inn,_West_Sussex,_England.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "파블로바": {
+      "src": "/images/spots/queenstown-fef44b9b.jpg",
+      "alt": "파블로바",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Hazel Fowler",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Pavlova_dessert.JPG",
+        "license": "Public domain"
+      }
+    },
+    "스카이라인 곤돌라": {
+      "src": "/images/spots/queenstown-eadfa8c4.jpg",
+      "alt": "스카이라인 곤돌라",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Skyline Enterprises NZ",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Skyline_Queenstown_Gondola.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "밀퍼드 사운드": {
+      "src": "/images/spots/queenstown-1d273204.jpg",
+      "alt": "밀퍼드 사운드",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Krzysztof Golik",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Milford_Sound_in_Fiordland_National_Park_01.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "카와라우 다리 번지점프": {
+      "src": "/images/spots/queenstown-e09cd7c0.jpg",
+      "alt": "카와라우 다리 번지점프",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "sussexbirder",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Kawarau_Bridge_43m_Bungy_Jumping.jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "애로타운": {
+      "src": "/images/spots/queenstown-eb210494.jpg",
+      "alt": "애로타운",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "edwin.11",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Arrowtown_(4678481119).jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "퍼그버거": {
+      "src": "/images/spots/queenstown-f48e66c4.jpg",
+      "alt": "뉴질랜드식 버거와 감자튀김 (퍼그버거 매장 사진 아님)",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Carlos Pacheco from Toronto, Canada",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Hamburger_and_chips_at_Rotorua,_NZ_(52375987637).jpg",
+        "license": "CC BY 2.0"
       }
     }
   },
@@ -5340,6 +7232,92 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
       }
     }
   },
+  "siemreap": {
+    "아목": {
+      "src": "/images/spots/siemreap-cd28a288.jpg",
+      "alt": "아목",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Marcin Konsek",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:2016_Phnom_Penh,_Amok_trey_(02).jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "록락": {
+      "src": "/images/spots/siemreap-a7d7da26.jpg",
+      "alt": "록락",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Satdeep Gill",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Beef_Lok_Lak_at_Krong_Kracheh.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "꾸이띠우": {
+      "src": "/images/spots/siemreap-ae300795.jpg",
+      "alt": "꾸이띠우",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Pwordissony",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Katieu.jpg",
+        "license": "Public domain"
+      }
+    },
+    "앙코르와트": {
+      "src": "/images/spots/siemreap-33ed4834.jpg",
+      "alt": "앙코르와트",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Jakub Hałun",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:20171126_Angkor_Wat_4712_DxO.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "앙코르톰": {
+      "src": "/images/spots/siemreap-f900ee93.jpg",
+      "alt": "앙코르톰",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Satdeep Gill",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Bayon_temple_at_Angkor_Thom_01.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "타프롬": {
+      "src": "/images/spots/siemreap-0196d8bc.jpg",
+      "alt": "타프롬",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Diego Delso",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Ta_Phrom,_Angkor,_Camboya,_2013-08-16,_DD_41.JPG",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "톤레삽 호수": {
+      "src": "/images/spots/siemreap-e83d126f.jpg",
+      "alt": "톤레삽 호수",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "David Sim",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:The_floating_village-Tonle_Sap_lake.jpg",
+        "license": "CC BY 2.0"
+      }
+    }
+  },
   "singapore": {
     "가든스 바이 더 베이": {
       "src": "/images/spots/singapore-00f795cb.jpg",
@@ -5512,6 +7490,92 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
       }
     }
   },
+  "taichung": {
+    "버블티": {
+      "src": "/images/spots/taichung-f11855f2.jpg",
+      "alt": "버블티",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Battlesnake1",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Pearl_Milk_Tea_in_Chun_Shui_Tang.jpg",
+        "license": "CC0"
+      }
+    },
+    "태양병": {
+      "src": "/images/spots/taichung-7786114a.jpg",
+      "alt": "태양병",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Meguromaguro",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Suncake.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "펑자 야시장 먹거리": {
+      "src": "/images/spots/taichung-5d23e881.jpg",
+      "alt": "펑자 야시장 먹거리",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "NevinThompson",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Yellow_food_stall_and_price_board,_Shilin_Night_Market,_Taipei,_June_2019.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "가오메이 습지": {
+      "src": "/images/spots/taichung-ff0865db.jpg",
+      "alt": "가오메이 습지",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Xavier Berlioux",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Windmills_in_Gaomei-ID555594017.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "펑자 야시장": {
+      "src": "/images/spots/taichung-a8128782.jpg",
+      "alt": "펑자 야시장",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Vlexo",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Crowds_on_Fuxing_Road_20120417_night.jpg",
+        "license": "Public domain"
+      }
+    },
+    "무지개 마을": {
+      "src": "/images/spots/taichung-c8ac425c.jpg",
+      "alt": "무지개 마을",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Zairon",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Taichung_Rainbow_Village_08.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "궁원안과": {
+      "src": "/images/spots/taichung-dab7898c.jpg",
+      "alt": "궁원안과",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "YangChen(TW)",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Miyahara_Eye_Hospital_20180301.jpg",
+        "license": "CC BY 2.0"
+      }
+    }
+  },
   "taipei": {
     "국립고궁박물원": {
       "src": "/images/spots/taipei-3c542341.jpg",
@@ -5607,6 +7671,92 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
         "source": "Wikimedia Commons",
         "url": "https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Taipei-101-Tower-01.jpg",
         "license": "CC BY-SA 3.0"
+      }
+    }
+  },
+  "takamatsu": {
+    "사누키 우동": {
+      "src": "/images/spots/takamatsu-b5d6c932.jpg",
+      "alt": "사누키 우동",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "open-arms",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Sanuki_udon_by_open-arms.jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "호네쓰키도리": {
+      "src": "/images/spots/takamatsu-0eac3e1a.jpg",
+      "alt": "호네쓰키도리",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "shinji_w",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Honetsukidori_Ikkaku_-_Aug_5,_2012.jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "와산본": {
+      "src": "/images/spots/takamatsu-0db2473b.jpg",
+      "alt": "와산본",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "夢の散歩",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:%E5%92%8C%E8%8F%93%E5%AD%901261441.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "리쓰린 공원": {
+      "src": "/images/spots/takamatsu-9d48da46.jpg",
+      "alt": "리쓰린 공원",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "ブルーノ・プラス",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Ritsurin_garden_kangetsu_bridge.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "다마모 공원": {
+      "src": "/images/spots/takamatsu-5bfc9ffe.jpg",
+      "alt": "다마모 공원",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "663highland",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Takamatsu_castle09s3872.jpg",
+        "license": "CC BY 2.5"
+      }
+    },
+    "나오시마": {
+      "src": "/images/spots/takamatsu-2d38be88.jpg",
+      "alt": "나오시마",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "663highland",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Benesse_house01s3200.jpg",
+        "license": "CC BY 2.5"
+      }
+    },
+    "곤피라 신사": {
+      "src": "/images/spots/takamatsu-12559107.jpg",
+      "alt": "곤피라 신사",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Immanuelle",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Kotohira-g%C5%AB-3.jpg",
+        "license": "CC BY 4.0"
       }
     }
   },
@@ -6052,6 +8202,92 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
       }
     }
   },
+  "venice": {
+    "치케티": {
+      "src": "/images/spots/venice-0f039928.jpg",
+      "alt": "치케티",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Benreis",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Cicchetti_Venezia_(3).jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "오징어 먹물 파스타": {
+      "src": "/images/spots/venice-2ba06816.jpg",
+      "alt": "오징어 먹물 파스타",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "毒島みるく",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Spaghetti_(nero_di_seppia)_of_Saizeriya_(trim).jpg",
+        "license": "CC0"
+      }
+    },
+    "티라미수": {
+      "src": "/images/spots/venice-d3ff1b7f.jpg",
+      "alt": "티라미수",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Sharon Chen from Austin, United States",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Classic_Italian_Tiramisu-3_(29989504485).jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "두칼레 궁전": {
+      "src": "/images/spots/venice-1cfc6599.jpg",
+      "alt": "두칼레 궁전",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Didier Descouens",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:(Venice)_Doge%27s_Palace_facing_the_sea.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "리알토 다리": {
+      "src": "/images/spots/venice-e6f6957f.jpg",
+      "alt": "리알토 다리",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "kallerna",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Ponte_di_Rialto_Venice_1.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "부라노 섬": {
+      "src": "/images/spots/venice-accea5a8.jpg",
+      "alt": "부라노 섬",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "kallerna",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Burano_Venice_4.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "산마르코 광장·대성당": {
+      "src": "/images/spots/venice-a948fcc9.jpg",
+      "alt": "산마르코 광장·대성당",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Yair Haklai",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Facade_of_St._Mark%27s_Basilica-Venice.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    }
+  },
   "vienna": {
     "멜랑주": {
       "src": "/images/spots/vienna-f1e87cbf.jpg",
@@ -6135,6 +8371,92 @@ const spotImages: Record<string, Record<string, ImageAsset>> = {
         "source": "Wikimedia Commons",
         "url": "https://commons.wikimedia.org/wiki/File:Sachertorte_DSC03027.JPG",
         "license": "CC BY-SA 3.0"
+      }
+    }
+  },
+  "vientiane": {
+    "랍": {
+      "src": "/images/spots/vientiane-4827b4d5.jpg",
+      "alt": "랍",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Sodanie Chea from Norwalk, Ca, United States",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Day_224-_Chicken_Larb_(7947748382).jpg",
+        "license": "CC BY 2.0"
+      }
+    },
+    "카오삐약": {
+      "src": "/images/spots/vientiane-5f568114.jpg",
+      "alt": "카오삐약",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Spencer",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Khao_piak_sen.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "카오지 빠떼": {
+      "src": "/images/spots/vientiane-3b53d2ce.jpg",
+      "alt": "카오지 빠떼",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Jpatokal",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Khao_ji_patte_breakfast.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "파탓루앙": {
+      "src": "/images/spots/vientiane-6947c710.jpg",
+      "alt": "파탓루앙",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Benh LIEU SONG",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Pha_That_Luang_Vientiane_Laos_Wikimedia_Commons.jpg",
+        "license": "CC BY-SA 3.0"
+      }
+    },
+    "빠뚜싸이": {
+      "src": "/images/spots/vientiane-51a99f79.jpg",
+      "alt": "빠뚜싸이",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Gerd Eichmann",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Vientiane-Patu_Xay-10-Allee-gje.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "왓 시사켓": {
+      "src": "/images/spots/vientiane-af5c07ef.jpg",
+      "alt": "왓 시사켓",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Basile Morin",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Wat_Si_Saket_in_its_paved_courtyard_Vientiane_Laos.jpg",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    "블루라군": {
+      "src": "/images/spots/vientiane-6475b74e.jpg",
+      "alt": "블루라군",
+      "width": 480,
+      "height": 360,
+      "credit": {
+        "author": "Gonzo Gooner",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Blue_Lagoon_at_Vang_Vieng_-_panoramio.jpg",
+        "license": "CC BY 3.0"
       }
     }
   },

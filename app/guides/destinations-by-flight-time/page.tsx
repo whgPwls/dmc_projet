@@ -76,6 +76,7 @@ export default function DestinationsByFlightTimePage() {
                       <span className="ml-2 text-[13px] text-muted">
                         {d.country} · {d.flightTime.value}
                         {d.flightVia && ` (${d.flightVia} 경유)`}
+                        {d.flightSeasonal && ` (직항 ${d.flightSeasonal.directMonths} · ${d.flightSeasonal.offMonths} ${d.flightSeasonal.via} 경유 ${d.flightSeasonal.time})`}
                       </span>
                     </div>
                     <p className="text-[13px] text-muted sm:text-right">

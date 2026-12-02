@@ -9,7 +9,7 @@ import Link from "next/link";
 import { heroQuery } from "@/data/home";
 import { scoreCriteria, SCORE_DISCLAIMER } from "@/data/score-criteria";
 import { destinationSummaries, getArea, getDestinationImage } from "@/data/travel/destinations";
-import { costLabels, destinationDetails, estimateTripCost, getDestination, type CostKey, type Destination } from "@/data/travel/details";
+import { costLabels, destinationDetails, estimateTripCost, flightBasis, flightOffSeason, getDestination, type CostKey, type Destination } from "@/data/travel/details";
 import { manwon, nightsLabel, wonRange } from "@/lib/format";
 import { groupMultiplier } from "@/lib/trip-cost";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -233,11 +233,12 @@ export default async function ComparePage({ searchParams }: PageProps<"/travel/c
               {rows.map(({ d }) => (
                 <span key={d.slug}>
                   {d.flightTime.value}
-                  {(d.arrivalAirport || d.flightVia) && (
+                  {(d.arrivalAirport || d.flightVia || d.flightSeasonal) && (
                     <span className="block text-[12px] text-muted">
-                      {[d.flightVia && `${d.flightVia} 경유`, d.arrivalAirport && `${d.arrivalAirport}까지`].filter(Boolean).join(" · ")}
+                      {[(d.flightVia || d.flightSeasonal) && flightBasis(d), d.arrivalAirport && `${d.arrivalAirport}까지`].filter(Boolean).join(" · ")}
                     </span>
                   )}
+                  {d.flightSeasonal && <span className="block text-[12px] text-muted">{flightOffSeason(d)}</span>}
                 </span>
               ))}
             </div>

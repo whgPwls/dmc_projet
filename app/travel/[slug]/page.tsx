@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/seo";
 import { josaWa, manwon, nightsLabel, wonRange } from "@/lib/format";
 import { heroQuery } from "@/data/home";
 import { destinationSummaries, getArea, getDestinationImage, type DestinationSummary } from "@/data/travel/destinations";
-import { destinationDetails, estimateTripCost, flightBasis, getDestination, isIndexable, type Destination } from "@/data/travel/details";
+import { destinationDetails, estimateTripCost, flightBasis, flightOffSeason, getDestination, isIndexable, type Destination } from "@/data/travel/details";
 import { destinationGuides } from "@/data/travel/guides";
 import { getSpotImage } from "@/data/travel/spot-images";
 import { scoreCriteria, SCORE_DISCLAIMER } from "@/data/score-criteria";
@@ -71,7 +71,8 @@ function buildDescription(d: Destination): string {
 function flightPhrase(d: Destination): string {
   const t = d.flightTime.value;
   if (d.flightVia) return `인천에서 ${d.flightVia} 경유${d.arrivalAirport ? ` ${d.arrivalAirport}까지` : ""} ${t}`;
-  return `인천${d.arrivalAirport ? `→${d.arrivalAirport}` : ""} 직항 ${t}`;
+  const off = d.flightSeasonal && ` (${d.flightSeasonal.offMonths}에는 ${d.flightSeasonal.via} 경유 ${d.flightSeasonal.time})`;
+  return `인천${d.arrivalAirport ? `→${d.arrivalAirport}` : ""} ${flightBasis(d)} ${t}${off ?? ""}`;
 }
 
 /** "중동·기타" 안에서 서로 가까운 나라끼리 묶은 하위 권역 (관련 여행지에서 같은 권역으로 본다) */
@@ -234,10 +235,13 @@ export default async function DestinationPage({ params, searchParams }: PageProp
                 <dt className="text-[12px] text-muted">비행시간</dt>
                 <dd className="mt-1 text-[18px] font-bold tracking-[-0.03em]">
                   {d.flightTime.value.replace("약 ", "")}
-                  {(d.arrivalAirport || d.flightVia) && (
+                  {(d.arrivalAirport || d.flightVia || d.flightSeasonal) && (
                     <span className="block text-[12px] font-medium tracking-normal text-muted">
-                      {[d.flightVia && `${d.flightVia} 경유`, d.arrivalAirport && `${d.arrivalAirport}까지`].filter(Boolean).join(" · ")}
+                      {[(d.flightVia || d.flightSeasonal) && flightBasis(d), d.arrivalAirport && `${d.arrivalAirport}까지`].filter(Boolean).join(" · ")}
                     </span>
+                  )}
+                  {d.flightSeasonal && (
+                    <span className="block text-[12px] font-medium tracking-normal text-muted">{flightOffSeason(d)}</span>
                   )}
                 </dd>
               </div>
@@ -364,6 +368,8 @@ export default async function DestinationPage({ params, searchParams }: PageProp
           <p className="text-[15px] leading-7 text-muted">
             인천 출발 {flightBasis(d)} 기준{d.arrivalAirport ? ` ${d.arrivalAirport}까지` : ""} 비행시간은{" "}
             <strong className="font-semibold text-ink">{d.flightTime.value}</strong>입니다.
+            {d.flightSeasonal &&
+              ` 직항이 없는 ${d.flightSeasonal.offMonths}에는 ${d.flightSeasonal.via} 경유로 ${d.flightSeasonal.time} 걸립니다.`}
             {d.arrivalAirport && ` ${d.name}에 가려면 ${d.arrivalAirport}에서 아래 방법으로 이동합니다.`}
           </p>
           <ul className="mt-6 divide-y divide-line rounded-card border border-line bg-surface">
