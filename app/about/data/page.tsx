@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { scoreCriteria, scoreLabel } from "@/data/score-criteria";
+import { scoreCriteria } from "@/data/score-criteria";
 import { destinationDetails } from "@/data/travel/details";
-import { WEIGHTS, companionAxis } from "@/lib/recommend";
+import { WEIGHTS } from "@/lib/recommend";
 import { Container } from "@/components/ui/Container";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -172,7 +172,7 @@ export default function AboutDataPage() {
         <ul className="mt-6 divide-y divide-line rounded-card border border-line bg-surface text-[15px] leading-7">
           <li className="p-5">
             <strong className="font-semibold">여행 목적 지표 · {WEIGHTS.purpose}점</strong>
-            <span className="block text-muted">선택한 목적(맛집·쇼핑·관광·자연·휴양)의 편집자 지표(1~5)를 5로 나눈 비율입니다.</span>
+            <span className="block text-muted">선택한 목적(맛집·쇼핑·관광·자연·휴양)의 편집자 지표(1~5)를 5로 나눈 비율입니다. 목적을 ‘상관없음’으로 고르면 이 항목을 빼고 나머지 점수를 100점으로 환산합니다.</span>
           </li>
           <li className="p-5">
             <strong className="font-semibold">예산 여유 · {WEIGHTS.budget}점</strong>
@@ -201,15 +201,9 @@ export default function AboutDataPage() {
               비례합니다. 예를 들어 3박 4일에 비행 10시간이면 절반입니다.
             </span>
           </li>
-          <li className="p-5">
-            <strong className="font-semibold">동행별 보조 지표 · {WEIGHTS.companion}점</strong>
-            <span className="block text-muted">
-              혼자·가족은 {scoreLabel[companionAxis.solo]}, 친구는 {scoreLabel[companionAxis.friends]}, 연인은{" "}
-              {scoreLabel[companionAxis.partner]} 지표를 반영합니다.
-            </span>
-          </li>
         </ul>
         <p className="mt-4 text-[14px] leading-6 text-muted">
+          동행(혼자·친구·연인·가족)은 인원·숙소 계산에만 쓰고 점수에는 넣지 않습니다. 여행의 성격은 직접 고른 여행 목적으로 반영합니다.
           경비는 항공·숙박·식비·현지 교통의 합이며 인원에 맞춰 계산합니다. 숙박은 2인 1실 기준이고, 혼자이거나 인원이 홀수면 남는 1명도
           방 하나를 쓰는 것으로 계산합니다.
         </p>

@@ -76,7 +76,9 @@ export const heroQuery = {
     name: "focus",
     label: "여행 목적",
     defaultValue: "food",
+    // "상관없음"이면 조건 일치도에서 여행 목적 항목을 빼고 나머지로 환산한다 (lib/recommend.ts)
     options: [
+      { value: "any", label: "상관없음" },
       { value: "food", label: "맛집" },
       { value: "shopping", label: "쇼핑" },
       { value: "sightseeing", label: "관광" },

@@ -24,7 +24,7 @@ export const metadata: Metadata = pageMetadata({
   type: "article",
 });
 
-/** 조건 찾기의 '여행 목적'과 같은 5개 지표 (mobility는 목적이 아니라 동행 보조 지표라 뺀다, lib/recommend.ts companionAxis) */
+/** 조건 찾기의 '여행 목적'과 같은 5개 지표 (이동 편의(mobility)는 여행 목적 선택지가 아니라 뺀다) */
 const PURPOSE_AXES: ScoreAxis[] = ["food", "shopping", "sightseeing", "nature", "relaxation"];
 const LIMIT = 8;
 const mid = (r: { min: number; max: number }) => (r.min + r.max) / 2;

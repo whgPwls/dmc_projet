@@ -48,7 +48,7 @@ const topics: { key: string; title: string; desc: string; links: { label: string
     key: "focus",
     title: "여행 목적으로",
     desc: "맛집·쇼핑·관광·자연·휴양 중 가장 중요한 한 가지",
-    links: heroQuery.focus.options.map((o) => ({ label: `${o.label} 여행`, q: { focus: o.value } })),
+    links: heroQuery.focus.options.filter((o) => o.value !== "any").map((o) => ({ label: `${o.label} 여행`, q: { focus: o.value } })),
   },
 ];
 

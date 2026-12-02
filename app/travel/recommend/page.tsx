@@ -7,7 +7,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { heroQuery } from "@/data/home";
-import { scoreLabel } from "@/data/score-criteria";
 import { destinationSummaries, getDestinationImage } from "@/data/travel/destinations";
 import { approxWon, josaEun, manwon, nightsLabel } from "@/lib/format";
 import {
@@ -60,12 +59,23 @@ function seoulMonth(): number {
   return Number(new Intl.DateTimeFormat("en", { month: "numeric", timeZone: "Asia/Seoul" }).format(new Date()));
 }
 
+/** 점수 막대 개수(3~5)별 넓은 화면 열 수 — Tailwind가 클래스를 찾을 수 있게 그대로 적는다 */
+const SM_COLS: Record<number, string> = { 3: "sm:grid-cols-3", 4: "sm:grid-cols-4", 5: "sm:grid-cols-5" };
+
 function ResultCard({ r, rank, month, focusLabel, q }: { r: RecommendResult; rank: number; month: number; focusLabel: string; q: RecommendQuery }) {
   const img = getDestinationImage(r.d.slug);
   const fit = fitStyle[r.budget.fit];
   const why = explainResult(r, q);
   // 여행 시기를 고르면 그달 기준, 고르지 않으면 지금 달 기준으로 '좋은 달' 표시
   const badgeMonth = q.month ?? month;
+  // 고르지 않은 조건(여행 목적 상관없음·여행 시기 상관없음)은 점수 막대에서 뺀다
+  const parts = [
+    ...(r.parts.purpose === null ? [] : [{ label: `${focusLabel} 지표`, value: r.parts.purpose, max: WEIGHTS.purpose }]),
+    { label: "예산 여유", value: r.parts.budget, max: WEIGHTS.budget },
+    ...(r.parts.season === null ? [] : [{ label: "여행 시기", value: r.parts.season, max: WEIGHTS.season }]),
+    { label: "일정", value: r.parts.nights, max: WEIGHTS.nights },
+    { label: "비행 부담", value: r.parts.flight, max: WEIGHTS.flight },
+  ];
   return (
     <li className="grid gap-5 py-8 md:grid-cols-[220px_1fr_auto] md:gap-8">
       <Link href={`/travel/${r.d.slug}?nights=${q.nights}`} className="relative block aspect-[4/3] overflow-hidden rounded-card bg-subtle" tabIndex={-1} aria-hidden>
@@ -108,15 +118,8 @@ function ResultCard({ r, rank, month, focusLabel, q }: { r: RecommendResult; ran
           )}
         </div>
 
-        <dl className={`mt-4 grid max-w-2xl grid-cols-3 gap-3 text-[12px] ${r.parts.season === null ? "sm:grid-cols-5" : "sm:grid-cols-6"}`}>
-          {[
-            { label: `${focusLabel} 지표`, value: r.parts.purpose, max: WEIGHTS.purpose },
-            { label: "예산 여유", value: r.parts.budget, max: WEIGHTS.budget },
-            ...(r.parts.season === null ? [] : [{ label: "여행 시기", value: r.parts.season, max: WEIGHTS.season }]),
-            { label: "일정", value: r.parts.nights, max: WEIGHTS.nights },
-            { label: "비행 부담", value: r.parts.flight, max: WEIGHTS.flight },
-            { label: scoreLabel[r.axis], value: r.parts.companion, max: WEIGHTS.companion },
-          ].map((p) => (
+        <dl className={`mt-4 grid max-w-2xl grid-cols-3 gap-3 text-[12px] ${SM_COLS[parts.length]}`}>
+          {parts.map((p) => (
             <div key={p.label}>
               <dt className="text-muted">{p.label}</dt>
               <dd className="mt-1">
@@ -234,7 +237,14 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
             {optionLabel(heroQuery.companion, q.with)} 총 {optionLabel(heroQuery.people, q.people)} · {nightsLabel(q.nights)}
             {q.month !== null && ` · ${q.month}월`} · 총예산 {won(q.budget)}
           </strong>
-          (1인 약 {won(q.budget / q.people)}) · <strong className="font-semibold text-ink">{focusLabel}</strong> 여행 기준으로{" "}
+          (1인 약 {won(q.budget / q.people)}) ·{" "}
+          {q.focus === "any" ? (
+            "여행 목적과 상관없이 "
+          ) : (
+            <>
+              <strong className="font-semibold text-ink">{focusLabel}</strong> 여행 기준으로{" "}
+            </>
+          )}
           {total}곳 중 <strong className="font-semibold text-ink">{matches.length}곳</strong>이 조건에 맞아요.
         </p>
         {excluded.length > 0 && (
@@ -328,9 +338,9 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
 
       <p className="mt-8 max-w-3xl text-[12px] leading-5 text-muted">
         조건 일치도 = 여행 목적 지표 {WEIGHTS.purpose}점 + 예산 여유 {WEIGHTS.budget}점 + 여행 시기 {WEIGHTS.season}점 + 일정{" "}
-        {WEIGHTS.nights}점 + 비행 부담 {WEIGHTS.flight}점 + 동행별 보조 지표 {WEIGHTS.companion}점. 예산이 많이 남을수록, 고른 달이 여행하기
+        {WEIGHTS.nights}점 + 비행 부담 {WEIGHTS.flight}점. 동행(혼자·친구·연인·가족)은 인원·숙소 계산에만 쓰고 점수에는 넣지 않습니다. 예산이 많이 남을수록, 고른 달이 여행하기
         좋은 달일수록, 고른 일정이 여행지 추천 일정과 가까울수록, 여행 일수에 비해 비행시간이 짧을수록 점수가 높습니다. 여행 시기를 고르지
-        않으면 시기 항목을 빼고 나머지 점수를 100점으로 환산합니다. 가장
+        않거나 여행 목적을 &lsquo;상관없음&rsquo;으로 고르면 그 항목을 빼고 나머지 점수를 100점으로 환산합니다. 가장
         알뜰하게 써도 예산을 넘거나 여행지별 권장 최소 일정보다 짧으면 &lsquo;조건을 조금 넘는 여행지&rsquo;로 분류합니다. 경비는
         항공·숙박·식비·현지 교통을 합친 값이며, 숙박은 2인 1실 기준이고 혼자이거나 인원이 홀수면 남는 1명도 방 하나를 쓰는 것으로
         계산합니다. 쇼핑·입장권 등 개인 지출은 포함하지 않습니다. 여행지 지표는 편집자 기준 참고 지표입니다.

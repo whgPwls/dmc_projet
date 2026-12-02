@@ -2,16 +2,17 @@ import type { Range } from "./types/common";
 import { groupMultiplier } from "./trip-cost";
 import { approxWon } from "./format";
 import { heroQuery } from "@/data/home";
-import { scoreLabel, type ScoreAxis } from "@/data/score-criteria";
 import { destinationSummaries } from "@/data/travel/destinations";
 import { isRecommendable } from "@/data/travel/advisories";
 import { destinationDetails, flightBasis, type CostKey, type Destination, getDestination } from "@/data/travel/details";
 
 /**
  * 조건 검색(/travel/recommend) 계산.
- * 조건 일치도 = 여행 목적 40 + 예산 여유 15 + 여행 시기 15 + 일정 적합 10 + 비행 부담 10 + 동행 보조 지표 10 (100점 만점).
+ * 조건 일치도 = 여행 목적 50 + 예산 여유 15 + 여행 시기 15 + 일정 적합 10 + 비행 부담 10 (100점 만점).
+ * 동행(혼자·친구·연인·가족)은 인원·숙소 계산에만 쓰고 점수에는 넣지 않는다 — 여행의 성격은 사용자가 고른 여행 목적으로 반영한다.
  * 사용자가 고른 여행 목적이 가장 중요한 조건이므로 비중을 가장 크게 둔다 (목적이 약한 곳이 싸고 가깝다는 이유만으로 앞서지 않도록).
  * 여행 시기를 고르지 않으면 시기 항목을 빼고 나머지 85점을 100점으로 환산한다.
+ * 여행 목적이 "상관없음"이면 목적 항목(50점)을 빼고 나머지 점수를 100점으로 환산한다 (시기도 안 고르면 35점 → 100점).
  * 예산 안에 드는 곳이 모두 같은 점수가 되지 않도록 예산 여유·일정·비행시간을 연속값으로 반영한다.
  * 계산 방식은 /about/data#match 에 공개한다 — 가중치나 식을 바꾸면 그쪽 설명도 함께 고친다.
  */
@@ -30,15 +31,7 @@ export type RecommendQuery = {
   month: number | null;
 };
 
-export const WEIGHTS = { purpose: 40, budget: 15, season: 15, nights: 10, flight: 10, companion: 10 } as const;
-
-/** 동행 유형별로 함께 고려하는 보조 지표 */
-export const companionAxis: Record<Companion, ScoreAxis> = {
-  solo: "mobility",
-  friends: "sightseeing",
-  partner: "relaxation",
-  family: "mobility",
-};
+export const WEIGHTS = { purpose: 50, budget: 15, season: 15, nights: 10, flight: 10 } as const;
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -148,7 +141,6 @@ export function seasonScore(bestMonths: readonly number[], month: number): numbe
  * 조건을 넘는 기준: 가장 알뜰하게 써도 예산 초과 / 여행지의 최소 일정(minNights)보다 짧음.
  */
 export function recommend(q: RecommendQuery) {
-  const axis = companionAxis[q.with];
   // 외교부 여행경보 2단계 이상·특별여행주의보 지역은 추천하지 않는다 (data/travel/advisories.ts)
   const scored = destinationSummaries
     .filter((s) => isRecommendable(s.slug))
@@ -157,22 +149,22 @@ export function recommend(q: RecommendQuery) {
       const cost = groupCost(d, q.nights, q.people);
       const budget = budgetFit(cost.total, q.budget);
       const parts = {
-        purpose: (d.scores[q.focus] / 5) * WEIGHTS.purpose,
+        // 목적이 상관없음이면 null — 점수에서 빼고 나머지로 환산한다
+        purpose: q.focus === "any" ? null : (d.scores[q.focus] / 5) * WEIGHTS.purpose,
         budget: budgetScore(cost.total, q.budget) * WEIGHTS.budget,
         // 시기를 고르지 않으면 null — 점수에서 빼고 나머지로 환산한다
         season: q.month === null ? null : seasonScore(d.bestMonths, q.month) * WEIGHTS.season,
         nights: nightsScore(q.nights, d.recommendedNights) * WEIGHTS.nights,
         flight: flightScore(flightHours(d), q.nights) * WEIGHTS.flight,
-        companion: (d.scores[axis] / 5) * WEIGHTS.companion,
       };
-      const earned = parts.purpose + parts.budget + (parts.season ?? 0) + parts.nights + parts.flight + parts.companion;
-      const maxPoints = 100 - (parts.season === null ? WEIGHTS.season : 0);
+      const earned = (parts.purpose ?? 0) + parts.budget + (parts.season ?? 0) + parts.nights + parts.flight;
+      const maxPoints = 100 - (parts.season === null ? WEIGHTS.season : 0) - (parts.purpose === null ? WEIGHTS.purpose : 0);
       const score = Math.round((earned / maxPoints) * 100);
       const reasons = [
         ...(budget.fit === "over" ? [`예산 ${approxWon(cost.total.min - q.budget)} 부족`] : []),
         ...(q.nights < d.minNights ? [`${d.minNights}박 이상 권장`] : []),
       ];
-      return { d, cost, budget, parts, score, axis, reasons };
+      return { d, cost, budget, parts, score, reasons };
     })
     .sort((a, b) => b.score - a.score || a.cost.total.min - b.cost.total.min);
 
@@ -195,11 +187,15 @@ export function explainResult(r: RecommendResult, q: RecommendQuery): { strength
   const flightText = `${flightBasis(d)} ${d.flightTime.value}`;
   // text는 강점일 때, weakText는 아쉬운 점일 때 쓰는 문구 (없으면 text)
   const factors: { ratio: number; weight: number; text: string; weakText?: string }[] = [
-    {
-      ratio: r.parts.purpose / WEIGHTS.purpose,
-      weight: WEIGHTS.purpose,
-      text: `${optionLabel(heroQuery.focus, q.focus)} 지표 ${d.scores[q.focus]}/5`,
-    },
+    ...(q.focus === "any" || r.parts.purpose === null
+      ? []
+      : [
+          {
+            ratio: r.parts.purpose / WEIGHTS.purpose,
+            weight: WEIGHTS.purpose,
+            text: `${optionLabel(heroQuery.focus, q.focus)} 지표 ${d.scores[q.focus]}/5`,
+          },
+        ]),
     {
       ratio: r.parts.budget / WEIGHTS.budget,
       weight: WEIGHTS.budget,
@@ -222,11 +218,6 @@ export function explainResult(r: RecommendResult, q: RecommendQuery): { strength
       text: hours === undefined ? "비행시간 정보 없음" : flightText,
       weakText: hours === undefined ? "비행시간 정보 없음" : `여행 일수에 비해 긴 비행(${flightText})`,
     },
-    {
-      ratio: r.parts.companion / WEIGHTS.companion,
-      weight: WEIGHTS.companion,
-      text: `${scoreLabel[r.axis]} 지표 ${d.scores[r.axis]}/5`,
-    },
   ];
   if (q.month !== null && r.parts.season !== null) {
     const fit = seasonFit(d.bestMonths, q.month);
@@ -240,8 +231,6 @@ export function explainResult(r: RecommendResult, q: RecommendQuery): { strength
     .filter((f) => f.ratio >= 0.7)
     .sort((a, b) => b.ratio - a.ratio || b.weight - a.weight)
     .map((f) => f.text)
-    // 동행 보조 지표가 여행 목적과 같은 지표면(예: 연인·휴양) 같은 문구가 두 번 나오므로 한 번만 쓴다
-    .filter((text, i, all) => all.indexOf(text) === i)
     .slice(0, 3);
   const lost = factors.filter((f) => f.ratio < 0.6).sort((a, b) => b.weight * (1 - b.ratio) - a.weight * (1 - a.ratio))[0];
   return { strengths, weakness: lost ? (lost.weakText ?? lost.text) : undefined };

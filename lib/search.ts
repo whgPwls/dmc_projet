@@ -9,7 +9,8 @@ import { destinationDetails } from "@/data/travel/details";
  */
 
 type Companion = (typeof heroQuery.companion.options)[number]["value"];
-type Focus = (typeof heroQuery.focus.options)[number]["value"];
+/** 검색어에서 읽는 여행 목적 ("상관없음"은 단어로 읽지 않는다) */
+type Focus = Exclude<(typeof heroQuery.focus.options)[number]["value"], "any">;
 
 export type ParsedConditions = {
   budget?: number;
