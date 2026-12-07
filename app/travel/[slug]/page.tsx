@@ -6,7 +6,8 @@ import { notFound } from "next/navigation";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 import { josaWa, manwon, nightsLabel, wonRange } from "@/lib/format";
-import { heroQuery } from "@/data/home";
+import { groupCost } from "@/lib/recommend";
+import { parseTripParams, tripQuery } from "@/lib/trip-params";
 import { destinationSummaries, getArea, getDestinationImage, type DestinationSummary } from "@/data/travel/destinations";
 import { destinationDetails, estimateTripCost, flightBasis, flightOffSeason, getDestination, isIndexable, type Destination } from "@/data/travel/details";
 import { destinationGuides } from "@/data/travel/guides";
@@ -111,11 +112,6 @@ function relatedScore(d: Destination, o: DestinationSummary): { score: number; r
 
 const monthList = (months: number[]) => `${[...months].sort((a, b) => a - b).join("·")}월`;
 
-/** 조건 찾기·비교에서 고른 일정으로 넘어오면(?nights=…) 추천 일정 대신 그 일정 기준으로 경비를 계산한다 */
-function parseNights(raw: string | string[] | undefined): number | undefined {
-  return heroQuery.nights.options.some((o) => o.value === raw) ? Number(raw) : undefined;
-}
-
 /** 목차와 섹션 번호. 가이드 섹션(plan·tips·faq)은 그 여행지에 직접 쓴 가이드가 있을 때만 나온다. */
 const toc = [
   { id: "cost", label: "예상 경비" },
@@ -135,7 +131,11 @@ export default async function DestinationPage({ params, searchParams }: PageProp
 
   const sp = await searchParams;
   // 조건 찾기·비교에서 고른 일정을 들고 왔으면 그 일정 기준으로, 아니면 추천 일정 기준으로 경비를 보여준다
-  const nights = parseNights(sp.nights) ?? d.recommendedNights;
+  // 인원·총예산도 들고 왔으면 일행 전체 경비를 함께 보여주고, 시뮬레이션·비교 링크에도 그대로 넘긴다
+  const trip = parseTripParams(sp);
+  const nights = trip.nights ?? d.recommendedNights;
+  const party = trip.people !== undefined ? groupCost(d, nights, trip.people).total : undefined;
+  const carry = tripQuery({ nights, people: trip.people, budget: trip.budget });
   const customNights = nights !== d.recommendedNights;
 
   const img = getDestinationImage(d.slug);
@@ -295,11 +295,18 @@ export default async function DestinationPage({ params, searchParams }: PageProp
               여행지의 추천 일정은 {nightsLabel(d.recommendedNights)}입니다.
             </p>
           )}
+          {party && trip.people !== undefined && (
+            <p className="mb-5 rounded-ui bg-subtle px-4 py-3 text-[14px] leading-6">
+              검색하신 <strong className="font-semibold">{trip.people}명</strong> 기준 일행 전체 경비는{" "}
+              <strong className="font-semibold tabular-nums">{wonRange(party)}</strong>입니다
+              {trip.budget !== undefined && ` (총예산 ${manwon(trip.budget)}원)`}. 아래 표는 1인 기준입니다.
+            </p>
+          )}
           <CostBreakdown costs={d.costs} nights={nights} />
           <div className="mt-6 flex flex-wrap gap-3">
-            <ButtonLink href={`/travel/simulate?dest=${d.slug}&nights=${nights}`}>내 예산으로 시뮬레이션</ButtonLink>
+            <ButtonLink href={`/travel/simulate?dest=${d.slug}${carry}`}>내 예산으로 시뮬레이션</ButtonLink>
             <ButtonLink
-              href={`/travel/compare?ids=${[d.slug, ...others.slice(0, 2).map((o) => o.slug)].join(",")}&nights=${nights}`}
+              href={`/travel/compare?ids=${[d.slug, ...others.slice(0, 2).map((o) => o.slug)].join(",")}${carry}`}
               variant="ghost"
             >
               다른 여행지와 비교

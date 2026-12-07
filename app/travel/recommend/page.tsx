@@ -25,6 +25,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { DataStatusBadge } from "@/components/ui/DataStatusBadge";
 import { QueryBuilder } from "@/components/home/QueryBuilder";
 import { CompareTray, CompareToggle } from "@/components/travel/CompareTray";
+import { tripQuery, type TripParams } from "@/lib/trip-params";
 
 /**
  * 조건 찾기는 입력값에 따라 결과만 바뀌는 검색 도구이므로 기본 페이지와 조건별 결과(?people=…&budget=…) 모두 색인하지 않는다
@@ -78,7 +79,7 @@ function ResultCard({ r, rank, month, focusLabel, q }: { r: RecommendResult; ran
   ];
   return (
     <li className="grid gap-5 py-8 md:grid-cols-[220px_1fr_auto] md:gap-8">
-      <Link href={`/travel/${r.d.slug}?nights=${q.nights}`} className="relative block aspect-[4/3] overflow-hidden rounded-card bg-subtle" tabIndex={-1} aria-hidden>
+      <Link href={`/travel/${r.d.slug}?${tripQuery(q).slice(1)}`} className="relative block aspect-[4/3] overflow-hidden rounded-card bg-subtle" tabIndex={-1} aria-hidden>
         <Image src={img.src} alt="" fill sizes="(min-width: 768px) 220px, 100vw" className="object-cover" />
       </Link>
 
@@ -87,7 +88,7 @@ function ResultCard({ r, rank, month, focusLabel, q }: { r: RecommendResult; ran
           <span className="text-ink tabular-nums">{String(rank).padStart(2, "0")}</span> · {r.d.nameEn} · {r.d.country}
         </p>
         <h3 className="mt-1.5 text-[26px] font-bold tracking-[-0.04em]">
-          <Link href={`/travel/${r.d.slug}?nights=${q.nights}`} className="underline-offset-4 hover:underline">
+          <Link href={`/travel/${r.d.slug}?${tripQuery(q).slice(1)}`} className="underline-offset-4 hover:underline">
             {r.d.name}
           </Link>
         </h3>
@@ -174,11 +175,11 @@ function MoreSummary({ count }: { count: number }) {
   );
 }
 
-function OtherItem({ r, nights }: { r: RecommendResult; nights: number }) {
+function OtherItem({ r, trip }: { r: RecommendResult; trip: TripParams }) {
   const img = getDestinationImage(r.d.slug);
   return (
     <li className="flex items-center gap-3 border-b border-line py-4">
-      <Link href={`/travel/${r.d.slug}?nights=${nights}`} className="group flex min-w-0 flex-1 items-center gap-4">
+      <Link href={`/travel/${r.d.slug}?${tripQuery(trip).slice(1)}`} className="group flex min-w-0 flex-1 items-center gap-4">
         <span className="relative block size-14 shrink-0 overflow-hidden rounded-ui bg-subtle">
           <Image src={img.src} alt="" fill sizes="56px" className="object-cover" />
         </span>
@@ -222,10 +223,12 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
   const total = matches.length + others.length;
   const excluded = destinationSummaries.filter((s) => !isRecommendable(s.slug));
   // 맞는 곳이 3곳보다 적으면 조건을 조금 넘는 곳으로 채운다 (비교 페이지는 2곳 이상이어야 비교 표를 보여주므로)
+  // 비교·상세·시뮬레이션으로 넘어가도 같은 일정·인원·총예산으로 계산되도록 넘긴다
+  const trip: TripParams = { nights: q.nights, people: q.people, budget: q.budget };
   const compareIds = [...matches, ...others].slice(0, 3).map((r) => r.d.slug);
 
   return (
-    <CompareTray nights={q.nights}>
+    <CompareTray trip={trip}>
     <Container className="pt-12 pb-24 lg:pt-16">
       <header className="max-w-3xl">
         <p className="text-[13px] font-semibold tracking-[0.18em] text-muted uppercase">Search by conditions</p>
@@ -311,7 +314,7 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
           </h2>
           <ul className="grid gap-x-8 sm:grid-cols-2">
             {others.slice(0, TOP_OTHERS).map((r) => (
-              <OtherItem key={r.d.slug} r={r} nights={q.nights} />
+              <OtherItem key={r.d.slug} r={r} trip={trip} />
             ))}
           </ul>
           {others.length > TOP_OTHERS && (
@@ -319,7 +322,7 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
               <MoreSummary count={others.length - TOP_OTHERS} />
               <ul className="grid gap-x-8 sm:grid-cols-2">
                 {others.slice(TOP_OTHERS).map((r) => (
-                  <OtherItem key={r.d.slug} r={r} nights={q.nights} />
+                  <OtherItem key={r.d.slug} r={r} trip={trip} />
                 ))}
               </ul>
             </details>
@@ -328,7 +331,7 @@ export default async function RecommendPage({ searchParams }: PageProps<"/travel
       )}
 
       <div className="mt-10 flex flex-wrap gap-3">
-        <ButtonLink href={`/travel/compare?ids=${compareIds.join(",")}&nights=${q.nights}`} variant="ghost">
+        <ButtonLink href={`/travel/compare?ids=${compareIds.join(",")}${tripQuery(trip)}`} variant="ghost">
           상위 3곳 바로 비교하기
         </ButtonLink>
         <ButtonLink href="/about/data#match" variant="ghost">

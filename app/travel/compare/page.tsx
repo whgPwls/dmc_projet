@@ -10,7 +10,9 @@ import { heroQuery } from "@/data/home";
 import { scoreCriteria, SCORE_DISCLAIMER } from "@/data/score-criteria";
 import { destinationSummaries, getArea, getDestinationImage } from "@/data/travel/destinations";
 import { costLabels, destinationDetails, estimateTripCost, flightBasis, flightOffSeason, getDestination, type CostKey, type Destination } from "@/data/travel/details";
-import { manwon, nightsLabel, wonRange } from "@/lib/format";
+import { approxWon, manwon, nightsLabel, wonRange } from "@/lib/format";
+import { budgetFit, groupCost } from "@/lib/recommend";
+import { parseTripParams, tripQuery } from "@/lib/trip-params";
 import { groupMultiplier } from "@/lib/trip-cost";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
@@ -65,10 +67,6 @@ function buildPickerCards(): CompareCard[] {
   });
 }
 
-function parseNights(raw: string | string[] | undefined): number | undefined {
-  return heroQuery.nights.options.some((o) => o.value === raw) ? Number(raw) : undefined;
-}
-
 /** 일행 전체 비용 범위 (조건 찾기·시뮬레이션과 같은 배수 규칙, lib/trip-cost.ts) */
 function groupTotal(d: Destination, nights: number, people: number) {
   const m = groupMultiplier(nights, people);
@@ -77,6 +75,14 @@ function groupTotal(d: Destination, nights: number, people: number) {
     min: keys.reduce((sum, k) => sum + d.costs[k].value.min * m[k], 0),
     max: keys.reduce((sum, k) => sum + d.costs[k].value.max * m[k], 0),
   };
+}
+
+/** 조건 찾기 결과와 같은 예산 판정 (lib/recommend.ts budgetFit) */
+function budgetText(total: { min: number; max: number }, budget: number): string {
+  const { fit } = budgetFit(total, budget);
+  if (fit === "within") return `예산 안 · ${approxWon(budget - total.max)} 남음`;
+  if (fit === "tight") return "알뜰하게 쓰면 예산 안";
+  return `예산 ${approxWon(total.min - budget)} 초과`;
 }
 
 const monthList = (months: number[]) => `${[...months].sort((a, b) => a - b).join("·")}월`;
@@ -92,19 +98,25 @@ export default async function ComparePage({ searchParams }: PageProps<"/travel/c
         <PageHeader eyebrow="Compare" title="해외여행 경비 비교">
           <p>{compareDescription}</p>
         </PageHeader>
-        <CompareTray initial={list.map((d) => d.slug)}>
+        <CompareTray initial={list.map((d) => d.slug)} trip={parseTripParams(sp)}>
           <ComparePicker cards={buildPickerCards()} />
         </CompareTray>
       </Container>
     );
   }
 
-  // 일정을 고르지 않으면 각 여행지의 추천 일정으로 비교한다
-  const fixedNights = parseNights(sp.nights);
+  // 일정을 고르지 않으면 각 여행지의 추천 일정으로 비교한다.
+  // 인원을 고르면(조건 찾기에서 넘어온 경우 포함) 조건 찾기·시뮬레이션과 같은 규칙으로 일행 전체 경비를 계산한다.
+  const trip = parseTripParams(sp);
+  const fixedNights = trip.nights;
+  const people = trip.people;
   const rows = list.map((d) => {
     const nights = fixedNights ?? d.recommendedNights;
-    return { d, nights, cost: estimateTripCost(d.costs, nights) };
+    return { d, nights, cost: people !== undefined ? groupCost(d, nights, people) : estimateTripCost(d.costs, nights) };
   });
+  // 총예산은 일행 전체 금액이므로 인원을 정했을 때만 예산과 비교한다
+  const budget = people !== undefined ? trip.budget : undefined;
+  const carry = (nights: number) => tripQuery({ nights, people, budget: trip.budget });
   const cheapest = Math.min(...rows.map((r) => r.cost.total.min));
   const anySample = rows.some((r) => r.cost.isSample);
   // Tailwind가 클래스를 찾을 수 있도록 전체 문자열로 둔다
@@ -123,7 +135,7 @@ export default async function ComparePage({ searchParams }: PageProps<"/travel/c
       </PageHeader>
 
       <Form action="/travel/compare" aria-label="비교할 여행지 선택" className="rounded-panel border border-line bg-surface p-4 shadow-float sm:p-5">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:items-end">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] lg:items-end">
           {Array.from({ length: MAX }, (_, i) => (
             <label key={i} className="text-[13px] font-semibold">
               여행지 {i + 1}
@@ -156,6 +168,22 @@ export default async function ComparePage({ searchParams }: PageProps<"/travel/c
               ))}
             </select>
           </label>
+          <label className="text-[13px] font-semibold">
+            인원
+            <select
+              name="people"
+              defaultValue={people ? String(people) : ""}
+              className="mt-1.5 block h-11 w-full rounded-ui border border-line bg-surface px-3 text-[15px] font-normal"
+            >
+              <option value="">1인 기준</option>
+              {heroQuery.people.options.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.value === "1" ? "1명(혼자)" : `${o.label} 합계`}
+                </option>
+              ))}
+            </select>
+          </label>
+          {trip.budget !== undefined && <input type="hidden" name="budget" value={trip.budget} />}
           <button
             type="submit"
             className="h-11 rounded-full bg-ink px-6 text-[14px] font-semibold text-white transition-colors hover:bg-black sm:col-span-2 lg:col-span-1"
@@ -185,7 +213,7 @@ export default async function ComparePage({ searchParams }: PageProps<"/travel/c
               {rows.map(({ d }) => {
                 const img = getDestinationImage(d.slug);
                 return (
-                  <Link key={d.slug} href={`/travel/${d.slug}`} className="group block">
+                  <Link key={d.slug} href={`/travel/${d.slug}?${carry(rows.find((r) => r.d.slug === d.slug)!.nights).slice(1)}`} className="group block">
                     <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-subtle">
                       <Image src={img.src} alt={img.alt} fill sizes="300px" className="object-cover" />
                     </div>
@@ -199,7 +227,10 @@ export default async function ComparePage({ searchParams }: PageProps<"/travel/c
               })}
             </div>
 
-            <h3 className="border-b border-ink pt-4 pb-3 text-[15px] font-bold">경비 (1인)</h3>
+            <h3 className="border-b border-ink pt-4 pb-3 text-[15px] font-bold">
+              경비 ({people === undefined ? "1인" : people === 1 ? "혼자 · 방 1개" : `${people}명 합계`})
+              {budget !== undefined && <span className="ml-2 text-[13px] font-normal text-muted">총예산 {manwon(budget)}원</span>}
+            </h3>
             <div className={rowClass}>
               <span className={headClass}>합계</span>
               {rows.map(({ d, nights, cost }) => (
@@ -210,6 +241,10 @@ export default async function ComparePage({ searchParams }: PageProps<"/travel/c
                   <span className="text-[12px] text-muted">
                     {nightsLabel(nights)} 기준{cost.total.min === cheapest && " · 가장 저렴"}
                   </span>
+                  {people !== undefined && people > 1 && (
+                    <span className="block text-[12px] text-muted tabular-nums">1인당 {wonRange({ min: cost.total.min / people, max: cost.total.max / people })}</span>
+                  )}
+                  {budget !== undefined && <span className="mt-1 block text-[12px] font-semibold">{budgetText(cost.total, budget)}</span>}
                 </p>
               ))}
             </div>
@@ -292,7 +327,7 @@ export default async function ComparePage({ searchParams }: PageProps<"/travel/c
             <div className={`grid ${cols} gap-4 pt-6`}>
               <span />
               {rows.map(({ d, nights }) => (
-                <ButtonLink key={d.slug} href={`/travel/simulate?dest=${d.slug}&nights=${nights}`} variant="ghost" className="w-fit">
+                <ButtonLink key={d.slug} href={`/travel/simulate?dest=${d.slug}${carry(nights)}`} variant="ghost" className="w-fit">
                   {d.name} 시뮬레이션
                 </ButtonLink>
               ))}
@@ -301,7 +336,8 @@ export default async function ComparePage({ searchParams }: PageProps<"/travel/c
         </div>
 
         <p className="mt-8 max-w-3xl text-[12px] leading-5 text-muted">
-          경비는 1인 기준 항공(왕복)·숙박(2인 1실 기준 1인 몫)·식비·현지 교통을 합친 값이며 쇼핑·입장권 등 개인 지출은 포함하지 않습니다. 여행
+          경비는 {people !== undefined ? `${people}명 일행 전체의 ` : "1인 기준 "}항공(왕복)·숙박(
+          {people !== undefined ? `2인 1실, 방 ${Math.ceil(people / 2)}개` : "2인 1실 기준 1인 몫"})·식비·현지 교통을 합친 값이며 쇼핑·입장권 등 개인 지출은 포함하지 않습니다. 여행
           특성은 {SCORE_DISCLAIMER}입니다.{" "}
           <Link href="/about/data" className="underline underline-offset-2 hover:text-ink">
             데이터 출처와 기준

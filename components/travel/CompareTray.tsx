@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { tripQuery, type TripParams } from "@/lib/trip-params";
 
 const MAX = 3;
 
@@ -16,15 +17,15 @@ const CompareContext = createContext<CompareContextValue | null>(null);
 /**
  * 결과 카드의 '비교에 담기'와 하단 비교 바가 선택 상태를 공유하도록 감싸는 컨텍스트.
  * 서버 컴포넌트(조건 찾기 결과·비교 탭 고르기 화면)를 children으로 그대로 받아 감쌀 수 있다.
- * nights를 넘기면(조건 찾기 결과) 비교 링크에 그 일정을 같이 넘긴다. 넘기지 않으면(비교 탭에서 바로 고르는 경우)
- * 여행지별 추천 일정으로 비교한다.
+ * trip을 넘기면(조건 찾기 결과) 비교 링크에 그 일정·인원·총예산을 같이 넘긴다. 넘기지 않으면(비교 탭에서 바로 고르는 경우)
+ * 여행지별 추천 일정, 1인 기준으로 비교한다.
  */
 export function CompareTray({
-  nights,
+  trip = {},
   initial = [],
   children,
 }: {
-  nights?: number;
+  trip?: TripParams;
   initial?: string[];
   children: React.ReactNode;
 }) {
@@ -46,7 +47,7 @@ export function CompareTray({
   return (
     <CompareContext.Provider value={value}>
       {children}
-      <CompareBar nights={nights} selected={selected} onClear={() => setSelected([])} />
+      <CompareBar trip={trip} selected={selected} onClear={() => setSelected([])} />
     </CompareContext.Provider>
   );
 }
@@ -80,11 +81,11 @@ export function CompareToggle({ slug, name, className = "" }: { slug: string; na
 }
 
 function CompareBar({
-  nights,
+  trip,
   selected,
   onClear,
 }: {
-  nights?: number;
+  trip: TripParams;
   selected: string[];
   onClear: () => void;
 }) {
@@ -111,7 +112,7 @@ function CompareBar({
 
   if (!visible) return null;
   const ready = selected.length >= 2;
-  const href = `/travel/compare?ids=${selected.join(",")}${nights !== undefined ? `&nights=${nights}` : ""}`;
+  const href = `/travel/compare?ids=${selected.join(",")}${tripQuery(trip)}`;
 
   return (
     <div ref={barRef} className="pop-up fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 shadow-float backdrop-blur">
